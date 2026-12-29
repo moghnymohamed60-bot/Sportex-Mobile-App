@@ -43,6 +43,15 @@ import { RegistrationReviewController, SportsController } from './sports/sports.
 import { SportsService } from './sports/sports.service.js';
 import { S3StorageService, StorageService } from './storage/storage.service.js';
 import { CONFIG } from './tokens.js';
+import { TripsController } from './trips/trips.controller.js';
+import { TripsService } from './trips/trips.service.js';
+import {
+  GateController,
+  PassPageController,
+  VisitorReviewController,
+  VisitorsController,
+} from './visitors/visitors.controller.js';
+import { VisitorsService } from './visitors/visitors.service.js';
 
 function membershipOf(context: ExecutionContext) {
   const { body } = context.switchToHttp().getRequest<{ body?: Record<string, unknown> }>();
@@ -92,6 +101,11 @@ export class AppModule {
         FamilyController,
         MembershipController,
         MembershipAdminController,
+        VisitorsController,
+        VisitorReviewController,
+        GateController,
+        PassPageController,
+        TripsController,
         // Before the payment routes, so that the demo page is found first.
         ...(paymob ? [] : [DemoPaymentController]),
         PaymentsController,
@@ -132,6 +146,8 @@ export class AppModule {
         FamilyService,
         MembershipService,
         SwitchService,
+        VisitorsService,
+        TripsService,
       ],
     };
   }

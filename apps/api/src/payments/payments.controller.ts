@@ -74,7 +74,9 @@ export class PaymentsController {
     const [name, page] =
       typeof query.renewal === 'string'
         ? (['renewal', 'membership/checkout'] as const)
-        : (['booking', 'book/checkout'] as const);
+        : typeof query.trip === 'string'
+          ? (['trip', 'trips/checkout'] as const)
+          : (['booking', 'book/checkout'] as const);
     const id = typeof query[name] === 'string' ? query[name] : '';
     response.redirect(303, `${base}${page}?${new URLSearchParams({ [name]: id })}`);
   }

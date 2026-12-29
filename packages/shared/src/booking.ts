@@ -106,6 +106,7 @@ export const paymentSchema = z.object({
   refundedPiastres: z.number(),
   paidAt: instant,
   bookingId: z.string().nullable(),
+  tripBookingId: z.string().nullable(),
 });
 export const paymentPageSchema = z.object({
   items: z.array(paymentSchema),

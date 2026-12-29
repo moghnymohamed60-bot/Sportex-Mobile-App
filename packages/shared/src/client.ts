@@ -55,6 +55,15 @@ import {
   type UploadDocumentInput,
 } from './membership.js';
 import {
+  passengerSchema,
+  tripBookingSchema,
+  tripDetailsSchema,
+  tripListSchema,
+  type CreateTripBookingInput,
+  type FindPassengerInput,
+} from './trips.js';
+import { visitorListSchema, visitorSchema, type CreateVisitorInput } from './visitors.js';
+import {
   clubListSchema,
   signupMemberSchema,
   signupStartedSchema,
@@ -290,6 +299,35 @@ export function createApiClient({
       remove: (id: string) => command('DELETE', `/family/${encodeURIComponent(id)}`),
       record: (id: string) =>
         request('GET', `/family/${encodeURIComponent(id)}`, familyRecordSchema),
+    },
+    visitors: {
+      list: () => request('GET', '/visitors', visitorListSchema),
+      create: (input: CreateVisitorInput) => request('POST', '/visitors', visitorSchema, input),
+      get: (id: string) => request('GET', `/visitors/${encodeURIComponent(id)}`, visitorSchema),
+      cancel: (id: string) =>
+        request('POST', `/visitors/${encodeURIComponent(id)}/cancel`, visitorSchema),
+    },
+    trips: {
+      list: () => request('GET', '/trips', tripListSchema),
+      get: (id: string) => request('GET', `/trips/${encodeURIComponent(id)}`, tripDetailsSchema),
+      findPassenger: (id: string, input: FindPassengerInput) =>
+        request('POST', `/trips/${encodeURIComponent(id)}/passengers`, passengerSchema, input),
+      book: (id: string, input: CreateTripBookingInput, key: string) =>
+        request('POST', `/trips/${encodeURIComponent(id)}/bookings`, tripBookingSchema, input, key),
+    },
+    tripBookings: {
+      get: (id: string) =>
+        request('GET', `/trip-bookings/${encodeURIComponent(id)}`, tripBookingSchema),
+      pay: (id: string, input: PayBookingInput, key: string) =>
+        request(
+          'POST',
+          `/trip-bookings/${encodeURIComponent(id)}/pay`,
+          tripBookingSchema,
+          input,
+          key,
+        ),
+      cancel: (id: string) =>
+        request('POST', `/trip-bookings/${encodeURIComponent(id)}/cancel`, tripBookingSchema),
     },
     payments: {
       summary: () => request('GET', '/payments/summary', paymentSummarySchema),

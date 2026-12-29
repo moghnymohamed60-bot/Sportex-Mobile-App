@@ -25,6 +25,12 @@ export const errorCodes = [
   'PAYMENT_FAILED',
   'SLOT_TAKEN',
   'NOT_ELIGIBLE_AGE',
+  'MEMBERSHIP_INACTIVE',
+  'TRIP_FULL',
+  'PASS_INVALID',
+  'PASS_CANCELLED',
+  'PASS_WRONG_DAY',
+  'PASS_USED',
 ] as const;
 
 export const apiErrorSchema = z.object({

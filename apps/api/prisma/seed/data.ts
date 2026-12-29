@@ -392,6 +392,7 @@ export const trips = [
   {
     title: 'Alexandria Day Trip',
     city: 'Alexandria',
+    image: 'trip-alexandria',
     from: ['2026-12-12', '07:00'],
     to: ['2026-12-12', '21:30'],
     egp: 450,
@@ -407,6 +408,7 @@ export const trips = [
   {
     title: 'Ain Sokhna Beach Day',
     city: 'Ain Sokhna',
+    image: 'trip-ain-sokhna',
     from: ['2026-12-18', '07:30'],
     to: ['2026-12-18', '20:00'],
     egp: 400,
@@ -422,6 +424,7 @@ export const trips = [
   {
     title: 'Fayoum Lakes and Wadi El Rayan',
     city: 'Fayoum',
+    image: 'trip-fayoum',
     from: ['2026-12-19', '06:30'],
     to: ['2026-12-19', '21:00'],
     egp: 380,
@@ -437,6 +440,7 @@ export const trips = [
   {
     title: 'Hurghada Weekend',
     city: 'Hurghada',
+    image: 'trip-hurghada',
     from: ['2026-12-24', '06:00'],
     to: ['2026-12-26', '22:00'],
     egp: 2400,
@@ -452,6 +456,7 @@ export const trips = [
   {
     title: 'Siwa Oasis Escape',
     city: 'Siwa',
+    image: 'trip-siwa',
     from: ['2026-12-27', '05:30'],
     to: ['2026-12-30', '23:00'],
     egp: 2950,
@@ -467,6 +472,7 @@ export const trips = [
   {
     title: 'Luxor Heritage Trip',
     city: 'Luxor',
+    image: 'trip-luxor',
     from: ['2026-12-11', '05:00'],
     to: ['2026-12-13', '23:30'],
     egp: 2200,

@@ -23,6 +23,7 @@ import {
 import type { Actor } from '../auth/access.js';
 import { ApiException } from '../common/api-exception.js';
 import { Clock } from '../common/clock.js';
+import { lockClub, nextReference } from '../common/numbering.js';
 import { FileScanner, hasType } from '../documents/file-scanner.js';
 import type { Document, Member, Prisma } from '../generated/prisma/client.js';
 import { isoDay, MemberContext } from '../member/member-context.js';
@@ -144,8 +145,7 @@ export class SwitchService implements OnApplicationBootstrap, OnApplicationShutd
     const { clubId, userId } = actor;
     const now = this.clock.now();
     const reference = await this.prisma.unscoped.$transaction(async (tx) => {
-      // One request at a time in a club, so that numbers follow each other.
-      await tx.$queryRaw`SELECT id FROM clubs WHERE id = ${clubId} FOR UPDATE`;
+      await lockClub(tx, clubId);
       const ofMember = { clubId, memberId: member.id, status: 'PENDING' as const };
       if (await tx.membershipSwitchRequest.findFirst({ where: ofMember })) return null;
       const documents = await tx.document.findMany({
@@ -166,12 +166,11 @@ export class SwitchService implements OnApplicationBootstrap, OnApplicationShutd
         where: { clubId, reference: { startsWith: prefix } },
         orderBy: { reference: 'desc' },
       });
-      const number = Number(last?.reference.slice(prefix.length) ?? 0) + 1;
       const request = await tx.membershipSwitchRequest.create({
         data: {
           clubId,
           memberId: member.id,
-          reference: `${prefix}${String(number).padStart(4, '0')}`,
+          reference: nextReference(prefix, last?.reference),
           createdAt: now,
         },
       });

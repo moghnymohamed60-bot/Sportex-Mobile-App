@@ -26,6 +26,8 @@ import { Clock } from '../common/clock.js';
 import { SwitchService } from '../membership/switch.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { TripsService } from '../trips/trips.service.js';
+import { VisitorsService } from '../visitors/visitors.service.js';
 import { MemberContext } from './member-context.js';
 import { NewsService } from './news.service.js';
 
@@ -52,6 +54,8 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
     @Inject(NewsService) private readonly news: NewsService,
     @Inject(StorageService) private readonly storage: StorageService,
     @Inject(BookingsService) private readonly bookings: BookingsService,
+    @Inject(TripsService) private readonly trips: TripsService,
+    @Inject(VisitorsService) private readonly visitors: VisitorsService,
     @Inject(SwitchService) private readonly switches: SwitchService,
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(Clock) private readonly clock: Clock,
@@ -153,8 +157,10 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
   /** Closes the account at once. The personal data goes after the grace period. */
   async requestDeletion(actor: Actor, password: string) {
     await this.auth.confirmPassword(actor.userId, password);
-    // Frees courts that nobody will use, and returns deposits that are still refundable.
+    // Frees courts and seats that nobody will use, and returns money that is still refundable.
     await this.bookings.cancelUpcoming(actor);
+    await this.trips.cancelUpcoming(actor);
+    await this.visitors.cancelUpcoming(actor);
     const now = new Date();
     await this.prisma.unscoped.$transaction(async (tx) => {
       const { userId, clubId } = actor;
@@ -214,6 +220,16 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
           });
           await tx.bookingPlayer.deleteMany({ where: ofMember });
           await tx.otpCode.deleteMany({ where: ofMember });
+          await tx.visitorInvite.updateMany({
+            where: ofMember,
+            data: {
+              visitorName: 'Deleted visitor',
+              visitorNameAr: null,
+              visitorPhone: null,
+              visitorBirthDate: new Date('1900-01-01'),
+              reviewNote: null,
+            },
+          });
           await tx.teamRegistration.updateMany({ where: ofMember, data: { reviewNote: null } });
           await tx.membershipSwitchRequest.updateMany({
             where: ofMember,
