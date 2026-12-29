@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Gate } from '../src/auth/Gate';
 import { areaOf, useSession } from '../src/auth/session';
 import { i18n } from '../src/i18n';
 import { queryClient } from '../src/lib/query-client';
@@ -51,29 +52,31 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
           <StatusBar style="dark" />
-          <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
-          >
-            {/* A redirect from inside a screen is ignored while the guards change, so they do it. */}
-            <Stack.Screen name="index" options={{ animation: 'none' }} />
-            <Stack.Protected guard={status === 'out'} redirectTo={landing}>
-              <Stack.Screen name="login" options={{ animation: 'fade' }} />
-              <Stack.Screen name="login-code" />
-              <Stack.Screen name="forgot-password" />
-              <Stack.Screen name="reset-requested" />
-              <Stack.Screen name="signup" />
-              <Stack.Screen name="signup-done" />
-            </Stack.Protected>
-            <Stack.Protected guard={area === 'member'} redirectTo={landing}>
-              <Stack.Screen name="(member)" />
-            </Stack.Protected>
-            <Stack.Protected guard={area === 'coach'} redirectTo={landing}>
-              <Stack.Screen name="(coach)" />
-            </Stack.Protected>
-            <Stack.Protected guard={area === 'console'} redirectTo={landing}>
-              <Stack.Screen name="web-console" />
-            </Stack.Protected>
-          </Stack>
+          <Gate>
+            <Stack
+              screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+            >
+              {/* A redirect from inside a screen is ignored while the guards change, so they do it. */}
+              <Stack.Screen name="index" options={{ animation: 'none' }} />
+              <Stack.Protected guard={status === 'out'} redirectTo={landing}>
+                <Stack.Screen name="login" options={{ animation: 'fade' }} />
+                <Stack.Screen name="login-code" />
+                <Stack.Screen name="forgot-password" />
+                <Stack.Screen name="reset-requested" />
+                <Stack.Screen name="signup" />
+                <Stack.Screen name="signup-done" />
+              </Stack.Protected>
+              <Stack.Protected guard={area === 'member'} redirectTo={landing}>
+                <Stack.Screen name="(member)" />
+              </Stack.Protected>
+              <Stack.Protected guard={area === 'coach'} redirectTo={landing}>
+                <Stack.Screen name="(coach)" />
+              </Stack.Protected>
+              <Stack.Protected guard={area === 'console'} redirectTo={landing}>
+                <Stack.Screen name="web-console" />
+              </Stack.Protected>
+            </Stack>
+          </Gate>
         </SafeAreaProvider>
       </QueryClientProvider>
     </I18nextProvider>

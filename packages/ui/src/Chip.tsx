@@ -4,6 +4,7 @@ import { colors, fonts, radius, touchTarget } from './tokens';
 
 const tones = {
   success: { bg: colors.limeTint, text: 'limeDark' },
+  positive: { bg: colors.greenTint, text: 'green' },
   danger: { bg: colors.redTint, text: 'red' },
   info: { bg: colors.tint, text: 'ink' },
   plain: { bg: colors.white, text: 'navy' },

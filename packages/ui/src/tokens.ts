@@ -12,6 +12,13 @@ export const colors = {
   redTint: '#FDECEA',
   border: '#DDE4EA',
   white: '#FFFFFF',
+  amber: '#6B4500',
+  amberTint: '#FFF4DB',
+  green: '#1E7B3A',
+  greenTint: '#E6F5EA',
+  greyTint: '#E3E7EE',
+  /** Bars and dots that carry no text. */
+  silver: '#C9D4E3',
   field: '#F6F8FB',
   toggleOff: '#B7C2CE',
   hairline: 'rgba(16, 24, 45, 0.08)',
@@ -41,4 +48,5 @@ export const shadows = {
   card: '0px 2px 8px rgba(16, 24, 45, 0.05)',
   bar: '0px 3px 6px rgba(16, 24, 45, 0.06)',
   sheet: '0px -4px 12px rgba(0, 0, 0, 0.12)',
+  panel: '0px 6px 20px rgba(15, 23, 46, 0.06)',
 } as const;

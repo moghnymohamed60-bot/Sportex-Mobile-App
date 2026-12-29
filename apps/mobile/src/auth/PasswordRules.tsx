@@ -26,7 +26,7 @@ export function PasswordRules({ value }: { value: string }) {
               variant="caption"
               color={met ? 'ink' : 'steel'}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: met }}
+              aria-checked={met}
               style={{ width: '50%' }}
             >
               {`${met ? '✓' : '○'}  ${t(`password.${name}`)}`}

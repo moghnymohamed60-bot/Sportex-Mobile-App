@@ -43,6 +43,17 @@
 - **Two-step verification sends a code by email**, with the same limits as sign-up codes.
 - **Changing the password logs out every other device.**
 - **Photos and pictures are private files.** Phones get links that work for one hour. An uploaded photo is used only if it is a JPG, PNG or WebP of up to 5 MB.
+- **The delete-account text says what really happens.** Figma lists payment history as deleted, but clubs have to keep it.
+- **News list, help, contact, change password and the lock screen have no Figma frame.** They reuse the nearest existing cards.
+- **Standings open from the dashboard.** Figma draws the screen without an entry point elsewhere.
+- **The match on Friday comes from the matches table**, so it reads "vs Ahly U16" and not Figma's "Friendly game".
+- **The day view moves to the real next day.** In Figma, Friday goes back to the same week's Saturday.
+- **Last 5 games shows 19 assists.** Figma's 18 does not match the games it lists.
+- **Dates and times use the club's time zone**, also when the phone is somewhere else.
+- **Face ID asks when the app starts.** It is a lock on this phone; the password still logs in to the account.
+- **Calendar sync copies the next four weeks** to a calendar on the phone and refreshes it each time the app starts.
+- **Notification switches save the choice.** Phone alerts themselves start with bookings and payments.
+- **Destinations of later phases open a "Not ready yet" screen**, so that no button is dead.
 
 ## How the data works
 

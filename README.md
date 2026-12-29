@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 3 of 10 (accounts) is done. Sign-up, login, logout and password reset work. The member and coach screens and the web console are not built yet.
+Status: phase 4 of 10 (member core) is done. Accounts, Home, News, Notifications, Services, Schedule, Dashboard, Standings, Profile and Settings work. Booking, payments, joining a sport, membership, visitor passes, trips, the coach screens and the web console are not built yet.
 
 ## Run it
 
