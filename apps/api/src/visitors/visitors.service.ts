@@ -426,6 +426,7 @@ function reviewView(invite: Invite, today: string): VisitorReview {
     phone: invite.visitorPhone,
     visitDate,
     status,
+    answered: invite.reviewedAt !== null,
     reviewNote: invite.reviewNote,
     invitedBy: {
       fullName: invite.member.fullName,

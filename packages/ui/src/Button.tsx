@@ -8,7 +8,7 @@ import {
 import { Text } from './Text';
 import { colors, fonts, radius, touchTarget } from './tokens';
 
-type Variant = 'primary' | 'secondary' | 'link' | 'destructive';
+type Variant = 'primary' | 'secondary' | 'link' | 'destructive' | 'danger';
 
 export interface ButtonProps {
   title: string;
@@ -26,7 +26,13 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const textColor = { primary: 'white', secondary: 'ink', link: 'ink', destructive: 'red' } as const;
+const textColor = {
+  primary: 'white',
+  secondary: 'ink',
+  link: 'ink',
+  destructive: 'red',
+  danger: 'red',
+} as const;
 
 const fontSizes = { regular: 16, bar: 16, card: 14, small: 12, link: 14 } as const;
 
@@ -55,6 +61,7 @@ export function Button({
         variant === 'link' || variant === 'destructive' ? styles.text : styles[size],
         variant === 'primary' && styles.primary,
         variant === 'secondary' && styles.secondary,
+        variant === 'danger' && styles.danger,
         (pressed || disabled) && styles.dim,
         style,
       ]}
@@ -83,6 +90,7 @@ const styles = StyleSheet.create({
   bar: { minHeight: 52, borderRadius: radius.md },
   card: { minHeight: 50, borderRadius: radius.sm },
   small: { minHeight: 47, borderRadius: 11 },
+  danger: { backgroundColor: colors.redTint },
   link: { minHeight: touchTarget },
   text: { minHeight: touchTarget },
   primary: { backgroundColor: colors.blue },

@@ -55,6 +55,8 @@ export const visitorSchema = z.object({
   phone: z.string().nullable(),
   visitDate: day,
   status: z.enum(visitStatuses),
+  /** The club has answered. */
+  answered: z.boolean(),
   /** Why the club refused it. */
   reviewNote: z.string().nullable(),
   invitedBy: z.object({

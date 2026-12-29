@@ -26,7 +26,6 @@ import type { Member, Payment, Prisma, Trip as TripRow } from '../generated/pris
 import { MemberContext } from '../member/member-context.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service.js';
-import { isTaken } from '../prisma/is-taken.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
 
@@ -102,19 +101,27 @@ export class TripsService
 
   async details(actor: Actor, id: string): Promise<TripDetails> {
     await this.releaseExpired();
-    const { db, member } = await this.context.load(actor);
+    const { db, member, people } = await this.context.circle(actor);
     const trip = await db.trip.findFirst({
       // A trip that has left stays open to read, because old notices link to it.
       where: { id, status: { not: 'DRAFT' }, deletedAt: null },
       include: withSeats,
     });
     if (!trip) throw noTrip();
+    const seated = await db.tripPassenger.findMany({
+      where: {
+        ...seatTaken(id, member.id),
+        memberId: { in: people.map((person) => person.member.id) },
+      },
+      include: { member: true },
+    });
     return {
       ...(await this.trip(trip, member.id, await this.seatsOf(actor, member.id))),
       now: this.clock.now().toISOString(),
       summary: trip.summary,
       meetingPoint: trip.meetingPoint,
       included: trip.included as string[],
+      seated: seated.map((passenger) => passenger.member.membershipNo),
     };
   }
 
@@ -124,11 +131,12 @@ export class TripsService
     { number }: FindPassengerInput,
   ): Promise<Passenger> {
     await this.releaseExpired();
-    const { db, people } = await this.context.circle(actor);
+    const { db, member, people } = await this.context.circle(actor);
     await this.openTrip(db, tripId);
     const found = await db.member.findFirst({ where: { membershipNo: number, deletedAt: null } });
     if (!found) throw noMember(number);
-    if (await db.tripPassenger.findFirst({ where: { seatOnTripId: tripId, memberId: found.id } })) {
+    const seat = { ...seatTaken(tripId, member.id), memberId: found.id };
+    if (await db.tripPassenger.findFirst({ where: seat })) {
       throw alreadyGoing(number);
     }
     return passengerView(found, new Set(people.map((person) => person.member.id)));
@@ -156,54 +164,57 @@ export class TripsService
       if (!passenger) throw noMember(number);
       return passenger;
     });
-    // An older try of this member for the same trip must not keep its own seats from them.
-    await this.releaseExpired({ memberId: member.id, tripId });
+    await this.releaseExpired();
 
     const { clubId } = actor;
-    let payment: Payment;
-    try {
-      payment = await this.prisma.unscoped.$transaction(async (tx) => {
-        await lockClub(tx, clubId);
-        const seated = await tx.tripPassenger.findFirst({
-          where: { seatOnTripId: tripId, memberId: { in: passengers.map(({ id }) => id) } },
-          include: { member: true },
-        });
-        if (seated) throw alreadyGoing(seated.member.membershipNo);
-        const left = await this.seatsLeft(tx, trip);
-        if (passengers.length > left) {
-          throw new ApiException(
-            'TRIP_FULL',
-            left > 0 ? `Only ${left} seats are left on this trip.` : 'This trip is full.',
-          );
-        }
-        const day = todayIn(club.timezone, trip.startsAt).slice(5).replace('-', '');
-        const last = await tx.tripBooking.findFirst({
-          where: { clubId, reference: { startsWith: `TRP-${day}-` } },
-          orderBy: { reference: 'desc' },
-        });
-        const booking = await tx.tripBooking.create({
-          data: {
-            clubId,
-            tripId,
-            memberId: member.id,
-            reference: nextReference(`TRP-${day}-`, last?.reference),
-            people: passengers.length,
-            totalPiastres: trip.pricePiastres * passengers.length,
-            holdExpiresAt: new Date(Date.now() + holdMinutes * 60_000),
-            passengers: {
-              create: passengers.map(({ id }) => ({ clubId, memberId: id, seatOnTripId: tripId })),
-            },
-          },
-        });
-        return this.addPayment(tx, { ...booking, trip }, input.method, idempotencyKey);
+    const { payment, isNew } = await this.prisma.unscoped.$transaction(async (tx) => {
+      await lockClub(tx, clubId);
+      // The same request may have arrived twice and been first in line for the lock.
+      const same = await tx.payment.findFirst({ where: { idempotencyKey } });
+      if (same) return { payment: same, isNew: false };
+      // An older try of this member for the same trip must not keep its own seats from them.
+      const older = await tx.tripBooking.findMany({
+        where: { ...unpaid, memberId: member.id, tripId },
+        select: { id: true },
       });
-    } catch (error) {
-      if (!isTaken(error)) throw error;
-      const same = await db.payment.findFirst({ where: { idempotencyKey } });
-      if (same?.tripBookingId) return this.get(actor, same.tripBookingId);
-      throw error;
-    }
-    await this.open(actor, payment, input.returnTo);
+      for (const { id } of older) await expire(tx, id);
+      const seated = await tx.tripPassenger.findFirst({
+        where: { seatOnTripId: tripId, memberId: { in: passengers.map(({ id }) => id) } },
+        include: { member: true },
+      });
+      if (seated) throw alreadyGoing(seated.member.membershipNo);
+      const left = await this.seatsLeft(tx, trip);
+      if (passengers.length > left) {
+        throw new ApiException(
+          'TRIP_FULL',
+          left > 0 ? `Only ${left} seats are left on this trip.` : 'This trip is full.',
+        );
+      }
+      const day = todayIn(club.timezone, trip.startsAt).slice(5).replace('-', '');
+      const last = await tx.tripBooking.findFirst({
+        where: { clubId, reference: { startsWith: `TRP-${day}-` } },
+        orderBy: { reference: 'desc' },
+      });
+      const booking = await tx.tripBooking.create({
+        data: {
+          clubId,
+          tripId,
+          memberId: member.id,
+          reference: nextReference(`TRP-${day}-`, last?.reference),
+          people: passengers.length,
+          totalPiastres: trip.pricePiastres * passengers.length,
+          holdExpiresAt: new Date(Date.now() + holdMinutes * 60_000),
+          passengers: {
+            create: passengers.map(({ id }) => ({ clubId, memberId: id, seatOnTripId: tripId })),
+          },
+        },
+      });
+      return {
+        payment: await this.addPayment(tx, { ...booking, trip }, input.method, idempotencyKey),
+        isNew: true,
+      };
+    });
+    if (isNew) await this.open(actor, payment, input.returnTo);
     return this.get(actor, payment.tripBookingId as string);
   }
 
@@ -260,21 +271,14 @@ export class TripsService
     for (const booking of upcoming) await this.cancelRow(booking);
   }
 
-  /** Frees seats whose payment never came, and any unpaid seats of `mine`. */
-  async releaseExpired(mine?: { memberId: string; tripId: string }): Promise<void> {
-    const unpaid = { status: 'PENDING_PAYMENT' as const };
+  /** Frees seats whose payment never came. */
+  async releaseExpired(): Promise<void> {
     const due = await this.prisma.unscoped.tripBooking.findMany({
-      where: { ...unpaid, OR: [{ holdExpiresAt: { lte: new Date() } }, ...(mine ? [mine] : [])] },
+      where: { ...unpaid, holdExpiresAt: { lte: new Date() } },
       select: { id: true },
     });
     for (const { id } of due) {
-      await this.prisma.unscoped.$transaction(async (tx) => {
-        const { count } = await tx.tripBooking.updateMany({
-          where: { id, ...unpaid },
-          data: { status: 'EXPIRED' },
-        });
-        if (count) await freeSeats(tx, id);
-      });
+      await this.prisma.unscoped.$transaction((tx) => expire(tx, id));
     }
   }
 
@@ -519,6 +523,22 @@ export class TripsService
     const of = (type: string) => parts.find((part) => part.type === type)?.value;
     return `${booking.trip.title}, ${of('weekday')} ${of('day')} ${of('month')}`;
   }
+}
+
+/** The seats of a trip, without the unpaid ones of `booker`, which a new try replaces. */
+const seatTaken = (tripId: string, booker: string) => ({
+  seatOnTripId: tripId,
+  tripBooking: { NOT: { memberId: booker, status: 'PENDING_PAYMENT' as const } },
+});
+
+const unpaid = { status: 'PENDING_PAYMENT' as const };
+
+async function expire(tx: Tx, id: string) {
+  const { count } = await tx.tripBooking.updateMany({
+    where: { id, ...unpaid },
+    data: { status: 'EXPIRED' },
+  });
+  if (count) await freeSeats(tx, id);
 }
 
 const freeSeats = (tx: Tx, tripBookingId: string) =>

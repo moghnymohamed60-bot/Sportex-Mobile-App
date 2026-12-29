@@ -87,6 +87,21 @@
 - **The submitted page reads "8 of 8"** and its lime square has a check mark, as the brief asks.
 - **Buttons use the full width of their card.** Figma's stop at different widths.
 
+## Visitor passes and trips
+
+- **The Arabic name is optional, and so is the phone number.** Figma asks for both names and no phone; the brief asks for a phone. Age comes from the date of birth.
+- **A visit is one of the next 14 days** and has to fall inside the membership.
+- **The QR code holds a random-looking code, not the visitor's details.** The API derives it from the invitation with `JWT_SECRET` and stores only a hash. Changing that secret also ends every open pass.
+- **The club's own rules decide at the gate**: approved, right day, not used, not cancelled. A scan before the visit day is refused like any other wrong day.
+- **"Share link" opens a small web page with the pass**, because a visitor has no account. The page closes once the pass is used, cancelled or out of date. "Download PDF" prints the same page.
+- **Invitations that ran out** show "The day has passed". Figma has no such state.
+- **Earlier invitations are listed below the form.** In Figma only a notification leads back to them.
+- **The gate and the approval have no screens yet.** The brief moves them to the console. Until then they are API calls for the `GATE` and `ADMIN` roles.
+- **Trip seats are held for 10 minutes** while the member pays. A new try replaces the member's own unpaid one.
+- **A trip can be cancelled until it leaves, with the money back up to 48 hours before.** Figma promises free cancellation without a screen for it, so "Your trip" is new.
+- **Guests appear as "Omar K."**, so that nobody can look up full names by trying numbers.
+- **Reference numbers** are `VIS-<year><month>-<number>` and `TRP-<month><day>-<number>`, counted per club.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.

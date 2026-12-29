@@ -36,6 +36,7 @@ const looks: Record<PaymentPurpose, { name: IconName; tone: Tone }> = {
 const shares = [colors.navy, colors.blue, colors.olive, colors.sky, colors.steel, colors.silver];
 
 const openBooking = (id: string) => router.push({ pathname: '/bookings/[id]', params: { id } });
+const openTrip = (id: string) => router.push({ pathname: '/trips/booking/[id]', params: { id } });
 
 export default function Payments() {
   const { t } = useTranslation();
@@ -250,7 +251,7 @@ function History({ items, summary }: { items: Payment[]; summary: PaymentSummary
         </View>
         <ListPanel>
           {rows.map((row) => {
-            const { bookingId } = row;
+            const { bookingId, tripBookingId } = row;
             return (
               <ListRow
                 key={row.id}
@@ -262,7 +263,13 @@ function History({ items, summary }: { items: Payment[]; summary: PaymentSummary
                 )}
                 value={money(row.amountPiastres, t)}
                 valueLabel={t(row.refundedPiastres ? 'payments.refunded' : 'payments.paid')}
-                onPress={bookingId ? () => openBooking(bookingId) : undefined}
+                onPress={
+                  bookingId
+                    ? () => openBooking(bookingId)
+                    : tripBookingId
+                      ? () => openTrip(tripBookingId)
+                      : undefined
+                }
               />
             );
           })}

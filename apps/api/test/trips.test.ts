@@ -203,6 +203,7 @@ it('books for two people and confirms only after the payment', async () => {
     seatsLeft: 1,
     bookingId: held.id,
     going: true,
+    seated: [caller.no],
   });
   expect(await look(friend, trip.id)).toMatchObject({ bookingId: null, going: true });
   expect((await notices(caller))[0]).toMatchObject({
@@ -241,10 +242,11 @@ it('gives the same booking for the same key', async () => {
   const key = randomUUID();
   const both = await Promise.all([
     book(caller, trip.id, [caller.no], key),
-    book(caller, trip.id, [caller.no], key).catch(() => null),
+    book(caller, trip.id, [caller.no], key),
   ]);
   const again = await book(caller, trip.id, [caller.no], key);
-  for (const one of both) if (one) expect(one.id).toBe(again.id);
+  for (const one of both) expect(one.id).toBe(again.id);
+  expect(again.status).toBe('PENDING_PAYMENT');
   expect(await prisma.tripBooking.count({ where: { tripId: trip.id } })).toBe(1);
 });
 
@@ -273,6 +275,8 @@ it('starts a new try instead of blocking the member with an old one', async () =
   const caller = await member();
   const trip = await newTrip({ capacity: 1 });
   const first = await book(caller, trip.id);
+  // The unpaid seat is the member's own, so the form still offers it.
+  expect((await look(caller, trip.id)).seated).toEqual([]);
   const second = await book(caller, trip.id);
   expect(second.id).not.toBe(first.id);
   expect((await get(caller, first)).status).toBe('EXPIRED');

@@ -7,6 +7,7 @@ export * from './Header';
 export { Icon, VerifiedBadge, type IconName, type IconProps } from './Icon';
 export { icons } from './icons.gen';
 export * from './Logo';
+export * from './QrCode';
 export * from './Row';
 export * from './Sheet';
 export * from './States';

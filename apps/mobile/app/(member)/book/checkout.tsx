@@ -23,10 +23,9 @@ import { errorMessage } from '../../../src/lib/error-message';
 import { queries } from '../../../src/lib/queries';
 import { money } from '../../../src/lib/text';
 import { Fact } from '../../../src/ui/Fact';
+import { MethodPicker, type PayMethod } from '../../../src/ui/MethodPicker';
 import { PaymentFailed } from '../../../src/ui/PaymentFailed';
 import { goBack, QueryView, Screen } from '../../../src/ui/Screen';
-
-type Method = 'CARD' | 'WALLET';
 
 const toTimes = (court: string) =>
   router.dismissTo({ pathname: '/book/[court]', params: { court } });
@@ -126,7 +125,7 @@ function Checkout({
   const club = useClubTime();
   const client = useQueryClient();
   const payment = booking?.payment;
-  const [method, setMethod] = useState<Method>(payment?.method === 'WALLET' ? 'WALLET' : 'CARD');
+  const [method, setMethod] = useState<PayMethod>(payment?.method === 'WALLET' ? 'WALLET' : 'CARD');
   const [spots, setSpots] = useState(booking?.openSpots ?? 0);
   // The same try keeps its key, so asking again after a lost answer never books or pays twice.
   const attempt = useRef({ id: '', key: '' });
@@ -234,21 +233,7 @@ function Checkout({
               : t('checkout.restNone')}
           </Text>
         </View>
-        <View accessibilityRole="radiogroup" style={styles.methods}>
-          {(['CARD', 'WALLET'] as const).map((one) => (
-            <Pressable
-              key={one}
-              accessibilityRole="radio"
-              accessibilityLabel={t(`checkout.${one}`)}
-              aria-checked={method === one}
-              onPress={() => setMethod(one)}
-              style={[styles.method, method === one && styles.methodOn]}
-            >
-              <View style={[styles.radio, method === one && { borderWidth: 5 }]} />
-              <Text variant="label">{t(`checkout.${one}`)}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <MethodPicker method={method} onChange={setMethod} />
         <Text variant="caption" color="steel">
           {t('checkout.secure')}
         </Text>
@@ -333,28 +318,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.blue,
     backgroundColor: colors.tint,
-  },
-  methods: { flexDirection: 'row', gap: 12 },
-  method: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 48,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-  },
-  methodOn: { borderColor: colors.blue, backgroundColor: colors.tint },
-  radio: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: colors.navy,
-    backgroundColor: colors.white,
   },
   step: {
     width: touchTarget,

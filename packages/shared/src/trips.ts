@@ -29,6 +29,8 @@ export const tripDetailsSchema = tripSchema.extend({
   summary: z.string(),
   meetingPoint: z.string(),
   included: z.array(z.string()),
+  /** Member numbers from this member's family that already have a seat. */
+  seated: z.array(z.string()),
 });
 
 export const passengerSchema = z.object({ memberNo: z.string(), name: z.string() });

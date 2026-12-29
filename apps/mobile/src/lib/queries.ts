@@ -64,6 +64,19 @@ export const queries = {
   family: queryOptions({ queryKey: ['family'], queryFn: api.family.list }),
   familyRecord: (id: string) =>
     queryOptions({ queryKey: ['family', id], queryFn: () => api.family.record(id) }),
+  visitors: queryOptions({ queryKey: ['visitors'], queryFn: api.visitors.list }),
+  visitor: (id: string) =>
+    queryOptions({
+      queryKey: ['visitors', id],
+      queryFn: () => api.visitors.get(id),
+      // The club answers, and the gate scans, while the person looks at something else.
+      staleTime: 0,
+    }),
+  trips: queryOptions({ queryKey: ['trips'], queryFn: api.trips.list, staleTime: 0 }),
+  trip: (id: string) =>
+    queryOptions({ queryKey: ['trips', id], queryFn: () => api.trips.get(id), staleTime: 0 }),
+  tripBooking: (id: string) =>
+    queryOptions({ queryKey: ['trip-booking', id], queryFn: () => api.tripBookings.get(id) }),
   paymentSummary: queryOptions({
     queryKey: ['payments', 'summary'],
     queryFn: api.payments.summary,
