@@ -16,16 +16,19 @@ export function Toggle({ label, value, onChange, disabled = false }: ToggleProps
       aria-checked={value}
       aria-disabled={disabled}
       disabled={disabled}
-      hitSlop={{ top: 6, bottom: 6 }}
       onPress={() => onChange(!value)}
-      style={[styles.track, value && styles.on, disabled && { opacity: 0.6 }]}
+      style={[styles.target, disabled && { opacity: 0.6 }]}
     >
-      <View style={styles.knob} />
+      <View style={[styles.track, value && styles.on]}>
+        <View style={styles.knob} />
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // 44 high to press. The margin keeps the row as high as the 32 of the track.
+  target: { height: 44, marginVertical: -6, justifyContent: 'center' },
   track: {
     width: 52,
     height: 32,

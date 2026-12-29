@@ -51,9 +51,9 @@ async function memberScreens(phone: Phone) {
 async function coachScreens(phone: Phone) {
   const [{ players }, results] = await Promise.all([
     phone.read<Rows<'players'>>('/coach/players'),
-    phone.read<unknown>('/coach/results'),
+    phone.read<Rows<'missing' | 'results'>>('/coach/results'),
   ]);
-  const match = /"(?:matchId|id)":"([0-9a-f-]{36})"/.exec(JSON.stringify(results))![1];
+  const match = [...results.missing, ...results.results][0]!.id;
   return [
     '/coach',
     '/coach/plan',
