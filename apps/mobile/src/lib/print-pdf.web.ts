@@ -12,3 +12,6 @@ export async function printPdf(html: string, title: string): Promise<void> {
   frame.contentWindow?.addEventListener('afterprint', () => frame.remove());
   frame.contentWindow?.print();
 }
+
+/** The browser keeps no file. */
+export function removePdfs(): void {}

@@ -22,9 +22,9 @@ name: stay-logged-in
 - inputText: ${PASSWORD}
 - hideKeyboard
 - tapOn: Make the copy
-# The phone's own print screen, which saves a PDF.
+# The phone's own share screen, with the finished PDF.
 - extendedWaitUntil:
-    visible: .*Save as PDF.*
+    visible: .*Download my data.pdf.*
     timeout: 60000
 - back
 - tapOn: Back

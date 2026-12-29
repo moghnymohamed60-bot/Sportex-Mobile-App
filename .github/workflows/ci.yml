@@ -65,7 +65,7 @@ jobs:
         run: docker compose logs --tail 200 api console app
 
   # The Android app on an emulator, for what a browser can't show: the payment page over the app,
-  # the login kept in the phone's secure storage, and printing.
+  # the login kept in the phone's secure storage, and sharing a PDF.
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45

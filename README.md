@@ -111,7 +111,7 @@ pnpm --filter @sportex/e2e e2e
 | `@sportex/e2e`     | The 10 workflows of the brief, with members, coach, doctor, admin and gate together. Accessibility and lost connection on every app screen. |
 | `@sportex/console` | Every page of the staff console.                                                                                                            |
 
-The Android app is tested with [Maestro](https://maestro.mobile.dev) on an emulator: paying, inviting a visitor, staying logged in, printing and taking attendance. Start the emulator and a fresh demo club, build the app as above, then run `apps/mobile/maestro/run.sh`.
+The Android app is tested with [Maestro](https://maestro.mobile.dev) on an emulator: paying, inviting a visitor, staying logged in, making the PDF with your data and taking attendance. Start the emulator and a fresh demo club, build the app as above, then run `apps/mobile/maestro/run.sh`.
 
 GitHub runs all of this for every pull request.
 
