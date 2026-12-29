@@ -1,4 +1,4 @@
-import { Icon, ListPanel, ListRow, IconTile, Text, touchTarget } from '@sportex/ui';
+import { Icon, ListPanel, ListRow, IconTile, Text, touchTarget, space } from '@sportex/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,9 +25,9 @@ export default function Help() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 12,
+                  gap: space.md,
                   minHeight: touchTarget + 8,
-                  paddingVertical: 8,
+                  paddingVertical: space.sm,
                 }}
               >
                 <Text variant="row" style={{ flex: 1 }}>
@@ -38,7 +38,7 @@ export default function Help() {
                 </View>
               </Pressable>
               {expanded ? (
-                <Text color="steel" style={{ paddingBottom: 14 }}>
+                <Text color="steel" style={{ paddingBottom: space.lg }}>
                   {t(`help.${key}.answer`)}
                 </Text>
               ) : null}

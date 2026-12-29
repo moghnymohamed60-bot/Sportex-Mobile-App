@@ -10,6 +10,7 @@ import {
   Text,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -21,6 +22,7 @@ import { PickerSheet } from '../../../src/coach/PickerSheet';
 import { useCoachTeam } from '../../../src/coach/team';
 import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
+import { confirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { dots } from '../../../src/lib/text';
 import { QueryView, Screen } from '../../../src/ui/Screen';
@@ -46,7 +48,10 @@ export default function Attendance() {
       api.coach.saveAttendance(input.session, {
         marks: Object.entries(input.marks).map(([playerId, status]) => ({ playerId, status })),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['coach'] }),
+    onSuccess: () => {
+      confirmed();
+      return client.invalidateQueries({ queryKey: ['coach'] });
+    },
   });
 
   if (save.data) {
@@ -129,7 +134,7 @@ export default function Attendance() {
       <QueryView query={list}>
         {({ players, sessions }) =>
           session ? (
-            <View style={{ gap: 12 }}>
+            <View style={{ gap: space.md }}>
               <Text variant="caption" color="steel" accessibilityLiveRegion="polite">
                 {t(all ? 'coach.attendance.hintAll' : 'coach.attendance.hint')}
               </Text>
@@ -144,7 +149,7 @@ export default function Attendance() {
                 title={t(full ? 'coach.attendance.clear' : 'coach.attendance.all')}
                 onPress={() => setAll(full ? null : 'ATTENDED')}
               />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                 <Badge
                   tone="success"
                   label={t('coach.attendance.attended', { count: count('ATTENDED') })}
@@ -158,7 +163,7 @@ export default function Attendance() {
                   label={t('coach.attendance.excused', { count: players.length - toMark.length })}
                 />
               </View>
-              <View style={{ gap: 9 }}>
+              <View style={{ gap: space.sm }}>
                 {players.map((player) => (
                   <Row
                     key={player.id}
@@ -221,9 +226,7 @@ function Row(props: {
         </Text>
       </View>
       <View style={{ flex: 1 }}>
-        <Text variant="row" style={{ fontSize: 14 }}>
-          {player.name}
-        </Text>
+        <Text variant="row">{player.name}</Text>
         <Text variant="caption" color={player.excused ? 'red' : 'steel'}>
           {t(`coach.status.${player.excused ? 'MEDICAL_HOLD' : 'CLEARED'}`)}
         </Text>
@@ -236,7 +239,7 @@ function Row(props: {
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel={player.name}
-          style={{ flexDirection: 'row', gap: 6 }}
+          style={{ flexDirection: 'row', gap: space.sm }}
         >
           {marks.map((value) => {
             const on = mark === value;
@@ -269,11 +272,17 @@ function Row(props: {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68, padding: 11 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 68,
+    padding: space.md,
+  },
   number: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.tint,
@@ -283,7 +292,7 @@ const styles = StyleSheet.create({
     minWidth: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 9,
+    paddingHorizontal: space.sm,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,

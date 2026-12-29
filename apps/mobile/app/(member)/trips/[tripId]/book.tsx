@@ -1,5 +1,5 @@
 import { ApiError, maxPassengers, type Passenger, type TripDetails } from '@sportex/shared';
-import { ActionBar, Button, Card, Text, TextField, colors, radius } from '@sportex/ui';
+import { ActionBar, Button, Card, Text, TextField, colors, radius, space } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -118,8 +118,8 @@ function Book({ trip, family }: { trip: TripDetails; family: Person[] }) {
         </ActionBar>
       }
     >
-      <View style={{ gap: 10 }}>
-        <Card style={{ gap: 10 }}>
+      <View style={{ gap: space.md }}>
+        <Card style={{ gap: space.md }}>
           <Text variant="cardTitle" accessibilityRole="header">
             {t('tripBook.who')}
           </Text>
@@ -172,7 +172,7 @@ function PersonRow(props: {
       onPress={onPress}
       style={[styles.person, selected && styles.personOn]}
     >
-      <View style={{ flex: 1, gap: 8 }}>
+      <View style={{ flex: 1, gap: space.sm }}>
         <Text variant="row" color={seated ? 'steel' : 'navy'}>
           {person.name}
         </Text>
@@ -180,7 +180,7 @@ function PersonRow(props: {
           {details}
         </Text>
       </View>
-      <Text variant="label" color={selected ? 'ink' : 'steel'} style={{ fontSize: 14 }}>
+      <Text variant="label" color={selected ? 'ink' : 'steel'}>
         {value}
       </Text>
     </Pressable>
@@ -212,8 +212,8 @@ function AddGuest(props: {
   };
   const error = twice ? t('tripBook.listed') : find.error ? guestError(find.error, t) : undefined;
   return (
-    <Card style={{ gap: 12 }}>
-      <Text variant="cardTitle" accessibilityRole="header" style={{ fontSize: 16 }}>
+    <Card style={{ gap: space.md }}>
+      <Text variant="cardTitle" accessibilityRole="header">
         {t('tripBook.add')}
       </Text>
       <View style={styles.guest}>
@@ -237,6 +237,7 @@ function AddGuest(props: {
         </View>
         <Button
           title={t('tripBook.verify')}
+          variant="dark"
           style={styles.verify}
           disabled={!number.trim()}
           loading={find.isPending}
@@ -264,17 +265,17 @@ const styles = StyleSheet.create({
   person: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.md,
     minHeight: 86,
-    padding: 13,
+    padding: space.lg,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  personOn: { borderColor: colors.blue, backgroundColor: '#F2F7FF' },
-  guest: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  personOn: { borderColor: colors.blue, backgroundColor: colors.tint },
+  guest: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   // Beside the input, below the line of its label.
-  verify: { flex: 1, marginTop: 36, backgroundColor: colors.navy },
-  note: { padding: 14, borderRadius: 12, backgroundColor: colors.tint },
+  verify: { flex: 1, marginTop: 30 },
+  note: { padding: space.lg, borderRadius: radius.md, backgroundColor: colors.tint },
 });

@@ -32,7 +32,7 @@ function Story({ item }: { item: Announcement }) {
     <>
       {image ? <Photo ratio="header" {...image} style={{ borderRadius: radius.lg }} /> : null}
       <Card style={{ gap: space.md }}>
-        <Text variant="caption" color="steel">
+        <Text variant="caption" color="ink">
           {dots(t('news.eyebrow'), club.dayMonth(club.dayOf(publishedAt)))}
         </Text>
         <Text variant="title" accessibilityRole="header">
@@ -40,7 +40,7 @@ function Story({ item }: { item: Announcement }) {
         </Text>
         {eventAt ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Icon name="calendar" color={colors.navy} />
+            <Icon name="calendar" color={colors.ink} />
             <Text variant="label" style={{ flex: 1 }}>
               {dots(`${club.dayLabel(club.dayOf(eventAt))}, ${club.time(eventAt)}`, eventPlace)}
             </Text>

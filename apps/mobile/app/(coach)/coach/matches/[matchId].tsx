@@ -17,6 +17,8 @@ import {
   Text,
   TextArea,
   colors,
+  space,
+  pressedStyle,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -29,6 +31,7 @@ import { PickerSheet } from '../../../../src/coach/PickerSheet';
 import { matchLine, recordOf } from '../../../../src/coach/match-text';
 import { useClubTime } from '../../../../src/lib/club-time';
 import { errorMessage } from '../../../../src/lib/error-message';
+import { confirmed } from '../../../../src/lib/feedback';
 import { queries } from '../../../../src/lib/queries';
 import { dots, initials } from '../../../../src/lib/text';
 import { outcome } from '../../../../src/member/ResultMark';
@@ -42,7 +45,10 @@ export default function RecordResult() {
   const match = useQuery(queries.coach.match(matchId));
   const save = useMutation({
     mutationFn: (input: RecordResultInput) => api.coach.recordResult(matchId, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['coach'] }),
+    onSuccess: () => {
+      confirmed();
+      return client.invalidateQueries({ queryKey: ['coach'] });
+    },
   });
   if (save.data) return <Saved result={save.data} />;
   // Waits for the answer of the server, so that a correction starts from the latest numbers.
@@ -134,14 +140,12 @@ function Form(props: {
         </ActionBar>
       }
     >
-      <Card style={{ gap: 14, padding: 18, alignItems: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Card style={{ gap: space.md, padding: space.lg, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
           {sides.map(({ key, short, name, tone, value, onChange }, index) => (
             <View key={key} style={styles.side}>
               <Avatar initials={short} tone={tone} />
-              <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
-                {name}
-              </Text>
+              <Text color="steel">{name}</Text>
               <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
                 <NumberField
                   large
@@ -171,7 +175,7 @@ function Form(props: {
         ) : null}
       </Card>
       <Section size="heading" title={t('coach.record.scorers')}>
-        <Card style={{ paddingHorizontal: 18, paddingVertical: 4 }}>
+        <Card style={{ paddingHorizontal: space.lg, paddingVertical: space.xs }}>
           {[...scorers]
             .sort((a, b) => b.points - a.points)
             .map((scorer) => {
@@ -184,22 +188,18 @@ function Form(props: {
                   accessibilityRole="button"
                   accessibilityLabel={`${player.name}, ${points}`}
                   onPress={() => setSheet({ scorer: scorer.playerId })}
-                  style={({ pressed }) => [styles.scorer, pressed && { opacity: 0.6 }]}
+                  style={({ pressed }) => [styles.scorer, pressed && pressedStyle]}
                 >
                   <Avatar initials={initials(player.name)} size={36} />
                   <View style={{ flex: 1 }}>
-                    <Text variant="row" style={{ fontSize: 14 }}>
-                      {player.name}
-                    </Text>
+                    <Text variant="row">{player.name}</Text>
                     {player.shirtNo === null ? null : (
                       <Text variant="caption" color="steel">
                         #{player.shirtNo}
                       </Text>
                     )}
                   </View>
-                  <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
-                    {points}
-                  </Text>
+                  <Text variant="row">{points}</Text>
                 </Pressable>
               );
             })}
@@ -207,10 +207,10 @@ function Form(props: {
             accessibilityRole="button"
             accessibilityLabel={t('coach.record.addScorer')}
             onPress={() => setSheet({ scorer: null })}
-            style={({ pressed }) => [styles.add, pressed && { opacity: 0.6 }]}
+            style={({ pressed }) => [styles.add, pressed && pressedStyle]}
           >
             <Icon name="plus" size={20} color={colors.ink} />
-            <Text variant="row" color="ink" style={{ fontSize: 14 }}>
+            <Text variant="row" color="ink">
               {t('coach.record.addScorer')}
             </Text>
           </Pressable>
@@ -375,17 +375,17 @@ function Saved({ result: { match, league } }: { result: ResultSaved }) {
 }
 
 const styles = StyleSheet.create({
-  side: { width: 128, alignItems: 'center', gap: 8 },
+  side: { width: 128, alignItems: 'center', gap: space.sm },
   dash: { position: 'absolute', end: -15, bottom: 16 },
   scorer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.md,
     minHeight: 60,
-    paddingVertical: 10,
+    paddingVertical: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.hairline,
+    borderBottomColor: colors.border,
   },
-  add: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
-  best: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
+  best: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
 });

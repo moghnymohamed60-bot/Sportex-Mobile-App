@@ -48,7 +48,7 @@ export class DemoPaymentController {
       .type('html').send(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo payment</title>
 <style>
-body{margin:0;background:#f4f7f8;color:#10182d;font:16px/1.5 system-ui,sans-serif}
+body{margin:0;background:#f4f7fb;color:#101b2d;font:16px/1.5 system-ui,sans-serif}
 main{max-width:400px;margin:auto;padding:32px 24px}
 .note{background:#fff3dc;border-radius:12px;padding:12px 16px;font-size:14px}
 h1{font-size:24px;margin:24px 0 4px}p{color:#56647a;margin:0 0 20px;font-size:14px}

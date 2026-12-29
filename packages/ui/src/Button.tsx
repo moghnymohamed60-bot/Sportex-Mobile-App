@@ -12,7 +12,9 @@ import { colors, radius, space } from './tokens';
 /** Text, background, background while pressed, and outline. */
 const looks = {
   primary: { text: 'white', bg: 'blue', pressed: 'ink' },
-  secondary: { text: 'navy', bg: 'white', pressed: 'greyTint', line: 'border' },
+  secondary: { text: 'ink', bg: 'white', pressed: 'tint', line: 'blue' },
+  /** Beside a primary button, for a step on the way. */
+  dark: { text: 'white', bg: 'navy', pressed: 'steel' },
   /** Text only. */
   link: { text: 'ink', pressed: 'tint' },
   /** Text only, for an action that removes something. */

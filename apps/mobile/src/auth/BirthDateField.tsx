@@ -1,4 +1,4 @@
-import { BottomSheet, Button, SelectField, Text, TextField } from '@sportex/ui';
+import { BottomSheet, Button, SelectField, Text, TextField, space } from '@sportex/ui';
 import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, type TextInput } from 'react-native';
@@ -55,7 +55,7 @@ export function BirthDateField({ value, onChange, error }: BirthDateFieldProps) 
         closeLabel={t('common.close')}
         title={t('fields.birthDate')}
       >
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: space.md }}>
           {parts.map(({ name, length }, index) => (
             <View key={name} style={{ flex: length }}>
               <TextField

@@ -23,6 +23,7 @@ import {
   Toggle,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -34,6 +35,7 @@ import { api } from '../../../../../src/auth/session';
 import { PickerSheet } from '../../../../../src/coach/PickerSheet';
 import { useClubTime } from '../../../../../src/lib/club-time';
 import { errorMessage } from '../../../../../src/lib/error-message';
+import { confirmed } from '../../../../../src/lib/feedback';
 import { queries } from '../../../../../src/lib/queries';
 import { dots, firstName, initials } from '../../../../../src/lib/text';
 import { QueryView, Screen, goBack } from '../../../../../src/ui/Screen';
@@ -45,6 +47,7 @@ export default function Injury() {
   const form = useQuery(queries.coach.injury(playerId));
   const send = useMutation({
     mutationFn: (input: ReportInjuryInput) => api.coach.reportInjury(playerId, input),
+    onSuccess: () => confirmed(),
     // Also after a refusal, because the player may be on hold by now.
     onSettled: () => client.invalidateQueries({ queryKey: ['coach'] }),
   });
@@ -158,7 +161,7 @@ function Form(props: {
         </ActionBar>
       }
     >
-      <View style={{ gap: 18 }}>
+      <View style={{ gap: space.lg }}>
         {picked ? (
           <Pressable
             accessibilityRole="button"
@@ -206,7 +209,7 @@ function Form(props: {
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel={t('coach.injury.pain')}
-            style={[styles.wrap, { gap: 6 }]}
+            style={[styles.wrap, { gap: space.sm }]}
           >
             {Array.from({ length: 11 }, (_, level) => {
               const on = level === values.painLevel;
@@ -236,9 +239,7 @@ function Form(props: {
         />
         <Card style={styles.stop}>
           <View style={{ flex: 1 }}>
-            <Text variant="row" style={{ fontSize: 14 }}>
-              {t('coach.injury.stop')}
-            </Text>
+            <Text variant="row">{t('coach.injury.stop')}</Text>
             <Text variant="caption" color="steel">
               {t('coach.injury.stopText', { name: firstName(player.name) })}
             </Text>
@@ -249,19 +250,17 @@ function Form(props: {
             onChange={(value) => set('stopTraining', value)}
           />
         </Card>
-        <Card style={{ gap: 10, padding: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Card style={{ gap: space.md, padding: space.lg }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Avatar initials={initials(doctor.replace(/^Dr\.?\s+/, ''))} tone="lime" />
             <View style={{ flex: 1 }}>
-              <Text variant="row" style={{ fontSize: 14 }}>
-                {t('coach.injury.sendsTo', { doctor })}
-              </Text>
+              <Text variant="row">{t('coach.injury.sendsTo', { doctor })}</Text>
               <Text variant="caption" color="steel">
                 {t('coach.injury.clubDoctor')}
               </Text>
             </View>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Icon name="lock" size={16} color={colors.steel} />
             <Text variant="caption" color="steel" style={{ flex: 1 }}>
               {t('coach.injury.private')}
@@ -326,7 +325,7 @@ function Sent(props: {
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: space.sm }}>
       <Text variant="label">{label}</Text>
       {children}
     </View>
@@ -334,8 +333,8 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  moment: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 18 },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  moment: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   level: {
     width: 52,
     height: 44,
@@ -347,5 +346,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   levelOn: { backgroundColor: colors.red, borderColor: colors.red },
-  stop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
+  stop: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
 });

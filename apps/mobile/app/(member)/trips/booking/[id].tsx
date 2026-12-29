@@ -1,5 +1,5 @@
 import type { TripBooking } from '@sportex/shared';
-import { Badge, Button, Card, ConfirmSheet, Photo, Text, radius } from '@sportex/ui';
+import { Badge, Button, Card, ConfirmSheet, Photo, Text, radius, space } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { api } from '../../../../src/auth/session';
 import { useClubTime } from '../../../../src/lib/club-time';
 import { errorMessage } from '../../../../src/lib/error-message';
 import { photoOf } from '../../../../src/lib/photo';
+import { confirmed } from '../../../../src/lib/feedback';
 import { queries } from '../../../../src/lib/queries';
 import { money } from '../../../../src/lib/format';
 import { tripDays } from '../../../../src/member/trips';
@@ -47,6 +48,7 @@ function Booked({ booking }: { booking: TripBooking }) {
     mutationFn: () => api.tripBookings.cancel(booking.id),
     onSuccess: async (saved) => {
       setAsking(false);
+      confirmed();
       client.setQueryData(queries.tripBooking(booking.id).queryKey, saved);
       await client.invalidateQueries();
     },
@@ -63,7 +65,7 @@ function Booked({ booking }: { booking: TripBooking }) {
           ? t('tripBooked.noRefund', { price })
           : null;
   return (
-    <Card style={{ gap: 14 }}>
+    <Card style={{ gap: space.md }}>
       <Photo {...photoOf(trip)} style={{ borderRadius: radius.md }} />
       <Badge label={t(`tripBooked.status.${status}`)} tone={tones[status]} />
       <View>
@@ -74,7 +76,7 @@ function Booked({ booking }: { booking: TripBooking }) {
           {t('tripBooked.reference', { reference: booking.reference })}
         </Text>
       </View>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: space.md }}>
         <Fact label={t('trips.date')} value={tripDays(trip, club)} />
         <Fact label={t('trips.departure')} value={club.time(trip.startsAt)} />
         <Fact label={t('trips.meeting')} value={trip.meetingPoint} />
@@ -83,7 +85,7 @@ function Booked({ booking }: { booking: TripBooking }) {
         ))}
         <Fact label={t('tripBook.total')} value={price} />
       </View>
-      {outcome ? <Text style={{ lineHeight: 22 }}>{outcome}</Text> : null}
+      {outcome ? <Text>{outcome}</Text> : null}
       {status === 'PENDING_PAYMENT' ? (
         <Button
           title={t('tripBooked.finish')}
@@ -139,6 +141,6 @@ function Booked({ booking }: { booking: TripBooking }) {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: 12 },
-  action: { flex: 1, paddingHorizontal: 6 },
+  actions: { flexDirection: 'row', gap: space.md },
+  action: { flex: 1, paddingHorizontal: space.sm },
 });

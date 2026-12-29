@@ -9,6 +9,7 @@ import {
   colors,
   radius,
   touchTarget,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
@@ -212,7 +213,7 @@ function Checkout({
           </Text>
         </View>
       ) : null}
-      <Card style={{ gap: 10 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="title" accessibilityRole="header">
           {court.name}
         </Text>
@@ -220,7 +221,7 @@ function Checkout({
           <Fact key={key} label={t(`checkout.${key}`)} value={value ?? ''} />
         ))}
       </Card>
-      <Card style={{ gap: 12, marginTop: -12 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="cardTitle" accessibilityRole="header">
           {t('checkout.payment')}
         </Text>
@@ -309,11 +310,16 @@ function Step(props: { label: string; sign: string; disabled: boolean; onPress: 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
   deposit: {
-    gap: 8,
-    padding: 12,
-    borderRadius: 12,
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.blue,
     backgroundColor: colors.tint,
@@ -328,5 +334,5 @@ const styles = StyleSheet.create({
     borderColor: colors.blue,
   },
   count: { minWidth: 24, textAlign: 'center' },
-  waiting: { borderRadius: 12, padding: 14, backgroundColor: colors.amberTint },
+  waiting: { borderRadius: radius.md, padding: space.lg, backgroundColor: colors.amberTint },
 });

@@ -8,6 +8,7 @@ import {
   Text,
   radius,
   space,
+  pressedStyle,
 } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -73,7 +74,7 @@ export default function Sports() {
                     {waiting.map((one) => (
                       <ListRow
                         key={one.id}
-                        leading={<IconTile name={sportIcon(one.sport.slug)} />}
+                        leading={<IconTile name={sportIcon(one.sport.slug)} tone="amber" />}
                         title={dots(one.sport.name, one.team.name)}
                         subtitle={one.member.fullName}
                         onPress={() =>
@@ -140,10 +141,10 @@ function YourSport({ sport }: { sport: Item }) {
       accessibilityRole="button"
       accessibilityLabel={`${t('register.yours')}, ${sport.name}, ${text}`}
       onPress={() => openTeams(sport)}
-      style={({ pressed }) => pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }}
+      style={({ pressed }) => pressed && pressedStyle}
     >
       <Photo {...photoOf(sport)} style={styles.yours}>
-        <Text variant="caption" color="white">
+        <Text variant="caption" color="lime">
           {t('register.yours')}
         </Text>
         <Text variant="title" color="white">

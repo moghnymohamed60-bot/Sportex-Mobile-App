@@ -9,6 +9,7 @@ import {
   Text,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -118,7 +119,7 @@ function Standing({ league }: { league: LeagueRow }) {
           <Text variant="title" color={index ? 'white' : 'lime'}>
             {value}
           </Text>
-          <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
+          <Text variant="caption" color="mist">
             {label}
           </Text>
         </View>
@@ -131,8 +132,8 @@ function MatchCard({ match }: { match: MatchRef }) {
   const { t } = useTranslation();
   const club = useClubTime();
   return (
-    <Card style={{ gap: 14, padding: 18 }}>
-      <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
+    <Card style={{ gap: space.md, padding: space.lg }}>
+      <Text color="steel">
         {dots(
           club.dayLabel(club.dayOf(match.startsAt)),
           club.time(match.startsAt),
@@ -145,7 +146,7 @@ function MatchCard({ match }: { match: MatchRef }) {
         <Text variant="row" style={{ flex: 1 }}>
           {t('standings.ourTeam')}
         </Text>
-        <Text variant="caption" color="steel" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+        <Text variant="chip" color="steel">
           {t('coach.results.vs')}
         </Text>
         <Text variant="row" style={{ flex: 1, textAlign: 'right' }}>
@@ -166,11 +167,11 @@ function MatchCard({ match }: { match: MatchRef }) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 22,
+    gap: space.sm,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.xxl,
     borderRadius: radius.lg,
     backgroundColor: colors.navy,
   },
-  teams: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  teams: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

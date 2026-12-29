@@ -1,4 +1,4 @@
-import { Text, colors } from '@sportex/ui';
+import { Text, colors, space, radius } from '@sportex/ui';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -28,15 +28,15 @@ export function MethodPicker(props: { method: PayMethod; onChange: (method: PayM
 }
 
 const styles = StyleSheet.create({
-  methods: { flexDirection: 'row', gap: 12 },
+  methods: { flexDirection: 'row', gap: space.md },
   method: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: space.sm,
     minHeight: 48,
-    paddingHorizontal: 12,
-    borderRadius: 12,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   radio: {
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.navy,
     backgroundColor: colors.white,

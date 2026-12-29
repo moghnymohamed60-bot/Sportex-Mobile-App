@@ -1,5 +1,5 @@
 import type { MembershipOverview } from '@sportex/shared';
-import { Logo, LogoSymbol, Text, colors, fonts, radius } from '@sportex/ui';
+import { Logo, LogoSymbol, Text, colors, radius, space } from '@sportex/ui';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useClubTime } from '../lib/club-time';
@@ -30,13 +30,13 @@ export function MembershipCard({ membership }: { membership: MembershipOverview 
           </Text>
         </View>
       </View>
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: space.sm }}>
         <Text variant="title" color="white" accessibilityRole="header">
           {membership.fullName}
         </Text>
         <Text color="mist">{t(`memberType.${membership.type}`)}</Text>
       </View>
-      <View style={{ flexDirection: 'row', gap: 24 }}>
+      <View style={{ flexDirection: 'row', gap: space.xxl }}>
         <Detail label={t('membership.memberId')} value={membership.memberNo} />
         {until ? <Detail label={t('membership.validUntil')} value={club.date(until)} /> : null}
       </View>
@@ -46,11 +46,11 @@ export function MembershipCard({ membership }: { membership: MembershipOverview 
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <View accessible style={{ gap: 4 }}>
-      <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
+    <View accessible style={{ gap: space.xs }}>
+      <Text variant="caption" color="mist">
         {label}
       </Text>
-      <Text variant="row" color="white" style={{ fontFamily: fonts.semiBold, fontSize: 16 }}>
+      <Text variant="cardTitle" color="white">
         {value}
       </Text>
     </View>
@@ -60,8 +60,8 @@ function Detail({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   card: {
     minHeight: 214,
-    padding: 20,
-    gap: 14,
+    padding: space.lg,
+    gap: space.md,
     justifyContent: 'space-between',
     overflow: 'hidden',
     borderRadius: radius.pill,
@@ -72,10 +72,10 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.sm,
     minHeight: 26,
-    paddingHorizontal: 10,
-    borderRadius: 13,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
     backgroundColor: colors.lime,
   },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.navy },

@@ -10,7 +10,7 @@ const innerLane =
 const closingPoint =
   'M114.947 25.6168C121.659 25.6168 127.099 20.1764 127.099 13.4653C127.099 6.75413 121.659 1.31368 114.947 1.31368C108.236 1.31368 102.796 6.75413 102.796 13.4653C102.796 20.1764 108.236 25.6168 114.947 25.6168Z';
 
-const ink = { light: '#101B2D', dark: '#F4F7FB' } as const;
+const ink = { light: colors.navy, dark: colors.bg } as const;
 
 export interface LogoSymbolProps {
   on?: 'light' | 'dark';

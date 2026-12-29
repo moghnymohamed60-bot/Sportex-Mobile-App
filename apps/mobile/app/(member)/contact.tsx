@@ -1,4 +1,4 @@
-import { Button, MessageState, Card, Text } from '@sportex/ui';
+import { Button, MessageState, Card, Text, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +20,7 @@ export default function Contact() {
       <QueryView query={club}>
         {({ name, email, phone }) =>
           email || phone ? (
-            <Card style={{ gap: 12 }}>
+            <Card style={{ gap: space.md }}>
               <Text variant="title" accessibilityRole="header">
                 {name}
               </Text>

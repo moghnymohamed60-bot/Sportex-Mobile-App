@@ -1,5 +1,5 @@
 import type { TripBooking } from '@sportex/shared';
-import { ActionBar, Button, MessageState, Text, colors } from '@sportex/ui';
+import { ActionBar, Button, MessageState, Text, colors, space, radius } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
@@ -151,5 +151,5 @@ function Held({ booking }: { booking: TripBooking }) {
 }
 
 const styles = StyleSheet.create({
-  waiting: { borderRadius: 12, padding: 14, backgroundColor: colors.amberTint },
+  waiting: { borderRadius: radius.md, padding: space.lg, backgroundColor: colors.amberTint },
 });

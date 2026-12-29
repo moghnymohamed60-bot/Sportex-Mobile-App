@@ -57,7 +57,7 @@ export function myDataHtml(data: MyData, t: TFunction): string {
     interpolation: { escapeValue: false },
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(t('myData.title'))}</title><style>
-body{font:12px/1.45 Cairo,Arial,sans-serif;color:#10182D;margin:28px}
+body{font:12px/1.45 Cairo,Arial,sans-serif;color:#101B2D;margin:28px}
 h1{font-size:22px;margin:32px 0 0;border-bottom:3px solid #176BFF}
 h2{font-size:15px;margin:20px 0 6px;color:#1257D6;break-after:avoid}
 p{color:#56647A;margin:16px 0 0}

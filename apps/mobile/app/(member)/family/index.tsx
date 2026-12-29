@@ -1,5 +1,15 @@
 import type { FamilyMember } from '@sportex/shared';
-import { ActionBar, Button, Card, ConfirmSheet, Text, colors, radius } from '@sportex/ui';
+import {
+  ActionBar,
+  Button,
+  Card,
+  ConfirmSheet,
+  Text,
+  colors,
+  radius,
+  space,
+  pressedStyle,
+} from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -8,6 +18,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { api } from '../../../src/auth/session';
 import { longDate } from '../../../src/lib/dates';
 import { errorMessage } from '../../../src/lib/error-message';
+import { confirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { dots, initials } from '../../../src/lib/text';
 import { mainFirst } from '../../../src/member/family-order';
@@ -23,6 +34,7 @@ export default function Family() {
     mutationFn: api.family.remove,
     onSuccess: async () => {
       setAsking(false);
+      confirmed(t('common.saved'));
       // Home, the profile, renewals and sports all show the family.
       await client.invalidateQueries();
     },
@@ -45,9 +57,9 @@ export default function Family() {
         {({ people }) => {
           const you = people.find(({ relation }) => relation === null);
           return (
-            <View style={{ gap: 12 }}>
+            <View style={{ gap: space.md }}>
               <Button title={t('family.renew')} onPress={() => router.push('/membership/renew')} />
-              <Text variant="cardTitle" accessibilityRole="header" style={{ fontSize: 16 }}>
+              <Text variant="cardTitle" accessibilityRole="header">
                 {t('family.count', { count: people.length })}
               </Text>
               {mainFirst(people).map((person) => (
@@ -100,7 +112,7 @@ function PersonCard(props: { person: FamilyMember; fixed: boolean; onRemove: () 
       : t('memberType.AFFILIATE');
   const right = you ? t('family.yourAccount') : fixed ? t('memberType.MAIN') : null;
   return (
-    <Card style={{ gap: 10 }}>
+    <Card style={{ gap: space.md }}>
       <Text variant="cardTitle">{person.fullName}</Text>
       <View style={styles.row}>
         <View style={[styles.initials, you && { backgroundColor: colors.limeTint }]}>
@@ -108,7 +120,7 @@ function PersonCard(props: { person: FamilyMember; fixed: boolean; onRemove: () 
             {initials(person.fullName)}
           </Text>
         </View>
-        <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flex: 1, gap: space.sm }}>
           <Text variant="caption" color="steel">
             {dots(
               you ? t('family.you') : t(`relation.${relation}`),
@@ -128,7 +140,7 @@ function PersonCard(props: { person: FamilyMember; fixed: boolean; onRemove: () 
             accessibilityRole="button"
             accessibilityLabel={t('family.deleteOf', { name: person.fullName })}
             onPress={onRemove}
-            style={({ pressed }) => [styles.delete, pressed && { opacity: 0.6 }]}
+            style={({ pressed }) => [styles.delete, pressed && pressedStyle]}
           >
             <Text variant="label" color="red">
               {t('family.delete')}
@@ -163,7 +175,7 @@ function PersonCard(props: { person: FamilyMember; fixed: boolean; onRemove: () 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   initials: {
     width: 49,
     height: 49,

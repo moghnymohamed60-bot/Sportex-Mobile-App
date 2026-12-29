@@ -8,7 +8,7 @@ const page = (title: string, body: string) => `<!doctype html><html lang="en"><m
 <title>${title}</title>
 <style>
 @page{margin:24mm 16mm}
-body{margin:0;background:#f4f7f8;color:#10182d;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#f4f7fb;color:#101b2d;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{max-width:360px;margin:32px auto;background:#fff;border:1px solid #dde4ea;border-top:8px solid #c5f135;border-radius:20px;padding:24px;text-align:center}
 b{color:#176bff;font-size:22px}h1{font-size:22px;line-height:1.3;margin:16px 0 0}
 p{margin:0}.ar{font-size:18px}.day{color:#1257d6;font-weight:600}

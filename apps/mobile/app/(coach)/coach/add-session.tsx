@@ -21,6 +21,7 @@ import {
   Toggle,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -35,6 +36,7 @@ import { DaySheet, TimeSheet } from '../../../src/coach/When';
 import { NoTeam, useCoachTeam } from '../../../src/coach/team';
 import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
+import { confirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { dots } from '../../../src/lib/text';
 import { sessionTitle } from '../../../src/member/sessions';
@@ -75,7 +77,10 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
   const { type = 'COURT', title = '', day, from, to, location = '', drills = [], notify } = values;
   const save = useMutation({
     mutationFn: api.coach.addSession,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['coach'] }),
+    onSuccess: () => {
+      confirmed();
+      return client.invalidateQueries({ queryKey: ['coach'] });
+    },
   });
   const set = <K extends Parameters<typeof setValue>[0]>(
     name: K,
@@ -155,7 +160,7 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
         </ActionBar>
       }
     >
-      <View style={{ gap: 18 }}>
+      <View style={{ gap: space.lg }}>
         <Group label={t('coach.add.type')}>
           <Segments
             label={t('coach.add.type')}
@@ -216,7 +221,7 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
               icon="clock"
               onPress={() => setSheet('time')}
             />
-            <View style={{ gap: 4 }}>
+            <View style={{ gap: space.xs }}>
               <TextField
                 icon="pin"
                 label={t('coach.add.place')}
@@ -278,9 +283,7 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
           <Icon name="bell" color={colors.navy} />
           <View style={{ flex: 1 }}>
             <Text variant="row">{t('coach.add.notify')}</Text>
-            <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
-              {t('coach.add.notifyText')}
-            </Text>
+            <Text color="steel">{t('coach.add.notifyText')}</Text>
           </View>
           <Toggle
             label={t('coach.add.notify')}
@@ -345,7 +348,7 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: space.sm }}>
       <Text variant="label">{label}</Text>
       {children}
     </View>
@@ -353,16 +356,16 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  notice: { padding: 14, borderRadius: 12, backgroundColor: colors.amberTint },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 },
+  notice: { padding: space.lg, borderRadius: radius.md, backgroundColor: colors.amberTint },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm },
   target: { minHeight: 44, justifyContent: 'center' },
   drill: {
     flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
     borderRadius: radius.sm,
     backgroundColor: colors.tint,
   },
-  notify: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  notify: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
 });

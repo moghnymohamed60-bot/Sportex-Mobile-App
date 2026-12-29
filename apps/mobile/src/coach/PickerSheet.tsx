@@ -1,4 +1,4 @@
-import { BottomSheet, Icon, Text, colors } from '@sportex/ui';
+import { BottomSheet, Icon, Text, colors, space, pressedStyle } from '@sportex/ui';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -39,7 +39,7 @@ export function PickerSheet(props: {
               style={({ pressed }) => [
                 styles.row,
                 index > 0 && styles.line,
-                pressed && { opacity: 0.6 },
+                pressed && pressedStyle,
               ]}
             >
               <View style={{ flex: 1 }}>
@@ -60,6 +60,12 @@ export function PickerSheet(props: {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 8 },
-  line: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 52,
+    paddingVertical: space.sm,
+  },
+  line: { borderTopWidth: 1, borderTopColor: colors.border },
 });

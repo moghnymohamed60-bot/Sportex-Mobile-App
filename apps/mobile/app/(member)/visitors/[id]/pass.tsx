@@ -1,5 +1,15 @@
 import type { Visitor } from '@sportex/shared';
-import { BottomSheet, Button, Logo, QrCode, Text, colors, radius, shadows } from '@sportex/ui';
+import {
+  BottomSheet,
+  Button,
+  Logo,
+  QrCode,
+  Text,
+  colors,
+  radius,
+  shadows,
+  space,
+} from '@sportex/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -53,7 +63,7 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
   const valid = t('pass.valid', { date: shortDay });
   const code = t('pass.code', { code: pass.code });
   const names = (
-    <View style={{ alignItems: 'center', gap: 6 }}>
+    <View style={{ alignItems: 'center', gap: space.sm }}>
       <Text variant="label" style={styles.center}>
         {visitor.name}
       </Text>
@@ -65,7 +75,7 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
     </View>
   );
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: space.md }}>
       <View style={styles.pass}>
         <View style={styles.top} />
         <Logo height={30} />
@@ -125,7 +135,7 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
         closeLabel={t('common.close')}
         onClose={() => setAtGate(false)}
       >
-        <View style={{ alignItems: 'center', gap: 12 }}>
+        <View style={{ alignItems: 'center', gap: space.md }}>
           <QrCode value={pass.code} size={Math.min(width - 60, 320)} label={t('pass.qr')} />
           <Text variant="row" selectable style={styles.center}>
             {pass.code}
@@ -147,8 +157,8 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
 const styles = StyleSheet.create({
   pass: {
     alignItems: 'center',
-    gap: 8,
-    paddingBottom: 20,
+    gap: space.sm,
+    paddingBottom: space.xl,
     overflow: 'hidden',
     borderRadius: radius.md,
     borderWidth: 1,
@@ -156,15 +166,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     boxShadow: shadows.card,
   },
-  top: { alignSelf: 'stretch', height: 6, marginBottom: 4, backgroundColor: colors.lime },
+  top: { alignSelf: 'stretch', height: 6, marginBottom: space.xs, backgroundColor: colors.lime },
   frame: {
     overflow: 'hidden',
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  facts: { alignSelf: 'stretch', gap: 10, paddingHorizontal: 24, paddingTop: 10 },
-  row: { flexDirection: 'row', gap: 12 },
-  button: { flex: 1, paddingHorizontal: 6 },
+  facts: {
+    alignSelf: 'stretch',
+    gap: space.md,
+    paddingHorizontal: space.xxl,
+    paddingTop: space.md,
+  },
+  row: { flexDirection: 'row', gap: space.md },
+  button: { flex: 1, paddingHorizontal: space.sm },
   center: { textAlign: 'center' },
 });

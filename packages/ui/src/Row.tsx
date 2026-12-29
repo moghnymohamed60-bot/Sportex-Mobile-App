@@ -57,9 +57,10 @@ export function Avatar({ initials, size = 40, tone = 'tint', ring: line, photoUr
   );
 }
 
-/** Colour only where it says something: red, amber and green are a state. */
 const tileTones = {
-  neutral: { bg: colors.bg, icon: colors.navy },
+  blue: { bg: colors.tint, icon: colors.ink },
+  lime: { bg: colors.limeTint, icon: colors.limeDark },
+  grey: { bg: colors.greyTint, icon: colors.navy },
   red: { bg: colors.redTint, icon: colors.red },
   amber: { bg: colors.amberTint, icon: colors.amber },
   green: { bg: colors.greenTint, icon: colors.green },
@@ -74,7 +75,7 @@ export interface IconTileProps {
   size?: 40 | 64;
 }
 
-export function IconTile({ name, tone = 'neutral', size = 40 }: IconTileProps) {
+export function IconTile({ name, tone = 'blue', size = 40 }: IconTileProps) {
   return (
     <View
       style={[

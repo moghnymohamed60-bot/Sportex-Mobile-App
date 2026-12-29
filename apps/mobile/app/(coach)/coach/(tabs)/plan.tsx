@@ -1,5 +1,5 @@
 import { addDays, type Session } from '@sportex/shared';
-import { Badge, Button, Icon, Card, Text, colors, radius } from '@sportex/ui';
+import { Badge, Button, Icon, Card, Text, colors, radius, space, pressedStyle } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -44,7 +44,7 @@ export default function Plan() {
       onRefresh={plan.refetch}
       trailing={
         data?.team ? (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Turn back label={t('coach.plan.previous')} onPress={() => move(-7)} />
             <Turn label={t('coach.plan.next')} onPress={() => move(7)} />
           </View>
@@ -60,7 +60,7 @@ export default function Plan() {
           return (
             <>
               <CoachTeams teams={loaded.teams} team={loaded.team} />
-              <View style={{ flexDirection: 'row', gap: 7 }}>
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
                 {loaded.days.map(({ day, sessions }) => {
                   const on = picked ? day === picked : day === loaded.today;
                   return (
@@ -75,18 +75,10 @@ export default function Plan() {
                       onPress={() => setPicked(day === picked ? undefined : day)}
                       style={[styles.day, on && { backgroundColor: colors.blue }]}
                     >
-                      <Text
-                        variant="caption"
-                        color={on ? 'white' : 'steel'}
-                        style={{ fontSize: 12 }}
-                      >
+                      <Text variant="caption" color={on ? 'white' : 'steel'}>
                         {club.weekday(day)}
                       </Text>
-                      <Text
-                        variant="cardTitle"
-                        color={on ? 'white' : 'navy'}
-                        style={{ fontFamily: 'Cairo_600SemiBold' }}
-                      >
+                      <Text variant="cardTitle" color={on ? 'white' : 'navy'}>
                         {club.dayNumber(day)}
                       </Text>
                     </Pressable>
@@ -109,13 +101,8 @@ export default function Plan() {
                 </Text>
               )}
               {days.map(({ day, sessions }) => (
-                <View key={day} style={{ gap: 10 }}>
-                  <Text
-                    variant="label"
-                    color="steel"
-                    accessibilityRole="header"
-                    style={{ fontFamily: 'Cairo_600SemiBold' }}
-                  >
+                <View key={day} style={{ gap: space.md }}>
+                  <Text variant="row" color="steel" accessibilityRole="header">
                     {club.dayLabel(day)}
                   </Text>
                   {sessions.length ? null : <Text color="steel">{t('coach.plan.empty')}</Text>}
@@ -143,7 +130,7 @@ function Turn(props: { label: string; back?: boolean; onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      style={({ pressed }) => [styles.turn, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.turn, pressed && pressedStyle]}
     >
       <Icon name={props.back ? 'back' : 'chevron'} size={20} color={colors.navy} />
     </Pressable>
@@ -159,7 +146,7 @@ function SessionCard(props: { session: Session; players: number; open: boolean }
   const rest = session.type === 'REST';
   const details = dots(session.location, session.summary);
   const card = (
-    <Card style={{ gap: 6, padding: 16 }}>
+    <Card style={{ gap: space.sm, padding: space.lg }}>
       <View style={styles.top}>
         <Badge label={t(`coach.type.${session.type}`)} tone={tones[session.type]} />
         <Text variant="caption" color="steel" style={{ flex: 1 }}>
@@ -169,14 +156,8 @@ function SessionCard(props: { session: Session; players: number; open: boolean }
           {t('coach.players', { count: players })}
         </Text>
       </View>
-      <Text variant="cardTitle" style={{ fontFamily: 'Cairo_600SemiBold' }}>
-        {title}
-      </Text>
-      {details ? (
-        <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
-          {details}
-        </Text>
-      ) : null}
+      <Text variant="cardTitle">{title}</Text>
+      {details ? <Text color="steel">{details}</Text> : null}
     </Card>
   );
   if (!open) return card;
@@ -187,7 +168,7 @@ function SessionCard(props: { session: Session; players: number; open: boolean }
       onPress={() =>
         router.push({ pathname: '/coach/attendance', params: { session: session.id } })
       }
-      style={({ pressed }) => pressed && { opacity: 0.7 }}
+      style={({ pressed }) => pressed && pressedStyle}
     >
       {card}
     </Pressable>
@@ -210,8 +191,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

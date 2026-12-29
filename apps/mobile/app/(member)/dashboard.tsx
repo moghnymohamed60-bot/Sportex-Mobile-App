@@ -9,6 +9,8 @@ import {
   colors,
   radius,
   touchTarget,
+  space,
+  pressedStyle,
 } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -95,7 +97,7 @@ function Content({ player, today }: { player: Player; today: string }) {
                   accessibilityRole="button"
                   accessibilityLabel={`${title}, ${club.time(session.startsAt)}, ${when}`}
                   onPress={() => router.push({ pathname: '/schedule', params: { day } })}
-                  style={({ pressed }) => [styles.next, pressed && { opacity: 0.6 }]}
+                  style={({ pressed }) => [styles.next, pressed && pressedStyle]}
                 >
                   <TimeTile at={session.startsAt} solid={index === 0} />
                   <View style={{ flex: 1 }}>
@@ -115,7 +117,7 @@ function Content({ player, today }: { player: Player; today: string }) {
         )}
       </Section>
       {ratings.length ? (
-        <Card style={{ gap: 14 }}>
+        <Card style={{ gap: space.md }}>
           <Title
             title={t('dashboard.ratings')}
             note={t('dashboard.lastMatches', { count: ratings.length })}
@@ -132,7 +134,7 @@ function Content({ player, today }: { player: Player; today: string }) {
         </Card>
       ) : null}
       {skills ? (
-        <Card style={{ gap: 14 }}>
+        <Card style={{ gap: space.md }}>
           <Title
             title={t('dashboard.skills')}
             note={
@@ -149,10 +151,10 @@ function Content({ player, today }: { player: Player; today: string }) {
                 `${t(`skills.${skill.name}`)} ${skill.percent}%`,
                 skill.change === null ? '' : signed(skill.change),
               ].join(' ')}
-              style={{ gap: 6 }}
+              style={{ gap: space.sm }}
             >
               <View style={styles.skill}>
-                <Text variant="row" style={{ flex: 1, fontSize: 14 }}>
+                <Text variant="row" style={{ flex: 1 }}>
                   {t(`skills.${skill.name}`)}
                 </Text>
                 {skill.change === null ? null : (
@@ -161,9 +163,7 @@ function Content({ player, today }: { player: Player; today: string }) {
                     label={signed(skill.change)}
                   />
                 )}
-                <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
-                  {skill.percent}%
-                </Text>
+                <Text variant="row">{skill.percent}%</Text>
               </View>
               <Meter percent={skill.percent} />
             </View>
@@ -171,13 +171,11 @@ function Content({ player, today }: { player: Player; today: string }) {
         </Card>
       ) : null}
       {feedback ? (
-        <Card style={{ backgroundColor: colors.tint, borderWidth: 0, gap: 14 }}>
+        <Card style={{ backgroundColor: colors.tint, borderWidth: 0, gap: space.md }}>
           <Text variant="label" color="ink">
             {t('dashboard.feedback')}
           </Text>
-          <Text style={{ fontFamily: 'Cairo_600SemiBold', fontSize: 16, lineHeight: 26 }}>
-            {feedback.body}
-          </Text>
+          <Text variant="cardTitle">{feedback.body}</Text>
           <View style={styles.coach}>
             <Avatar initials={initials(feedback.coach)} size={32} tone="white" />
             <Text variant="caption" color="steel" style={{ flex: 1 }}>
@@ -190,8 +188,8 @@ function Content({ player, today }: { player: Player; today: string }) {
         </Card>
       ) : null}
       {lastGames.length ? (
-        <Card style={{ paddingBottom: 8 }}>
-          <Text style={styles.panelTitle} accessibilityRole="header">
+        <Card style={{ paddingBottom: space.sm }}>
+          <Text variant="cardTitle" accessibilityRole="header">
             {t('dashboard.lastGames', { count: lastGames.length })}
           </Text>
           <Text variant="caption" color="steel">
@@ -205,7 +203,7 @@ function Content({ player, today }: { player: Player; today: string }) {
             <View key={game.id} style={[styles.game, index > 0 && styles.divider]}>
               <ResultMark result={game} />
               <View style={{ flex: 1 }}>
-                <Text variant="row" style={{ fontSize: 14 }}>
+                <Text variant="row">
                   {`${t('session.versus', { opponent: game.opponent })} ${game.scoreFor}–${game.scoreAgainst}`}
                 </Text>
                 <Text variant="caption" color="steel">
@@ -213,9 +211,7 @@ function Content({ player, today }: { player: Player; today: string }) {
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold', fontSize: 14 }}>
-                  {t('dashboard.pts', { count: game.points })}
-                </Text>
+                <Text variant="row">{t('dashboard.pts', { count: game.points })}</Text>
                 <Text variant="caption" color="steel">
                   {t('dashboard.ast', { count: game.assists })}
                 </Text>
@@ -225,7 +221,7 @@ function Content({ player, today }: { player: Player; today: string }) {
         </Card>
       ) : null}
       {attendance.months.length ? (
-        <Card style={{ gap: 14 }}>
+        <Card style={{ gap: space.md }}>
           <Title
             title={t('dashboard.byMonth')}
             note={t('dashboard.attended', {
@@ -250,8 +246,8 @@ function Content({ player, today }: { player: Player; today: string }) {
 
 function Title({ title, note }: { title: string; note?: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text style={[styles.panelTitle, { flex: 1 }]} accessibilityRole="header">
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Text variant="cardTitle" style={{ flex: 1 }} accessibilityRole="header">
         {title}
       </Text>
       {note ? (
@@ -270,13 +266,13 @@ function PlayerCard({ player }: { player: Player }) {
   const none = t('dashboard.none');
   return (
     <View style={styles.player}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Avatar initials={initials(player.fullName)} size={52} tone="solid" />
         <View style={{ flex: 1 }}>
           <Text variant="title" color="white">
             {player.fullName}
           </Text>
-          <Text color="mist" style={{ fontSize: 14 }}>
+          <Text color="mist">
             {dots(
               player.position,
               player.shirtNo === null ? null : `#${player.shirtNo}`,
@@ -288,9 +284,9 @@ function PlayerCard({ player }: { player: Player }) {
           </Text>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
         <Ring percent={attendance.percent} />
-        <View style={{ flex: 1, gap: 14 }}>
+        <View style={{ flex: 1, gap: space.md }}>
           <Stat value={`${attendance.attended}`} label={t('dashboard.sessions')} />
           <Stat
             value={averageRating === null ? none : `${averageRating}%`}
@@ -305,7 +301,7 @@ function PlayerCard({ player }: { player: Player }) {
           ) : null}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: space.md }}>
         <CardButton label={t('standings.title')} onPress={() => router.push('/standings')} />
         <CardButton
           label={t('dashboard.fullSchedule')}
@@ -328,7 +324,7 @@ function Stat({
 }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text variant="title" color={highlight ? 'lime' : 'white'} style={{ fontSize: 20 }}>
+      <Text variant="title" color={highlight ? 'lime' : 'white'}>
         {value}
       </Text>
       <Text variant="caption" color="mist">
@@ -354,7 +350,7 @@ function CardButton({
       style={({ pressed }) => [
         styles.cardButton,
         solid && { backgroundColor: colors.white },
-        pressed && { opacity: 0.7 },
+        pressed && pressedStyle,
       ]}
     >
       <Text variant="row" color={solid ? 'navy' : 'white'}>
@@ -391,10 +387,10 @@ function Ring({ percent }: { percent: number | null }) {
           />
         ) : null}
       </Svg>
-      <Text variant="title" color="white" style={{ lineHeight: 34 }}>
+      <Text variant="title" color="white">
         {value}
       </Text>
-      <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
+      <Text variant="caption" color="mist">
         {t('dashboard.attendance')}
       </Text>
     </View>
@@ -402,7 +398,12 @@ function Ring({ percent }: { percent: number | null }) {
 }
 
 const styles = StyleSheet.create({
-  player: { gap: 20, padding: 20, borderRadius: radius.lg, backgroundColor: colors.navy },
+  player: {
+    gap: space.xl,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.navy,
+  },
   cardButton: {
     flex: 1,
     minHeight: touchTarget + 2,
@@ -411,10 +412,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
-  next: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
-  panelTitle: { fontFamily: 'Cairo_600SemiBold', fontSize: 16, lineHeight: 32 },
-  skill: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  coach: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  game: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  next: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  skill: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  coach: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  game: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  divider: { borderTopWidth: 1, borderTopColor: colors.border },
 });

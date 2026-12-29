@@ -4,9 +4,10 @@ import {
   ListRow,
   Text,
   colors,
-  fonts,
   radius,
   type IconName,
+  space,
+  pressedStyle,
 } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
@@ -40,7 +41,7 @@ export default function Services() {
       <QueryView query={services}>
         {(data) => (
           <>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: space.md }}>
               <BigTile
                 icon="court"
                 color={colors.blue}
@@ -120,12 +121,12 @@ function BigTile(props: {
       style={({ pressed }) => [
         styles.tile,
         { backgroundColor: props.color },
-        pressed && { opacity: 0.8 },
+        pressed && pressedStyle,
       ]}
     >
       <IconTile name={props.icon} tone="glass" />
       <View>
-        <Text variant="cardTitle" color="white" style={{ fontFamily: fonts.semiBold }}>
+        <Text variant="cardTitle" color="white">
           {props.title}
         </Text>
         <Text variant="caption" color="white">
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     minHeight: 148,
-    padding: 16,
+    padding: space.lg,
     borderRadius: radius.lg,
     justifyContent: 'space-between',
   },

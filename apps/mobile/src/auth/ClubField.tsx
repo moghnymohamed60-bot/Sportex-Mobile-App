@@ -1,4 +1,4 @@
-import { BottomSheet, RadioOption, SelectField } from '@sportex/ui';
+import { BottomSheet, RadioOption, SelectField, space } from '@sportex/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
@@ -28,7 +28,7 @@ export function ClubField({ clubs, value, onChange, error }: ClubFieldProps) {
         closeLabel={t('common.close')}
         title={t('signup.clubPlaceholder')}
       >
-        <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ gap: 10 }}>
+        <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ gap: space.md }}>
           {clubs.map((club) => (
             <RadioOption
               key={club.id}

@@ -42,7 +42,7 @@ export function SuccessScreen(props: SuccessScreenProps) {
       </View>
       <View style={styles.message}>
         <View style={styles.icon}>
-          <Icon name="check" size={32} color={colors.navy} />
+          <Icon name="check" size={32} color={colors.white} />
         </View>
         <Text variant="title" accessibilityRole="header" style={styles.center}>
           {title}
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.lime,
+    backgroundColor: colors.blue,
   },
   center: { textAlign: 'center' },
   card: {

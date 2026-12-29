@@ -10,6 +10,8 @@ import {
   colors,
   radius,
   type IconName,
+  space,
+  pressedStyle,
 } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
@@ -48,9 +50,7 @@ export default function CoachHome() {
           <Text variant="title" accessibilityRole="header">
             {name}
           </Text>
-          <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
-            {dots(t('coach.role'), home.data?.team?.name)}
-          </Text>
+          <Text color="steel">{dots(t('coach.role'), home.data?.team?.name)}</Text>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -141,10 +141,8 @@ function NextSession({ data }: { data: Data }) {
       <Text variant="title" color="white">
         {sessionTitle(session, t)}
       </Text>
-      <Text color="mist" style={{ fontSize: 14 }}>
-        {dots(club.range(session), session.location)}
-      </Text>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Text color="mist">{dots(club.range(session), session.location)}</Text>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
         {stats.map(({ label, value, color }) => (
           <View
             key={label}
@@ -223,7 +221,7 @@ function Actions() {
           accessibilityRole="button"
           accessibilityLabel={t(`coach.home.${label}`)}
           onPress={() => router.navigate(href)}
-          style={({ pressed }) => [styles.action, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.action, pressed && pressedStyle]}
         >
           <View style={[styles.actionTile, { backgroundColor: bg }]}>
             <Icon name={icon} size={24} color={color} />
@@ -269,16 +267,16 @@ function Week({ data: { attendancePercent, nextMatch, league } }: { data: Data }
         onPress: () => router.navigate('/coach/plan'),
       }}
     >
-      <Card style={{ paddingVertical: 4, paddingHorizontal: 18 }}>
+      <Card style={{ paddingVertical: space.xs, paddingHorizontal: space.lg }}>
         {rows.map(({ label, value, good }, index) => (
           <View key={label} accessible style={[styles.fact, index > 0 && styles.line]}>
-            <Text color="steel" style={{ flex: 1, fontSize: 14 }}>
+            <Text color="steel" style={{ flex: 1 }}>
               {label}
             </Text>
             <Text
               variant="row"
               color={good ? 'limeDark' : 'navy'}
-              style={{ fontSize: 14, flexShrink: 1, textAlign: 'right' }}
+              style={{ flexShrink: 1, textAlign: 'right' }}
             >
               {value}
             </Text>
@@ -339,7 +337,7 @@ function Attention({ data: { now, onHold, toRecord } }: { data: Data }) {
   ];
   return (
     <Section title={t('coach.home.attention')} size="heading">
-      <Card style={{ paddingVertical: 6, paddingHorizontal: 18 }}>
+      <Card style={{ paddingVertical: space.sm, paddingHorizontal: space.lg }}>
         {rows.map(({ key, icon, title, details, open }, index) => (
           <Pressable
             key={key}
@@ -349,14 +347,12 @@ function Attention({ data: { now, onHold, toRecord } }: { data: Data }) {
             style={({ pressed }) => [
               styles.attention,
               index > 0 && styles.line,
-              pressed && { opacity: 0.6 },
+              pressed && pressedStyle,
             ]}
           >
             {icon}
             <View style={{ flex: 1 }}>
-              <Text variant="row" style={{ fontSize: 14 }}>
-                {title}
-              </Text>
+              <Text variant="row">{title}</Text>
               <Text variant="caption" color="steel">
                 {details}
               </Text>
@@ -370,7 +366,7 @@ function Attention({ data: { now, onHold, toRecord } }: { data: Data }) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   logout: {
     width: 44,
     height: 44,
@@ -378,39 +374,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  card: { gap: 12, padding: 20, borderRadius: radius.lg, backgroundColor: colors.navy },
+  card: { gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.navy },
   chip: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
     borderRadius: radius.sm,
     backgroundColor: colors.lime,
   },
   stat: {
     flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: space.md,
+    paddingVertical: space.md,
     borderRadius: radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
-  action: { flex: 1, alignItems: 'center', gap: 8 },
+  action: { flex: 1, alignItems: 'center', gap: space.sm },
   actionTile: {
     width: 56,
     height: 56,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   fact: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.md,
     minHeight: 48,
-    paddingVertical: 10,
+    paddingVertical: space.md,
   },
-  line: { borderTopWidth: 1, borderTopColor: colors.hairline },
-  attention: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  line: { borderTopWidth: 1, borderTopColor: colors.border },
+  attention: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.md,
+  },
 });

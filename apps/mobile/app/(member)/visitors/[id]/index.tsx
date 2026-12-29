@@ -1,5 +1,5 @@
 import type { Visitor } from '@sportex/shared';
-import { ActionBar, Badge, Button, Card, Icon, Text, colors } from '@sportex/ui';
+import { ActionBar, Badge, Button, Card, Icon, Text, colors, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +45,7 @@ export default function InvitationRequest() {
     >
       <QueryView query={query}>
         {(visitor) => (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: space.md }}>
             <Summary visitor={visitor} />
             <Journey visitor={visitor} />
             {visitor.canCancel ? (
@@ -80,7 +80,7 @@ function Summary({ visitor }: { visitor: Visitor }) {
   const { t } = useTranslation();
   const longDay = useLongDay();
   return (
-    <Card style={{ gap: 12 }}>
+    <Card style={{ gap: space.md }}>
       <Text variant="caption" color="steel">
         {t('visit.request', { reference: visitor.reference })}
       </Text>
@@ -114,7 +114,7 @@ function Journey({ visitor }: { visitor: Visitor }) {
     ),
   };
   return (
-    <Card style={{ gap: 14 }}>
+    <Card style={{ gap: space.md }}>
       <Text variant="cardTitle" accessibilityRole="header">
         {t('visit.journey')}
       </Text>
@@ -125,15 +125,15 @@ function Journey({ visitor }: { visitor: Visitor }) {
         return (
           <View key={step} accessible style={styles.step}>
             <Mark state={state} number={index + 1} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, gap: space.xs }}>
               <Text variant="row" color={state === 'later' ? 'steel' : 'navy'}>
                 {t(`visit.steps.${step}.title`)}
               </Text>
-              <Text variant="caption" color={bad ? 'red' : 'steel'} style={styles.text}>
+              <Text variant="caption" color={bad ? 'red' : 'steel'}>
                 {texts[step]}
               </Text>
               {step === 'review' && state === 'failed' && visitor.reviewNote ? (
-                <Text variant="caption" color="navy" style={styles.text}>
+                <Text variant="caption" color="navy">
                   {t('visit.reason', { note: visitor.reviewNote })}
                 </Text>
               ) : null}
@@ -180,7 +180,7 @@ function Cancelled() {
         </ActionBar>
       }
     >
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: space.md }}>
         <Text variant="title" accessibilityRole="header" style={styles.center}>
           {t('visit.cancelled')}
         </Text>
@@ -193,10 +193,9 @@ function Cancelled() {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: 12, marginTop: 6 },
-  action: { flex: 1, paddingHorizontal: 6 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  text: { lineHeight: 20 },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
+  action: { flex: 1, paddingHorizontal: space.sm },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   mark: {
     width: 42,
     height: 42,

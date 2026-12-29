@@ -1,5 +1,5 @@
 import type { Standings as StandingsData } from '@sportex/shared';
-import { Avatar, ListPanel, MessageState, Card, Text, colors, radius } from '@sportex/ui';
+import { Avatar, ListPanel, MessageState, Card, Text, colors, radius, space } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -94,16 +94,14 @@ function Position({ league }: { league: League }) {
   ].filter((tile) => !!tile);
   return (
     <View style={styles.card}>
-      <View style={{ flexDirection: 'row', gap: 18 }}>
+      <View style={{ flexDirection: 'row', gap: space.lg }}>
         <View accessible>
-          <Text color="lime" style={styles.place}>
+          <Text variant="display" color="lime">
             {ordinal(own.position, t)}
           </Text>
-          <Text color="mist" style={{ fontSize: 14 }}>
-            {t('standings.of', { count: last })}
-          </Text>
+          <Text color="mist">{t('standings.of', { count: last })}</Text>
         </View>
-        <View style={{ flex: 1, gap: 8 }}>
+        <View style={{ flex: 1, gap: space.sm }}>
           {place(own.position) === 'middle' ? null : (
             <View
               style={[
@@ -116,7 +114,7 @@ function Position({ league }: { league: League }) {
               </Text>
             </View>
           )}
-          <View style={{ flexDirection: 'row', gap: 18 }}>
+          <View style={{ flexDirection: 'row', gap: space.lg }}>
             <Figure
               value={[own.won, own.drawn || null, own.lost].filter((n) => n !== null).join('–')}
               label={t(own.drawn ? 'standings.wonDrawnLost' : 'standings.wonLost')}
@@ -130,8 +128,8 @@ function Position({ league }: { league: League }) {
           </View>
         </View>
       </View>
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 4 }}>
+      <View style={{ gap: space.md }}>
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
           {table.map((entry) => (
             <View
               key={entry.entryId}
@@ -143,13 +141,13 @@ function Position({ league }: { league: League }) {
               })}
               style={[styles.cell, styles[place(entry.position)], entry.own && styles.own]}
             >
-              <Text variant="chip" color={entry.own ? 'navy' : 'white'} style={{ fontSize: 14 }}>
+              <Text variant="row" color={entry.own ? 'navy' : 'white'}>
                 {entry.position}
               </Text>
             </View>
           ))}
         </View>
-        <View style={{ flexDirection: 'row', gap: 14 }}>
+        <View style={{ flexDirection: 'row', gap: space.md }}>
           {playoffPlaces ? (
             <Legend
               color="#7D8494"
@@ -164,10 +162,10 @@ function Position({ league }: { league: League }) {
           ) : null}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
         {tiles.map((tile) => (
           <View key={tile.label} accessible style={styles.tile}>
-            <Text variant="row" color="white" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+            <Text variant="row" color="white">
               {tile.value}
             </Text>
             <Text variant="caption" color="mist">
@@ -199,10 +197,10 @@ function Figure({
 }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text variant="title" color={highlight ? 'lime' : 'white'} style={{ fontSize: 20 }}>
+      <Text variant="title" color={highlight ? 'lime' : 'white'}>
         {value}
       </Text>
-      <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
+      <Text variant="caption" color="mist">
         {label}
       </Text>
     </View>
@@ -211,7 +209,7 @@ function Figure({
 
 function Legend({ color, label }: { color: string; label: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: color }} />
       <Text variant="caption" color="mist">
         {label}
@@ -235,13 +233,11 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
       title={t('standings.next')}
       note={nextMatch.round ? t('standings.round', { round: nextMatch.round }) : undefined}
     >
-      <Card style={{ gap: 16 }}>
+      <Card style={{ gap: space.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <TeamSide name={t('standings.ourTeam')} short={own.shortName} own />
           <View style={{ alignItems: 'center' }}>
-            <Text color="steel" style={{ fontSize: 14 }}>
-              {club.dayLabel(club.dayOf(startsAt))}
-            </Text>
+            <Text color="steel">{club.dayLabel(club.dayOf(startsAt))}</Text>
             <Text variant="title">{club.time(startsAt)}</Text>
             <Text variant="caption" color="steel">
               {dots(nextMatch.location, t(`venue.${nextMatch.venue}`))}
@@ -256,7 +252,7 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
               <Text variant="caption" color="steel">
                 {dots(t('standings.lastMeeting'), club.dayMonth(club.dayOf(lastMeeting.startsAt)))}
               </Text>
-              <Text variant="row" style={{ fontSize: 14 }}>
+              <Text variant="row">
                 {t('standings.score', {
                   outcome: t(`result.${outcome(lastMeeting)}`),
                   score: `${lastMeeting.scoreFor}–${lastMeeting.scoreAgainst}`,
@@ -267,7 +263,7 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
           </View>
         ) : null}
         {rival ? (
-          <Text color="steel" style={{ fontSize: 14 }}>
+          <Text color="steel">
             {t('standings.stake', {
               team: shortTeam(rival.name),
               place: ordinal(rival.position, t),
@@ -283,17 +279,13 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
 
 function TeamSide({ name, short, own = false }: { name: string; short: string; own?: boolean }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+    <View style={{ flex: 1, alignItems: 'center', gap: space.sm }}>
       <View style={[styles.crest, own && { backgroundColor: colors.blue }]}>
-        <Text
-          variant="label"
-          color={own ? 'white' : 'red'}
-          style={{ fontFamily: 'Cairo_600SemiBold' }}
-        >
+        <Text variant="row" color={own ? 'white' : 'red'}>
           {short}
         </Text>
       </View>
-      <Text variant="row" style={{ fontSize: 14, textAlign: 'center' }}>
+      <Text variant="row" style={{ textAlign: 'center' }}>
         {name}
       </Text>
     </View>
@@ -321,13 +313,11 @@ function Results({ league: { results } }: { league: League }) {
           <View key={result.id} style={styles.result}>
             <ResultMark result={result} />
             <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
                 <Text variant="row" style={{ flex: 1 }}>
                   {t('session.versus', { opponent: result.opponent })}
                 </Text>
-                <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
-                  {`${result.scoreFor}–${result.scoreAgainst}`}
-                </Text>
+                <Text variant="row">{`${result.scoreFor}–${result.scoreAgainst}`}</Text>
               </View>
               <Text variant="caption" color="steel">
                 {dots(
@@ -337,7 +327,7 @@ function Results({ league: { results } }: { league: League }) {
                 )}
               </Text>
               {result.topScorer ? (
-                <Text variant="caption" color="ink" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+                <Text variant="chip" color="ink">
                   {t('standings.topScorer', result.topScorer)}
                 </Text>
               ) : null}
@@ -359,11 +349,11 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
       title={t('standings.scorers')}
       note={t('dashboard.lastGames', { count: results.length })}
     >
-      <Card style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
+      <Card style={{ paddingHorizontal: space.lg, paddingVertical: space.sm }}>
         {scorers.map((scorer, index) => (
-          <View key={scorer.playerId} style={{ gap: 6, paddingVertical: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Text variant="label" color={scorer.you ? 'ink' : 'steel'} style={styles.rank}>
+          <View key={scorer.playerId} style={{ gap: space.sm, paddingVertical: space.md }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <Text variant="row" color={scorer.you ? 'ink' : 'steel'} style={styles.rank}>
                 {index + 1}
               </Text>
               <Avatar
@@ -372,7 +362,7 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
                 tone={scorer.you ? 'blue' : 'tint'}
               />
               <View style={{ flex: 1 }}>
-                <Text variant="row" style={[{ fontSize: 14 }, scorer.you && styles.bold]}>
+                <Text variant={scorer.you ? 'row' : 'label'}>
                   {scorer.you ? t('standings.you', { name: scorer.name }) : scorer.name}
                 </Text>
                 {scorer.position ? (
@@ -382,10 +372,8 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
                 ) : null}
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text variant="row" style={styles.bold}>
-                  {scorer.points}
-                </Text>
-                <Text variant="caption" color="steel" style={{ fontSize: 12 }}>
+                <Text variant="row">{scorer.points}</Text>
+                <Text variant="caption" color="steel">
                   {t('dashboard.perGame', { value: (scorer.points / results.length).toFixed(1) })}
                 </Text>
               </View>
@@ -403,19 +391,23 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 18, padding: 20, borderRadius: radius.pill, backgroundColor: colors.navy },
-  place: { fontFamily: 'Cairo_600SemiBold', fontSize: 28, lineHeight: 60 },
+  card: {
+    gap: space.lg,
+    padding: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.navy,
+  },
   chip: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 1,
+    paddingHorizontal: space.md,
+    paddingVertical: 0,
     borderRadius: radius.sm,
     backgroundColor: colors.lime,
   },
   cell: {
     flex: 1,
     height: 34,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -425,8 +417,8 @@ const styles = StyleSheet.create({
   own: { backgroundColor: colors.lime },
   tile: {
     flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    paddingHorizontal: space.md,
+    paddingVertical: space.md,
     borderRadius: radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
@@ -441,12 +433,11 @@ const styles = StyleSheet.create({
   meeting: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 12,
+    gap: space.md,
+    padding: space.md,
     borderRadius: radius.md,
     backgroundColor: colors.bg,
   },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
-  rank: { width: 20, textAlign: 'center', fontFamily: 'Cairo_600SemiBold' },
-  bold: { fontFamily: 'Cairo_600SemiBold' },
+  result: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg },
+  rank: { width: 20, textAlign: 'center' },
 });

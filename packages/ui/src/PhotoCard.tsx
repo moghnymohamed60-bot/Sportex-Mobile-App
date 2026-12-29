@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Card } from './Card';
 import { Photo, type PhotoProps } from './Photo';
-import { space } from './tokens';
+import { space, pressedStyle } from './tokens';
 
 export interface PhotoCardProps {
   /** Without one, the card has only its text. */
@@ -27,7 +27,7 @@ export function PhotoCard({ photo, onPress, label, children }: PhotoCardProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}
+      style={({ pressed }) => pressed && pressedStyle}
     >
       {card}
     </Pressable>
@@ -37,5 +37,4 @@ export function PhotoCard({ photo, onPress, label, children }: PhotoCardProps) {
 const styles = StyleSheet.create({
   card: { padding: 0, overflow: 'hidden' },
   body: { gap: space.xs, padding: space.lg },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

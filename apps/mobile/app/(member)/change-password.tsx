@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema } from '@sportex/shared';
-import { Button, Card, SuccessScreen, Text, TextField } from '@sportex/ui';
+import { Button, Card, SuccessScreen, Text, TextField, space } from '@sportex/ui';
 import { useMutation } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { PasswordRules } from '../../src/auth/PasswordRules';
 import { useSession } from '../../src/auth/session';
 import { errorMessage } from '../../src/lib/error-message';
+import { confirmed } from '../../src/lib/feedback';
 import { Screen, goBack } from '../../src/ui/Screen';
 
 const schema = changePasswordSchema
@@ -28,7 +29,7 @@ export default function ChangePassword() {
     defaultValues: { currentPassword: '', password: '', confirm: '' },
   });
   const password = useWatch({ control: form.control, name: 'password' });
-  const change = useMutation({ mutationFn: changePassword });
+  const change = useMutation({ mutationFn: changePassword, onSuccess: () => confirmed() });
   const submit = () =>
     void form.handleSubmit(({ currentPassword, password: next }) =>
       change.mutate({ currentPassword, password: next }),
@@ -45,7 +46,7 @@ export default function ChangePassword() {
   }
   return (
     <Screen title={t('changePassword.title')}>
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: space.md }}>
         {fields.map(({ name, label, error }) => (
           <Controller
             key={name}

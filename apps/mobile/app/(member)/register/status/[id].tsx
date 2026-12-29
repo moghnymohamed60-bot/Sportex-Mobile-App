@@ -1,4 +1,4 @@
-import { Button, Card, Text } from '@sportex/ui';
+import { Button, Card, Text, colors, space, radius } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +24,7 @@ export default function Status() {
     <Screen title={t('register.statusTitle')} onRefresh={query.refetch}>
       <QueryView query={query}>
         {({ status, member, sport, team, note }) => (
-          <Card style={{ gap: 12 }}>
+          <Card style={{ gap: space.md }}>
             <Text variant="caption" color={colorOf[status]}>
               {t(`register.${status}.label`)}
             </Text>
@@ -32,25 +32,23 @@ export default function Status() {
               {t(`register.${status}.title`)}
             </Text>
             <View>
-              <Text style={styles.text}>
+              <Text>
                 {t('register.person', { name: member.fullName, memberNo: member.memberNo })}
               </Text>
-              <Text style={styles.text}>{dots(sport.name, team.name)}</Text>
+              <Text>{dots(sport.name, team.name)}</Text>
             </View>
-            <Text style={styles.text}>{t(`register.${status}.text`)}</Text>
+            <Text>{t(`register.${status}.text`)}</Text>
             {status === 'PENDING' ? (
               <View style={styles.box}>
                 {steps.map((step) => (
-                  <Text key={step} style={styles.text}>
-                    {step}
-                  </Text>
+                  <Text key={step}>{step}</Text>
                 ))}
               </View>
             ) : null}
             {note ? (
               <View style={styles.box}>
                 <Text variant="label">{t('register.reason')}</Text>
-                <Text style={styles.text}>{note}</Text>
+                <Text>{note}</Text>
               </View>
             ) : null}
             <View style={styles.actions}>
@@ -85,15 +83,14 @@ export default function Status() {
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 14, lineHeight: 23 },
   box: {
-    gap: 12,
-    padding: 14,
-    borderRadius: 16,
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: '#D9E0EA',
-    backgroundColor: '#F5F7FA',
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  action: { flexGrow: 1, paddingHorizontal: 12 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  action: { flexGrow: 1, paddingHorizontal: space.md },
 });

@@ -1,4 +1,4 @@
-import { Button, Header, Text, colors, gutter } from '@sportex/ui';
+import { Button, Header, Text, colors, gutter, space } from '@sportex/ui';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,13 @@ export function SignedIn({ message }: { message?: string }) {
   const { user, signOut } = useSession();
   return (
     <View
-      style={{ flex: 1, padding: gutter, paddingTop: top + 4, gap: 24, backgroundColor: colors.bg }}
+      style={{
+        flex: 1,
+        padding: gutter,
+        paddingTop: top + 4,
+        gap: space.xxl,
+        backgroundColor: colors.bg,
+      }}
     >
       <Header title={user?.fullName ?? ''} subtitle={user?.club.name} />
       {message ? <Text color="steel">{message}</Text> : null}

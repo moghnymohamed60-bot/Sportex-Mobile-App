@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError, emailSchema, newPasswordSchema } from '@sportex/shared';
-import { Button, Text, TextField, colors, fonts, radius } from '@sportex/ui';
+import { Button, Text, TextField, colors, fonts, radius, space } from '@sportex/ui';
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -20,11 +20,11 @@ const schema = z
 
 function Fact({ label, value, end }: { label: string; value: string; end?: boolean }) {
   return (
-    <View style={{ flex: 1, gap: 10, alignItems: end ? 'flex-end' : 'flex-start' }}>
-      <Text variant="caption" color="steel" style={{ lineHeight: 22 }}>
+    <View style={{ flex: 1, gap: space.md, alignItems: end ? 'flex-end' : 'flex-start' }}>
+      <Text variant="caption" color="steel">
         {label}
       </Text>
-      <Text style={{ fontFamily: fonts.semiBold, lineHeight: 26 }}>{value}</Text>
+      <Text variant="row">{value}</Text>
     </View>
   );
 }
@@ -153,15 +153,15 @@ export default function SignupDetails() {
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 30, gap: 10 },
+  page: { paddingHorizontal: space.xl, gap: space.md },
   step: { textAlign: 'center', fontFamily: fonts.semiBold },
   member: {
-    padding: 13,
-    gap: 10,
+    padding: space.lg,
+    gap: space.md,
     borderWidth: 1,
     borderColor: colors.blue,
     borderRadius: radius.md,
     backgroundColor: colors.tint,
   },
-  row: { flexDirection: 'row', gap: 10 },
+  row: { flexDirection: 'row', gap: space.md },
 });

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError, type Relation } from '@sportex/shared';
-import { Button, Card, FilterChip, Text, TextField, colors } from '@sportex/ui';
+import { Button, Card, FilterChip, Text, TextField, colors, space, radius } from '@sportex/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useMemo, useState } from 'react';
@@ -12,6 +12,7 @@ import { BirthDateField } from '../../../src/auth/BirthDateField';
 import { api } from '../../../src/auth/session';
 import { longDate } from '../../../src/lib/dates';
 import { errorMessage } from '../../../src/lib/error-message';
+import { confirmed } from '../../../src/lib/feedback';
 import { goBack, Screen } from '../../../src/ui/Screen';
 
 export default function AddFamily() {
@@ -35,6 +36,7 @@ export default function AddFamily() {
   const add = useMutation({
     mutationFn: api.family.add,
     onSuccess: async () => {
+      confirmed(t('common.saved'));
       goBack();
       await client.invalidateQueries();
     },
@@ -53,7 +55,7 @@ export default function AddFamily() {
   const error = add.error ?? verify.error;
   return (
     <Screen title={t('family.addTitle')}>
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="title" accessibilityRole="header">
           {t('family.verifyTitle')}
         </Text>
@@ -74,7 +76,7 @@ export default function AddFamily() {
             />
           )}
         />
-        <Text variant="caption" color="steel" style={{ marginTop: -6 }}>
+        <Text variant="caption" color="steel" style={{ marginTop: -space.sm }}>
           {t('family.numberHint')}
         </Text>
         <Controller
@@ -112,9 +114,7 @@ export default function AddFamily() {
                 </View>
               ))}
             </View>
-            <Text variant="label" style={{ fontSize: 14 }}>
-              {t('family.relation')}
-            </Text>
+            <Text variant="label">{t('family.relation')}</Text>
             <View style={styles.relations}>
               {found.relations.map((one) => (
                 <FilterChip
@@ -166,14 +166,19 @@ function familyError(error: unknown, t: TFunction) {
 
 const styles = StyleSheet.create({
   found: {
-    gap: 12,
-    padding: 14,
-    borderRadius: 14,
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.blue,
     backgroundColor: colors.tint,
   },
-  fact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  value: { flexShrink: 1, textAlign: 'right', fontSize: 14 },
-  relations: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  fact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
+  value: { flexShrink: 1, textAlign: 'right' },
+  relations: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

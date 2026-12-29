@@ -10,6 +10,8 @@ import {
   Text,
   TextField,
   colors,
+  space,
+  radius,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -22,6 +24,7 @@ import { BirthDateField } from '../../../src/auth/BirthDateField';
 import { api } from '../../../src/auth/session';
 import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
+import { confirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { dots } from '../../../src/lib/text';
 import { useLongDay } from '../../../src/member/visits';
@@ -88,6 +91,7 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
     mutationFn: ({ nameAr, phone, ...rest }: z.infer<typeof schema>) =>
       api.visitors.create({ ...rest, ...(nameAr && { nameAr }), ...(phone && { phone }) }),
     onSuccess: async (visitor) => {
+      confirmed(t('common.sent'));
       client.setQueryData(queries.visitor(visitor.id).queryKey, visitor);
       router.replace({ pathname: '/visitors/[id]', params: { id: visitor.id } });
       await client.invalidateQueries();
@@ -130,8 +134,8 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
           <TextLink label={t('invite.renew')} onPress={() => router.push('/membership/renew')} />
         </View>
       ) : null}
-      <View style={{ gap: 10 }}>
-        <Card style={{ gap: 12 }}>
+      <View style={{ gap: space.md }}>
+        <Card style={{ gap: space.md }}>
           <Text variant="cardTitle" accessibilityRole="header">
             {t('invite.details')}
           </Text>
@@ -206,7 +210,7 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
             {t('invite.optional')}
           </Text>
         </Card>
-        <Card style={{ gap: 12 }}>
+        <Card style={{ gap: space.md }}>
           <Text variant="cardTitle" accessibilityRole="header">
             {t('invite.date')}
           </Text>
@@ -258,7 +262,7 @@ function Days(props: {
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityRole="radiogroup"
-      contentContainerStyle={{ gap: 9 }}
+      contentContainerStyle={{ gap: space.sm }}
     >
       {days.map((day) => {
         const on = day === selected;
@@ -297,9 +301,7 @@ function Yours({ items }: { items: VisitorList['items'] }) {
         {items.map((visitor) => (
           <ListRow
             key={visitor.id}
-            leading={
-              <IconTile name="qr" tone={visitor.status === 'APPROVED' ? 'green' : 'neutral'} />
-            }
+            leading={<IconTile name="qr" tone={visitor.status === 'APPROVED' ? 'lime' : 'grey'} />}
             title={visitor.name}
             subtitle={dots(club.dayLabel(visitor.visitDate), t(`visit.status.${visitor.status}`))}
             onPress={() => router.push({ pathname: '/visitors/[id]', params: { id: visitor.id } })}
@@ -314,20 +316,20 @@ const styles = StyleSheet.create({
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    gap: space.md,
+    borderRadius: radius.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
     backgroundColor: colors.amberTint,
   },
-  names: { flexDirection: 'row', gap: 12 },
+  names: { flexDirection: 'row', gap: space.md },
   day: {
     width: 72,
     height: 84,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    borderRadius: 12,
+    gap: space.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.field,

@@ -4,6 +4,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClubTime } from '../../../src/lib/club-time';
+import { useConfirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { money } from '../../../src/lib/format';
 import { dots } from '../../../src/lib/text';
@@ -16,6 +17,7 @@ export default function Done() {
   const client = useQueryClient();
   const booking = useQuery(queries.booking(id));
   const { data } = booking;
+  useConfirmed(data?.status === 'CONFIRMED');
   useEffect(() => {
     // Payments, the schedule, Home and the notifications all show the new booking.
     void client.invalidateQueries();

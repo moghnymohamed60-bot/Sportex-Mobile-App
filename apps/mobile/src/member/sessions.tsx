@@ -1,5 +1,5 @@
 import type { Session } from '@sportex/shared';
-import { Icon, Card, Text, colors, radius, space } from '@sportex/ui';
+import { Icon, Card, Text, colors, radius, space, pressedStyle } from '@sportex/ui';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -20,7 +20,7 @@ export const sessionTitle = (session: Session, t: TFunction) =>
 /** The time of a session on a tile. */
 export function TimeTile({ at, solid = false }: { at: string; solid?: boolean }) {
   const { time, period } = useClubTime().timeParts(at);
-  const color = solid ? 'white' : 'navy';
+  const color = solid ? 'white' : 'ink';
   return (
     <View style={[styles.time, solid && { backgroundColor: colors.blue }]}>
       <Text variant="row" color={color}>
@@ -52,15 +52,17 @@ export function TodayCard({
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${when}`}
       onPress={onPress}
-      style={({ pressed }) => pressed && { opacity: 0.7 }}
+      style={({ pressed }) => pressed && pressedStyle}
     >
       <Card style={{ gap: space.lg }}>
         <View style={styles.row}>
           <TimeTile at={session.startsAt} solid />
           <View style={{ flex: 1 }}>
-            <Text variant="caption" color="steel">
-              {t(`session.${session.type}`)}
-            </Text>
+            <View style={styles.chip}>
+              <Text variant="chip" color="ink">
+                {t(`session.${session.type}`)}
+              </Text>
+            </View>
             <Text variant="cardTitle">{title}</Text>
             <Text color="steel">{when}</Text>
           </View>
@@ -94,9 +96,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.tint,
   },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
+  chip: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: space.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.tint,
+  },
   drills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   drill: {
     paddingHorizontal: space.md,

@@ -4,6 +4,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { longDate } from '../../../src/lib/dates';
+import { useConfirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { money } from '../../../src/lib/format';
 import { QueryView, Screen } from '../../../src/ui/Screen';
@@ -14,6 +15,7 @@ export default function Done() {
   const client = useQueryClient();
   const renewal = useQuery(queries.renewal(id));
   const { data } = renewal;
+  useConfirmed(!!data?.completed);
   useEffect(() => {
     // The membership, the family, payments and notifications all show the renewal.
     void client.invalidateQueries();

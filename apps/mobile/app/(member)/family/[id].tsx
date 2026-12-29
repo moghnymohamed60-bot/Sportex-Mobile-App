@@ -1,4 +1,4 @@
-import { Button, Card, Text } from '@sportex/ui';
+import { Button, Card, Text, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +9,6 @@ import { queries } from '../../../src/lib/queries';
 import { dots } from '../../../src/lib/text';
 import { goBack, QueryView, Screen } from '../../../src/ui/Screen';
 
-const large = { fontSize: 14, lineHeight: 23 } as const;
-
 export default function Record() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
@@ -20,42 +18,40 @@ export default function Record() {
     <Screen title={t('family.recordTitle')} onRefresh={record.refetch}>
       <QueryView query={record}>
         {(person) => (
-          <View style={{ gap: 12 }}>
-            <Card style={{ gap: 10 }}>
+          <View style={{ gap: space.md }}>
+            <Card style={{ gap: space.md }}>
               <Text variant="caption" color="ink">
                 {t('family.viewOnly')}
               </Text>
               <Text variant="title" accessibilityRole="header">
                 {person.fullName}
               </Text>
-              <Text style={large}>
+              <Text>
                 {dots(
                   person.relation && t(`relation.${person.relation}`),
                   t('family.id', { memberNo: person.memberNo }),
                 )}
               </Text>
-              <Text style={large}>{t('family.born', { date: longDate(person.birthDate) })}</Text>
-              <Text color="ink" style={large}>
-                {t(`memberType.${person.type}`)}
-              </Text>
+              <Text>{t('family.born', { date: longDate(person.birthDate) })}</Text>
+              <Text color="ink">{t(`memberType.${person.type}`)}</Text>
             </Card>
-            <Card style={{ gap: 10, minHeight: 120 }}>
+            <Card style={{ gap: space.md, minHeight: 120 }}>
               <Text variant="cardTitle" accessibilityRole="header">
                 {t('family.attendance')}
               </Text>
-              <Text style={large}>
+              <Text>
                 {person.attendance.total
                   ? t('family.attended', person.attendance)
                   : t('family.noAttendance')}
               </Text>
             </Card>
-            <Card style={{ gap: 10, minHeight: 120 }}>
+            <Card style={{ gap: space.md, minHeight: 120 }}>
               <Text variant="cardTitle" accessibilityRole="header">
                 {t('family.training')}
               </Text>
               {person.teams.length ? (
                 <>
-                  <Text style={large}>{person.teams.map(({ name }) => name).join(', ')}</Text>
+                  <Text>{person.teams.map(({ name }) => name).join(', ')}</Text>
                   {person.upNext.length ? (
                     person.upNext.map((session) => (
                       <View key={session.id}>
@@ -74,7 +70,7 @@ export default function Record() {
                   )}
                 </>
               ) : (
-                <Text style={large}>{t('family.noTraining')}</Text>
+                <Text>{t('family.noTraining')}</Text>
               )}
             </Card>
             <Button title={t('family.back')} variant="secondary" onPress={goBack} />

@@ -376,7 +376,7 @@ a.stat:hover {
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--white);
-  box-shadow: 0 2px 8px #10182d0d;
+  box-shadow: 0 2px 8px #101b2d0d;
 }
 section.card,
 form.card {

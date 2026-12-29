@@ -54,7 +54,7 @@ export function recoveryHtml(page: {
     )
     .join('');
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escape(page.title)}</title><style>
-body{font:14px/1.5 Cairo,system-ui,sans-serif;color:#10182d;margin:40px}
+body{font:14px/1.5 Cairo,system-ui,sans-serif;color:#101b2d;margin:40px}
 h1{font-size:24px;margin:0}h2{font-size:16px;margin:20px 0 4px}
 ul{margin:0;padding-inline-start:20px}p{margin:4px 0}small{color:#56647a}
 </style></head><body><h1>${escape(page.title)}</h1><p>${escape(page.subtitle)}</p><p>${escape(page.intro)}</p>${parts}<p><small>${escape(page.footer)}</small></p></body></html>`;

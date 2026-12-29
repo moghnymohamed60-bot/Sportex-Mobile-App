@@ -1,5 +1,5 @@
 import type { TeamRef } from '@sportex/shared';
-import { FilterChip } from '@sportex/ui';
+import { FilterChip, space } from '@sportex/ui';
 import { View } from 'react-native';
 
 /** Shown only to members who play in more than one team. */
@@ -14,7 +14,7 @@ export function TeamPicker({
 }) {
   if (teams.length < 2) return null;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
       {teams.map((team) => (
         <FilterChip
           key={team.id}

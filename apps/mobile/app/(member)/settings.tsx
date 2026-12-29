@@ -11,6 +11,7 @@ import { biometrics } from '../../src/lib/biometrics';
 import { devicePrefs } from '../../src/lib/device-prefs';
 import { errorMessage } from '../../src/lib/error-message';
 import { phoneCalendar } from '../../src/lib/phone-calendar';
+import { confirmed } from '../../src/lib/feedback';
 import { queries } from '../../src/lib/queries';
 import { PhotoSheet } from '../../src/member/PhotoSheet';
 import { useCalendarSync } from '../../src/member/calendar-sync';
@@ -92,7 +93,10 @@ function ServerSettings({ data }: { data: SettingsData }) {
       return { before };
     },
     onError: (_error, _change, context) => client.setQueryData(queryKey, context?.before),
-    onSuccess: (saved) => client.setQueryData(queryKey, saved),
+    onSuccess: (saved) => {
+      client.setQueryData(queryKey, saved);
+      confirmed(t('common.saved'));
+    },
   });
   const refreshDevice = () => client.invalidateQueries({ queryKey: device.queryKey });
   const lock = useMutation({

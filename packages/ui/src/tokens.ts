@@ -1,10 +1,19 @@
+/**
+ * The brand sheet: Midnight Navy, Electric Blue, Neon Lime, Ice White and Steel Grey. The other
+ * colours are tints and shades of these, or say that something is right, waiting or wrong.
+ */
 export const colors = {
-  navy: '#10182D',
+  /** Midnight Navy. */
+  navy: '#101B2D',
+  /** Electric Blue. */
   blue: '#176BFF',
   /** Blue text, and a pressed blue button. */
   ink: '#1257D6',
+  /** Neon Lime. */
   lime: '#B7F34A',
-  bg: '#F4F7F8',
+  /** Ice White. */
+  bg: '#F4F7FB',
+  /** Steel Grey, a shade darker: small text in #68758A misses a contrast of 4.5 on Ice White. */
   steel: '#56647A',
   tint: '#E7F0FF',
   limeTint: '#EAF9CC',
@@ -28,12 +37,9 @@ export const colors = {
   sky: '#5A8FE8',
   field: '#F6F8FB',
   toggleOff: '#B7C2CE',
-  hairline: 'rgba(16, 24, 45, 0.08)',
-  /** Behind the splash animation. */
-  night: '#070C17',
   /** Secondary text on navy. */
   mist: '#B8C2D6',
-  overlay: 'rgba(16, 24, 45, 0.5)',
+  overlay: 'rgba(16, 27, 45, 0.5)',
 } as const;
 
 export const fonts = {
@@ -56,9 +62,12 @@ export const gutter = space.xl;
 export const touchTarget = 44;
 
 export const shadows = {
-  card: '0px 2px 8px rgba(16, 24, 45, 0.05)',
-  sheet: '0px -4px 12px rgba(16, 24, 45, 0.12)',
+  card: '0px 2px 8px rgba(16, 27, 45, 0.05)',
+  sheet: '0px -4px 12px rgba(16, 27, 45, 0.12)',
 } as const;
 
 /** One duration for screens, toasts and fades. Nothing in the app loops. */
 export const motion = { duration: 220 } as const;
+
+/** A card, a row or an icon while a finger is on it. `Button` has its own colours for this. */
+export const pressedStyle = { opacity: 0.8, transform: [{ scale: 0.98 }] };

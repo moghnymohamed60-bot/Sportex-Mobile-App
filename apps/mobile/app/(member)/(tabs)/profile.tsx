@@ -11,6 +11,8 @@ import {
   radius,
   touchTarget,
   type IconName,
+  space,
+  pressedStyle,
 } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
@@ -45,7 +47,7 @@ export default function Profile() {
           accessibilityRole="button"
           accessibilityLabel={t('settings.title')}
           onPress={() => router.push('/settings')}
-          style={({ pressed }) => [styles.gear, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.gear, pressed && pressedStyle]}
         >
           <Icon name="settings" color={colors.navy} />
         </Pressable>
@@ -56,19 +58,17 @@ export default function Profile() {
         {(data) => (
           <>
             <Identity data={data} />
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: space.md }}>
               {shortcuts.map(({ key, icon, href }) => (
                 <Pressable
                   key={key}
                   accessibilityRole="button"
                   accessibilityLabel={t(`profile.${key}`)}
                   onPress={() => router.push(href)}
-                  style={({ pressed }) => [styles.shortcut, pressed && { opacity: 0.6 }]}
+                  style={({ pressed }) => [styles.shortcut, pressed && pressedStyle]}
                 >
                   <IconTile name={icon} />
-                  <Text style={{ fontFamily: 'Cairo_600SemiBold', fontSize: 14 }}>
-                    {t(`profile.${key}`)}
-                  </Text>
+                  <Text variant="row">{t(`profile.${key}`)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -117,7 +117,7 @@ export default function Profile() {
                   trailing={
                     data.unread ? (
                       <View aria-hidden style={styles.count}>
-                        <Text variant="chip" color="white" style={{ fontSize: 12 }}>
+                        <Text variant="chip" color="white">
                           {data.unread}
                         </Text>
                       </View>
@@ -145,7 +145,7 @@ export default function Profile() {
       {/* Outside the data, so that leaving always works. */}
       <ListPanel>
         <ListRow
-          leading={<IconTile name="logout" />}
+          leading={<IconTile name="logout" tone="grey" />}
           title={t('auth.logOut')}
           onPress={() => void signOut()}
         />
@@ -170,13 +170,13 @@ function Identity({ data }: { data: ProfileData }) {
     { label: t('signup.age'), value: `${data.age}` },
   ];
   return (
-    <Card style={{ alignItems: 'center', gap: 14 }}>
+    <Card style={{ alignItems: 'center', gap: space.md }}>
       <Avatar initials={initials(data.fullName)} size={80} tone="solid" photoUrl={data.photoUrl} />
       <Text variant="title" style={{ textAlign: 'center' }}>
         {data.fullName}
       </Text>
       <View style={styles.type}>
-        <Text variant="caption" color="ink" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+        <Text variant="chip" color="ink">
           {dots(t(`memberType.${data.type}`), data.teams.map((team) => team.name).join(', '))}
         </Text>
       </View>
@@ -188,7 +188,7 @@ function Identity({ data }: { data: ProfileData }) {
             accessibilityLabel={`${label}: ${value}`}
             style={[styles.stat, index > 0 && styles.statLine]}
           >
-            <Text variant="row" numberOfLines={1} style={{ fontFamily: 'Cairo_600SemiBold' }}>
+            <Text variant="row" numberOfLines={1}>
               {value}
             </Text>
             <Text variant="caption" color="steel">
@@ -200,7 +200,7 @@ function Identity({ data }: { data: ProfileData }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/membership')}
-        style={({ pressed }) => [styles.cardButton, pressed && { opacity: 0.6 }]}
+        style={({ pressed }) => [styles.cardButton, pressed && pressedStyle]}
       >
         <Icon name="card" size={20} color={colors.ink} />
         <Text variant="row" color="ink">
@@ -217,32 +217,32 @@ const styles = StyleSheet.create({
     height: touchTarget,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
   type: {
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    borderRadius: 13,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.md,
     backgroundColor: colors.tint,
   },
   stats: {
     flexDirection: 'row',
     alignSelf: 'stretch',
-    paddingVertical: 12,
+    paddingVertical: space.md,
     borderRadius: radius.lg,
     backgroundColor: colors.bg,
   },
-  stat: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
-  statLine: { borderStartWidth: 1, borderStartColor: colors.hairline },
+  stat: { flex: 1, alignItems: 'center', paddingHorizontal: space.xs },
+  statLine: { borderStartWidth: 1, borderStartColor: colors.border },
   cardButton: {
     alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: space.sm,
     minHeight: 46,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -251,18 +251,18 @@ const styles = StyleSheet.create({
   shortcut: {
     flex: 1,
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 18,
+    gap: space.sm,
+    paddingVertical: space.lg,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     backgroundColor: colors.white,
   },
   count: {
     minWidth: 20,
     height: 20,
-    paddingHorizontal: 5,
-    borderRadius: 10,
+    paddingHorizontal: space.xs,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.blue,

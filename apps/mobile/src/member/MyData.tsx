@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Text, TextField } from '@sportex/ui';
+import { BottomSheet, Button, Text, TextField, space } from '@sportex/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +56,7 @@ export function MyData({ visible, onClose }: { visible: boolean; onClose: () => 
       <Button
         title={t('myData.confirm')}
         loading={copy.isPending}
-        style={{ marginTop: 4 }}
+        style={{ marginTop: space.xs }}
         onPress={() => {
           setMissing(!password);
           if (password) copy.mutate(password);

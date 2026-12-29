@@ -5,9 +5,9 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 import { AccessCard } from '../src/auth/AccessCard';
 import { api } from '../src/auth/session';
+import { confirmed } from '../src/lib/feedback';
 import { errorMessage } from '../src/lib/error-message';
 
 export default function ForgotPassword() {
@@ -18,13 +18,16 @@ export default function ForgotPassword() {
   });
   const request = useMutation({
     mutationFn: ({ email }: { email: string }) => api.auth.forgotPassword(email),
-    onSuccess: () => router.push('/reset-requested'),
+    onSuccess: () => {
+      confirmed(t('common.sent'));
+      router.push('/reset-requested');
+    },
   });
   const submit = () => void form.handleSubmit((values) => request.mutate(values))();
 
   return (
     <AccessCard title={t('reset.forgotTitle')}>
-      <Text style={{ fontSize: 16, lineHeight: 30 }}>{t('reset.forgotBody')}</Text>
+      <Text variant="input">{t('reset.forgotBody')}</Text>
       <Controller
         control={form.control}
         name="email"
@@ -45,13 +48,11 @@ export default function ForgotPassword() {
           />
         )}
       />
-      <View style={{ minHeight: 52, justifyContent: 'center' }}>
-        {request.isError ? (
-          <Text variant="caption" color="red" accessibilityRole="alert">
-            {errorMessage(request.error, t)}
-          </Text>
-        ) : null}
-      </View>
+      {request.isError ? (
+        <Text variant="caption" color="red" accessibilityRole="alert">
+          {errorMessage(request.error, t)}
+        </Text>
+      ) : null}
       <Button title={t('reset.send')} onPress={submit} loading={request.isPending} />
       <Button
         title={t('reset.backToLogin')}

@@ -1,5 +1,15 @@
 import type { CourtTimes } from '@sportex/shared';
-import { ActionBar, Button, Photo, Text, colors, gutter, radius, space } from '@sportex/ui';
+import {
+  ActionBar,
+  Button,
+  Photo,
+  Text,
+  colors,
+  gutter,
+  radius,
+  space,
+  pressedStyle,
+} from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -172,7 +182,7 @@ function SlotTile(props: { slot: Slot; time: string; selected: boolean; onPress:
         styles.slot,
         !slot.free && styles.booked,
         selected && styles.on,
-        pressed && { opacity: 0.7 },
+        pressed && pressedStyle,
       ]}
     >
       <Text variant="row" color={selected ? 'white' : slot.free ? 'navy' : 'steel'}>
@@ -213,7 +223,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.blue,
     backgroundColor: colors.white,
   },
   booked: { borderColor: colors.greyTint, backgroundColor: colors.greyTint },

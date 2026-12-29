@@ -1,5 +1,5 @@
 import { addDays } from '@sportex/shared';
-import { BottomSheet, Button, Icon, Text, colors, radius } from '@sportex/ui';
+import { BottomSheet, Button, Icon, Text, colors, radius, space } from '@sportex/ui';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -133,7 +133,7 @@ export function TimeSheet(
       closeLabel={t('common.close')}
       title={t('coach.add.time')}
     >
-      <View style={{ flexDirection: 'row', gap: 16 }}>
+      <View style={{ flexDirection: 'row', gap: space.lg }}>
         <Column
           label={t('coach.add.starts')}
           options={times.slice(0, -1)}
@@ -175,7 +175,7 @@ function Column(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first]);
   return (
-    <View style={{ flex: 1, gap: 6 }}>
+    <View style={{ flex: 1, gap: space.sm }}>
       <Text variant="label" color="steel">
         {label}
       </Text>

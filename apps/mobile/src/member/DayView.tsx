@@ -1,5 +1,5 @@
 import { addDays, type Schedule, type Session } from '@sportex/shared';
-import { Icon, Card, Text, colors, radius, touchTarget } from '@sportex/ui';
+import { Icon, Card, Text, colors, radius, touchTarget, space, pressedStyle } from '@sportex/ui';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ export function DayView({ data, day }: { data: Schedule; day: string }) {
   const sessions = data.days.find((entry) => entry.day === day)?.sessions ?? [];
   return (
     <>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: space.md }}>
         <DayButton day={addDays(day, -1)} direction="previous" />
         <DayButton day={addDays(day, 1)} direction="next" />
       </View>
@@ -26,9 +26,7 @@ export function DayView({ data, day }: { data: Schedule; day: string }) {
       {sessions.some((session) => session.type === 'GYM') ? null : (
         <View style={styles.none}>
           <Icon name="none" />
-          <Text style={{ fontSize: 14 }} color="steel">
-            {t(sessions.length ? 'schedule.noGym' : 'schedule.nothing')}
-          </Text>
+          <Text color="steel">{t(sessions.length ? 'schedule.noGym' : 'schedule.nothing')}</Text>
         </View>
       )}
     </>
@@ -44,9 +42,9 @@ function DayButton({ day, direction }: { day: string; direction: 'previous' | 'n
       accessibilityRole="button"
       accessibilityLabel={t(`schedule.${direction}`, { day: club.dayLabel(day, 'long') })}
       onPress={() => router.setParams({ day })}
-      style={({ pressed }) => [styles.dayButton, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.dayButton, pressed && pressedStyle]}
     >
-      <Text variant="row" color="ink" style={{ fontSize: 14 }}>
+      <Text variant="row" color="ink">
         {direction === 'next' ? `${label}  ›` : `‹  ${label}`}
       </Text>
     </Pressable>
@@ -70,24 +68,20 @@ function PlanCard({ session }: { session: Session }) {
       {session.type === 'REST' ? null : (
         <View style={styles.when}>
           <Icon name="clock" color={colors.white} />
-          <Text color="mist" style={{ fontSize: 14, flex: 1 }}>
+          <Text color="mist" style={{ flex: 1 }}>
             {dots(club.range(session), session.location)}
           </Text>
         </View>
       )}
       {session.drills.length ? (
         <>
-          <Text variant="label" color="mist" style={{ marginTop: 8 }}>
+          <Text variant="label" color="mist" style={{ marginTop: space.sm }}>
             {t('schedule.plan')}
           </Text>
           <View>
             {session.drills.map((drill, index) => (
               <View key={index} style={styles.step}>
-                <Text
-                  variant="label"
-                  color="lime"
-                  style={{ width: 48, fontFamily: 'Cairo_600SemiBold' }}
-                >
+                <Text variant="row" color="lime" style={{ width: 48 }}>
                   {drill.time ? club.wallClock(drill.time) : t('schedule.after')}
                 </Text>
                 <View style={styles.rail}>
@@ -112,7 +106,7 @@ function GymCard({ session }: { session: Session }) {
   const { t } = useTranslation();
   const club = useClubTime();
   return (
-    <Card style={{ gap: 6, borderRadius: radius.pill }}>
+    <Card style={{ gap: space.sm, borderRadius: radius.pill }}>
       <View style={[styles.chip, { backgroundColor: colors.greyTint }]}>
         <Text variant="chip">{t('session.GYM')}</Text>
       </View>
@@ -121,11 +115,11 @@ function GymCard({ session }: { session: Session }) {
       </Text>
       <View style={styles.when}>
         <Icon name="clock" />
-        <Text color="steel" style={{ fontSize: 14, flex: 1 }}>
+        <Text color="steel" style={{ flex: 1 }}>
           {dots(club.range(session), session.location)}
         </Text>
       </View>
-      <View style={{ marginTop: 6 }}>
+      <View style={{ marginTop: space.sm }}>
         {session.drills.map((drill, index) => (
           <View key={index} style={[styles.exercise, index > 0 && styles.divider]}>
             <View style={styles.number}>
@@ -136,11 +130,7 @@ function GymCard({ session }: { session: Session }) {
             <Text variant="row" style={{ flex: 1 }}>
               {drill.name}
             </Text>
-            {drill.sets ? (
-              <Text color="steel" style={{ fontSize: 14 }}>
-                {drill.sets}
-              </Text>
-            ) : null}
+            {drill.sets ? <Text color="steel">{drill.sets}</Text> : null}
           </View>
         ))}
       </View>
@@ -154,27 +144,37 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
-  plan: { gap: 6, padding: 20, borderRadius: radius.pill, backgroundColor: colors.navy },
+  plan: {
+    gap: space.sm,
+    padding: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.navy,
+  },
   chip: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 8,
+    paddingHorizontal: space.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.limeTint,
   },
-  when: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  when: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   step: { flexDirection: 'row', minHeight: 52 },
-  rail: { width: 34, alignItems: 'center', paddingTop: 7 },
+  rail: { width: 34, alignItems: 'center', paddingTop: space.sm },
   point: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.lime },
   line: { flex: 1, width: 2, backgroundColor: 'rgba(255, 255, 255, 0.18)' },
-  stepText: { flex: 1, fontFamily: 'Cairo_500Medium', paddingBottom: 12 },
-  none: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  exercise: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  stepText: { flex: 1, paddingBottom: space.md },
+  none: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
+  exercise: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.md,
+  },
+  divider: { borderTopWidth: 1, borderTopColor: colors.border },
   number: {
     width: 28,
     height: 28,

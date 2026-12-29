@@ -1,4 +1,14 @@
-import { Icon, IconTile, ListPanel, ListRow, Text, colors, radius } from '@sportex/ui';
+import {
+  Icon,
+  IconTile,
+  ListPanel,
+  ListRow,
+  Text,
+  colors,
+  radius,
+  space,
+  pressedStyle,
+} from '@sportex/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,9 +31,7 @@ export default function Privacy() {
                 {index + 1}
               </Text>
             </View>
-            <Text style={{ flex: 1, fontSize: 14, lineHeight: 23 }}>
-              {t(`privacy.points.${point}`)}
-            </Text>
+            <Text style={{ flex: 1 }}>{t(`privacy.points.${point}`)}</Text>
           </View>
         ))}
       </ListPanel>
@@ -40,13 +48,11 @@ export default function Privacy() {
         accessibilityRole="button"
         accessibilityLabel={`${t('privacy.question')} ${t('privacy.ask')}`}
         onPress={() => router.push('/contact')}
-        style={({ pressed }) => [styles.ask, pressed && { opacity: 0.7 }]}
+        style={({ pressed }) => [styles.ask, pressed && pressedStyle]}
       >
         <Icon name="chat" color={colors.ink} />
         <View style={{ flex: 1 }}>
-          <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
-            {t('privacy.question')}
-          </Text>
+          <Text variant="row">{t('privacy.question')}</Text>
           <Text variant="caption" color="steel">
             {t('privacy.ask')}
           </Text>
@@ -57,7 +63,7 @@ export default function Privacy() {
 }
 
 const styles = StyleSheet.create({
-  point: { flexDirection: 'row', gap: 14, paddingVertical: 15 },
+  point: { flexDirection: 'row', gap: space.md, paddingVertical: space.lg },
   number: {
     width: 28,
     height: 28,
@@ -69,8 +75,8 @@ const styles = StyleSheet.create({
   ask: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 16,
+    gap: space.md,
+    padding: space.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.tint,
   },

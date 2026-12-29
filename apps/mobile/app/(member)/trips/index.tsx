@@ -70,7 +70,9 @@ function TripCard({ trip }: { trip: Trip }) {
       </Text>
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text variant="cardTitle">{price}</Text>
+          <Text variant="cardTitle" color="ink">
+            {price}
+          </Text>
           <Text variant="caption" color="steel">
             {t('trips.person')}
           </Text>

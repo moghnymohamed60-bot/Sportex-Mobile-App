@@ -1,4 +1,4 @@
-import { Button, Icon, Logo, Text, colors } from '@sportex/ui';
+import { Button, Icon, Logo, Text, colors, space } from '@sportex/ui';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -18,8 +18,8 @@ export function Locked() {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 16,
-        padding: 30,
+        gap: space.lg,
+        padding: space.xl,
         backgroundColor: colors.bg,
       }}
     >

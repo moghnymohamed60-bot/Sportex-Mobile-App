@@ -1,5 +1,5 @@
 import type { Renewal, RenewalMethod, RenewalOptions } from '@sportex/shared';
-import { ActionBar, Button, Card, MessageState, Text, colors, fonts } from '@sportex/ui';
+import { ActionBar, Button, Card, MessageState, Text, colors, space, radius } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
@@ -192,33 +192,31 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
           </Text>
         </View>
       ) : null}
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="title" accessibilityRole="header">
           {t('renew.summary')}
         </Text>
         {lines.map((line) => (
           <View key={line.memberId} accessible style={styles.row}>
             <Text>{line.fullName}</Text>
-            <Text variant="label" style={{ fontSize: 14 }}>
-              {money(line.pricePiastres, t)}
-            </Text>
+            <Text variant="label">{money(line.pricePiastres, t)}</Text>
           </View>
         ))}
         <View accessible style={styles.row}>
           <Text variant="cardTitle">{t('renew.sum')}</Text>
-          <Text variant="cardTitle" color="ink" style={{ fontFamily: fonts.semiBold }}>
+          <Text variant="cardTitle" color="ink">
             {money(total, t)}
           </Text>
         </View>
-        <Text variant="caption" color="steel" style={{ lineHeight: 20 }}>
+        <Text variant="caption" color="steel">
           {dots(t('renew.paidBy', { name: paidBy }), ...periods)}
         </Text>
       </Card>
-      <Card style={{ gap: 12, marginTop: -12 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="title" accessibilityRole="header">
           {t('renew.method')}
         </Text>
-        <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
+        <View accessibilityRole="radiogroup" style={{ gap: space.md }}>
           {methods.map((one) => (
             <Pressable
               key={one}
@@ -229,9 +227,7 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
               style={[styles.method, method === one && styles.methodOn]}
             >
               <View style={[styles.radio, method === one && { borderWidth: 5 }]} />
-              <Text variant="label" style={{ fontSize: 14 }}>
-                {t(`renew.${one}`)}
-              </Text>
+              <Text variant="label">{t(`renew.${one}`)}</Text>
             </Pressable>
           ))}
         </View>
@@ -251,15 +247,20 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  waiting: { borderRadius: 12, padding: 14, backgroundColor: colors.amberTint },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
+  waiting: { borderRadius: radius.md, padding: space.lg, backgroundColor: colors.amberTint },
   method: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: space.md,
     minHeight: 50,
-    paddingHorizontal: 14,
-    borderRadius: 14,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
   radio: {
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.navy,
     backgroundColor: colors.white,

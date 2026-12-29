@@ -26,11 +26,11 @@ import { QueryView, Screen } from '../../../src/ui/Screen';
 import { Section } from '../../../src/ui/Section';
 
 const looks: Record<PaymentPurpose, { name: IconName; tone: Tone }> = {
-  ACADEMY: { name: 'basketball', tone: 'neutral' },
-  RENEWAL: { name: 'card', tone: 'neutral' },
-  GYM: { name: 'pulse', tone: 'neutral' },
-  BOOKING: { name: 'court', tone: 'neutral' },
-  TRIP: { name: 'bus', tone: 'neutral' },
+  ACADEMY: { name: 'basketball', tone: 'lime' },
+  RENEWAL: { name: 'card', tone: 'blue' },
+  GYM: { name: 'pulse', tone: 'grey' },
+  BOOKING: { name: 'court', tone: 'blue' },
+  TRIP: { name: 'bus', tone: 'grey' },
   VISITOR: { name: 'qr', tone: 'amber' },
 };
 /** From the largest share to the smallest. */

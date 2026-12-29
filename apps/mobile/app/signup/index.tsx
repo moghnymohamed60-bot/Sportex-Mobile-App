@@ -9,6 +9,7 @@ import {
   colors,
   fonts,
   radius,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -133,11 +134,11 @@ export default function SignupVerify() {
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 30, gap: 10 },
+  page: { paddingHorizontal: space.xl, gap: space.md },
   center: { textAlign: 'center' },
   notMatched: {
     minHeight: 46,
-    padding: 10,
+    padding: space.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

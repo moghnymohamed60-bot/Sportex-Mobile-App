@@ -1,5 +1,5 @@
 import type { RenewalOptions } from '@sportex/shared';
-import { Button, Card, CheckMark, FilterChip, Text, colors, radius } from '@sportex/ui';
+import { Button, Card, CheckMark, FilterChip, Text, colors, radius, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -57,14 +57,14 @@ function Choose({ data }: { data: RenewalOptions }) {
   const lengthName = (count: number) =>
     count % 12 ? t('renew.months', { count }) : t('renew.years', { count: count / 12 });
   return (
-    <View style={{ gap: 12 }}>
-      <Text variant="cardTitle" accessibilityRole="header" style={{ fontSize: 16 }}>
+    <View style={{ gap: space.md }}>
+      <Text variant="cardTitle" accessibilityRole="header">
         {prices.size === 1 && price !== undefined
           ? t('renew.each', { price: money(price, t) })
           : t('renew.choose')}
       </Text>
       {lengths.length > 1 ? (
-        <View style={{ gap: 4 }}>
+        <View style={{ gap: space.xs }}>
           <Text variant="label">{t('renew.length')}</Text>
           <View style={styles.wrap}>
             {lengths.map((one) => (
@@ -121,9 +121,9 @@ function Choose({ data }: { data: RenewalOptions }) {
             style={[styles.person, on && styles.personOn]}
           >
             {plan ? <CheckMark checked={on} /> : null}
-            <View style={{ flex: 1, gap: 6 }}>
+            <View style={{ flex: 1, gap: space.sm }}>
               <Text variant="cardTitle">{person.fullName}</Text>
-              <Text variant="caption" color="steel" style={{ lineHeight: 20 }}>
+              <Text variant="caption" color="steel">
                 {details}
               </Text>
             </View>
@@ -137,7 +137,7 @@ function Choose({ data }: { data: RenewalOptions }) {
           </Pressable>
         );
       })}
-      <Card style={{ gap: 10 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="cardTitle" accessibilityLiveRegion="polite">
           {dots(
             t('renew.selected', { count: selected.length }),
@@ -165,14 +165,14 @@ function Choose({ data }: { data: RenewalOptions }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   half: { flexGrow: 1 },
   person: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: space.md,
     minHeight: 86,
-    padding: 13,
+    padding: space.lg,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,

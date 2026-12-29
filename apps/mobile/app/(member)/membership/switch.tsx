@@ -10,6 +10,7 @@ import {
   Text,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -17,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { api } from '../../../src/auth/session';
 import { errorMessage } from '../../../src/lib/error-message';
+import { confirmed } from '../../../src/lib/feedback';
 import { queries } from '../../../src/lib/queries';
 import { isFileInvalid, pickDocument, uploadDocument } from '../../../src/member/documents';
 import { SwitchSubmitted } from '../../../src/member/SwitchSubmitted';
@@ -60,7 +62,7 @@ function Form({ state }: { state: MembershipSwitch }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [choosing, setChoosing] = useState<DocumentType | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const save = (next: MembershipSwitch) =>
     client.setQueryData(queries.membershipSwitch.queryKey, next);
   const upload = useMutation({
@@ -68,12 +70,17 @@ function Form({ state }: { state: MembershipSwitch }) {
       const file = await pickDocument(from);
       return file && uploadDocument(type, file);
     },
-    onSuccess: (next) => next && save(next),
+    onSuccess: (next) => {
+      if (!next) return;
+      save(next);
+      confirmed(t('common.saved'));
+    },
   });
   const submit = useMutation({
     mutationFn: api.membership.submitSwitch,
     onSuccess: (next) => {
       save(next);
+      confirmed(t('common.sent'));
       void client.invalidateQueries();
     },
   });
@@ -84,10 +91,10 @@ function Form({ state }: { state: MembershipSwitch }) {
   };
   const { documents, request } = state;
   const count = t('switch.ofAll', { count: documents.length, total: documentTypes.length });
-  const ready = documents.length === documentTypes.length && confirmed;
+  const ready = documents.length === documentTypes.length && agreed;
   const uploading = upload.isPending ? upload.variables.type : null;
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: space.md }}>
       {request?.status === 'REJECTED' ? (
         <View style={styles.rejected}>
           <Text variant="label" color="red">
@@ -98,16 +105,16 @@ function Form({ state }: { state: MembershipSwitch }) {
           </Text>
         </View>
       ) : null}
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="cardTitle" accessibilityRole="header">
           {t('switch.required')}
         </Text>
-        <Text variant="caption" color="steel" style={{ lineHeight: 20 }}>
+        <Text variant="caption" color="steel">
           {t('switch.requiredText')}
         </Text>
         {(Object.keys(groups) as (keyof typeof groups)[]).map((group) => (
-          <View key={group} style={{ gap: 10 }}>
-            <Text variant="row" accessibilityRole="header" style={{ fontSize: 14 }}>
+          <View key={group} style={{ gap: space.md }}>
+            <Text variant="row" accessibilityRole="header">
               {t(`switch.groups.${group}`)}
             </Text>
             <View style={styles.grid}>
@@ -150,12 +157,12 @@ function Form({ state }: { state: MembershipSwitch }) {
                       ) : null}
                     </View>
                     <Text variant="label">{name}</Text>
-                    <Text variant="caption" color="steel" numberOfLines={2} style={styles.file}>
+                    <Text variant="caption" color="steel" numberOfLines={2}>
                       {file
                         ? t('switch.file', { name: file.fileName, size: megabytes(file.sizeBytes) })
                         : t('switch.noFile')}
                     </Text>
-                    <Text variant="caption" color="ink" style={styles.file}>
+                    <Text variant="caption" color="ink">
                       {action}
                     </Text>
                   </Pressable>
@@ -170,7 +177,7 @@ function Form({ state }: { state: MembershipSwitch }) {
           </Text>
         ) : null}
       </Card>
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="cardTitle" accessibilityRole="header">
           {t('switch.summary')}
         </Text>
@@ -178,11 +185,11 @@ function Form({ state }: { state: MembershipSwitch }) {
         <Fact label={t('switch.new')} value={t('memberType.MAIN')} color="ink" />
         <Fact label={t('switch.documents')} value={count} />
         <View style={styles.note}>
-          <Text variant="caption" color="ink" style={{ lineHeight: 19 }}>
+          <Text variant="caption" color="ink">
             {t('switch.note')}
           </Text>
         </View>
-        <Checkbox label={t('switch.confirm')} checked={confirmed} onChange={setConfirmed} />
+        <Checkbox label={t('switch.confirm')} checked={agreed} onChange={setAgreed} />
         {submit.error ? (
           <Text variant="caption" color="red" accessibilityRole="alert">
             {errorMessage(submit.error, t)}
@@ -219,26 +226,30 @@ function Form({ state }: { state: MembershipSwitch }) {
 const megabytes = (bytes: number) => Math.max(0.1, bytes / 1024 / 1024).toFixed(1);
 
 const styles = StyleSheet.create({
-  rejected: { gap: 4, padding: 14, borderRadius: radius.md, backgroundColor: colors.redTint },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  rejected: {
+    gap: space.xs,
+    padding: space.lg,
+    borderRadius: radius.md,
+    backgroundColor: colors.redTint,
+  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   tile: {
     flexBasis: '45%',
     flexGrow: 1,
-    gap: 8,
+    gap: space.sm,
     minHeight: 150,
-    padding: 13,
-    borderRadius: 14,
+    padding: space.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  tileOn: { borderColor: colors.blue, backgroundColor: '#F4F8FF' },
+  tileOn: { borderColor: colors.blue, backgroundColor: colors.tint },
   tileTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 28,
   },
-  file: { lineHeight: 20 },
-  note: { padding: 12, borderRadius: 12, backgroundColor: colors.tint },
+  note: { padding: space.md, borderRadius: radius.md, backgroundColor: colors.tint },
 });

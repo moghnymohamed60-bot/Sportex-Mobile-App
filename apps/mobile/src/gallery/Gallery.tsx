@@ -242,9 +242,9 @@ const stories: Record<string, () => ReactNode> = {
   ),
   logo: () => (
     <Page>
-      <Logo height={80} tagline="Your club. One loop." />
-      <View style={{ backgroundColor: '#101B2D', padding: 24 }}>
-        <Logo on="dark" height={64} tagline="Your club. One loop." />
+      <Logo height={80} tagline="Your whole club. One loop." />
+      <View style={{ backgroundColor: colors.navy, padding: 24 }}>
+        <Logo on="dark" height={64} tagline="Your whole club. One loop." />
       </View>
       <LogoSymbol height={32} />
     </Page>

@@ -1,4 +1,4 @@
-import { BackButton, Card, Logo, Text, colors } from '@sportex/ui';
+import { BackButton, Card, Logo, Text, colors, gutter, space } from '@sportex/ui';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,10 @@ export function AccessPage({ title, children }: { title?: string; children: Reac
   return (
     <ScrollView
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + 7, paddingBottom: insets.bottom + 24 }}
+      contentContainerStyle={{
+        paddingTop: insets.top + space.sm,
+        paddingBottom: insets.bottom + space.xxl,
+      }}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
@@ -40,7 +43,7 @@ export function AccessCard({ title, children }: { title: string; children: React
   return (
     <AccessPage>
       <Card style={styles.card}>
-        <Text variant="chip" color="ink" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+        <Text variant="chip" color="ink">
           {t('reset.eyebrow')}
         </Text>
         <Text variant="title" accessibilityRole="header">
@@ -53,7 +56,7 @@ export function AccessCard({ title, children }: { title: string; children: React
 }
 
 const styles = StyleSheet.create({
-  top: { height: 44, marginBottom: 15, alignItems: 'center', justifyContent: 'center' },
-  back: { position: 'absolute', start: 28, top: 0 },
-  card: { marginHorizontal: 30, gap: 10 },
+  top: { height: 44, marginBottom: space.lg, alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', start: gutter, top: 0 },
+  card: { marginHorizontal: gutter, gap: space.md },
 });

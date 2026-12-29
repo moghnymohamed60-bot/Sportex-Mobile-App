@@ -34,7 +34,7 @@ export function Gate({ children }: { children: ReactNode }) {
           title={t('auth.logOut')}
           variant="link"
           onPress={() => void signOut()}
-          style={{ marginBottom: 42 }}
+          style={{ marginBottom: 40 }}
         />
       </View>
     );

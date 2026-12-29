@@ -1,4 +1,4 @@
-import { Text, colors } from '@sportex/ui';
+import { Text, colors, space, radius } from '@sportex/ui';
 import { StyleSheet, View } from 'react-native';
 
 /** One horizontal bar. The text beside it carries the value. */
@@ -73,7 +73,6 @@ export function Columns({
               variant="caption"
               color={dark ? (last ? 'white' : 'mist') : 'steel'}
               numberOfLines={1}
-              style={{ fontSize: dark ? 12 : 11 }}
             >
               {label}
             </Text>
@@ -85,8 +84,8 @@ export function Columns({
 }
 
 const styles = StyleSheet.create({
-  columns: { flexDirection: 'row', gap: 10, alignItems: 'flex-end' },
-  column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  bar: { alignSelf: 'stretch', borderRadius: 8, backgroundColor: colors.silver },
+  columns: { flexDirection: 'row', gap: space.md, alignItems: 'flex-end' },
+  column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: space.xs },
+  bar: { alignSelf: 'stretch', borderRadius: radius.sm, backgroundColor: colors.silver },
   barDark: { backgroundColor: 'rgba(255, 255, 255, 0.18)' },
 });

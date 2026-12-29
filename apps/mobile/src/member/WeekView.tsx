@@ -1,5 +1,5 @@
 import type { Schedule, Session } from '@sportex/shared';
-import { Card, Text, colors, radius } from '@sportex/ui';
+import { Card, Text, colors, radius, space, pressedStyle } from '@sportex/ui';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -33,14 +33,10 @@ export function WeekView({ data }: { data: Schedule }) {
               onPress={() => openDay(day)}
               style={[styles.day, on && { backgroundColor: colors.blue }]}
             >
-              <Text variant="caption" color={on ? 'white' : 'steel'} style={{ fontSize: 12 }}>
+              <Text variant="caption" color={on ? 'white' : 'steel'}>
                 {club.weekday(day)}
               </Text>
-              <Text
-                variant="cardTitle"
-                color={on ? 'white' : 'navy'}
-                style={{ fontFamily: 'Cairo_600SemiBold' }}
-              >
+              <Text variant="cardTitle" color={on ? 'white' : 'navy'}>
                 {club.dayNumber(day)}
               </Text>
               <View style={styles.dots}>
@@ -63,7 +59,7 @@ export function WeekView({ data }: { data: Schedule }) {
         {types.map((type) => (
           <View key={type} style={styles.total}>
             <View style={[styles.dot, { backgroundColor: sessionColors[type] }]} />
-            <Text variant="caption" style={{ fontSize: 14 }}>
+            <Text>
               {t(`schedule.total.${type}`, {
                 count: sessions.filter((session) => session.type === type).length,
               })}
@@ -79,15 +75,11 @@ export function WeekView({ data }: { data: Schedule }) {
               <Text variant="caption" color={day === data.today ? 'ink' : 'steel'}>
                 {club.weekday(day)}
               </Text>
-              <Text
-                variant="title"
-                color={day === data.today ? 'ink' : 'navy'}
-                style={{ fontSize: 20 }}
-              >
+              <Text variant="title" color={day === data.today ? 'ink' : 'navy'}>
                 {club.dayNumber(day)}
               </Text>
             </View>
-            <View style={{ flex: 1, gap: 10 }}>
+            <View style={{ flex: 1, gap: space.md }}>
               {ofDay.map((session) => (
                 <SessionCard
                   key={session.id}
@@ -122,14 +114,14 @@ function SessionCard({
       accessibilityRole="button"
       accessibilityLabel={[title, when, team, session.summary].filter(Boolean).join(', ')}
       onPress={onPress}
-      style={({ pressed }) => pressed && { opacity: 0.7 }}
+      style={({ pressed }) => pressed && pressedStyle}
     >
       <Card style={styles.card}>
         <View style={[styles.stripe, { backgroundColor: sessionColors[session.type] }]} />
-        <View style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 12, gap: 2 }}>
-          <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
-            {title}
-          </Text>
+        <View
+          style={{ flex: 1, paddingVertical: space.lg, paddingHorizontal: space.md, gap: space.xs }}
+        >
+          <Text variant="row">{title}</Text>
           <Text variant="caption" color="steel">
             {dots(when, team)}
           </Text>
@@ -145,34 +137,34 @@ function SessionCard({
 }
 
 const styles = StyleSheet.create({
-  strip: { flexDirection: 'row', gap: 7 },
+  strip: { flexDirection: 'row', gap: space.sm },
   day: {
     flex: 1,
     height: 90,
-    paddingVertical: 8,
-    borderRadius: 12,
+    paddingVertical: space.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.white,
   },
-  dots: { flexDirection: 'row', gap: 4, height: 6 },
+  dots: { flexDirection: 'row', gap: space.xs, height: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  totals: { flexDirection: 'row', gap: 8 },
+  totals: { flexDirection: 'row', gap: space.sm },
   total: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: space.sm,
     minHeight: 38,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  group: { flexDirection: 'row', gap: 14 },
+  group: { flexDirection: 'row', gap: space.md },
   date: { width: 40, alignItems: 'center' },
   card: { flexDirection: 'row', padding: 0, borderRadius: radius.lg, overflow: 'hidden' },
   stripe: { width: 5 },

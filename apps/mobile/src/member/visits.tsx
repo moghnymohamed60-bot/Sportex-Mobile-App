@@ -8,6 +8,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { api } from '../auth/session';
 import { useClubTime } from '../lib/club-time';
 import { errorMessage } from '../lib/error-message';
+import { confirmed } from '../lib/feedback';
 import { queries } from '../lib/queries';
 
 /** "Wednesday, 16 December 2026" */
@@ -27,6 +28,7 @@ export function CancelVisit(props: { visitor: Visitor; style?: StyleProp<ViewSty
     mutationFn: () => api.visitors.cancel(visitor.id),
     onSuccess: async (saved) => {
       setAsking(false);
+      confirmed();
       client.setQueryData(queries.visitor(visitor.id).queryKey, saved);
       router.dismissTo({ pathname: '/visitors/[id]', params: { id: visitor.id } });
       await client.invalidateQueries();

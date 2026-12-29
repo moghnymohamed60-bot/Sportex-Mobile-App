@@ -1,5 +1,5 @@
 import { signupCodeSchema } from '@sportex/shared';
-import { Button, Text, TextField } from '@sportex/ui';
+import { Button, Text, TextField, space } from '@sportex/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -78,6 +78,6 @@ export function CodeForm(props: CodeFormProps) {
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 30, gap: 10 },
+  page: { paddingHorizontal: space.xl, gap: space.md },
   center: { textAlign: 'center' },
 });

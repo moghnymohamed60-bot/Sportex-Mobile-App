@@ -1,4 +1,4 @@
-import { Logo, LogoSymbol, Text, colors, touchTarget } from '@sportex/ui';
+import { Logo, LogoSymbol, Text, colors, touchTarget, space } from '@sportex/ui';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const native = Platform.OS !== 'web';
 
-/** Figma frames 01 to 04: the closing point, then the loop, then the whole logo on navy. */
+/** Figma frames 01 to 04: the closing point, then the loop, then the whole logo. */
 export function Splash({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const { top } = useSafeAreaInsets();
@@ -55,7 +55,6 @@ export function Splash({ onDone }: { onDone: () => void }) {
   const scale = loop.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
   return (
     <View style={styles.screen}>
-      <Animated.View style={[StyleSheet.absoluteFill, styles.navy, { opacity: reveal }]} />
       <Animated.View style={[styles.layer, { opacity: fadeOut, transform: [{ scale }] }]}>
         <LogoSymbol on="dark" height={87.4} dotOnly />
         <Animated.View style={[styles.layer, { opacity: loop }]}>
@@ -70,7 +69,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         onPress={onDone}
         style={[styles.skip, { top: Math.max(top, 16) }]}
       >
-        <Text color="white" style={styles.skipText}>
+        <Text variant="row" color="white">
           {t('splash.skip')}
         </Text>
       </Pressable>
@@ -79,17 +78,15 @@ export function Splash({ onDone }: { onDone: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.night },
-  navy: { backgroundColor: colors.navy },
+  screen: { flex: 1, backgroundColor: colors.navy },
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   skip: {
     position: 'absolute',
     end: 20,
     minWidth: touchTarget,
     height: touchTarget,
-    paddingHorizontal: 12,
+    paddingHorizontal: space.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  skipText: { fontFamily: 'Cairo_600SemiBold' },
 });

@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Icon, Text, colors } from '@sportex/ui';
+import { BottomSheet, Button, Icon, Text, colors, space } from '@sportex/ui';
 import { StyleSheet, View } from 'react-native';
 
 interface Action {
@@ -35,7 +35,7 @@ export function PaymentFailed(props: {
 }
 
 const styles = StyleSheet.create({
-  content: { alignItems: 'center', gap: 12 },
+  content: { alignItems: 'center', gap: space.md },
   icon: {
     width: 44,
     height: 44,

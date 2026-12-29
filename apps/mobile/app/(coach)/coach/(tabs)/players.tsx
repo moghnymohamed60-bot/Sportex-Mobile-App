@@ -1,4 +1,12 @@
-import { Avatar, FilterChip, ListPanel, ListRow, MessageState, SearchField } from '@sportex/ui';
+import {
+  Avatar,
+  FilterChip,
+  ListPanel,
+  ListRow,
+  MessageState,
+  SearchField,
+  space,
+} from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -45,13 +53,13 @@ export default function Players() {
           return (
             <>
               <CoachTeams teams={teams} team={team} />
-              <View style={{ gap: 12 }}>
+              <View style={{ gap: space.md }}>
                 <SearchField
                   placeholder={t('coach.roster.search')}
                   value={search}
                   onChangeText={setSearch}
                 />
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', gap: space.sm }}>
                   {filters.map((kind) => (
                     <FilterChip
                       key={kind}

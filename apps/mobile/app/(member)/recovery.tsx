@@ -9,6 +9,8 @@ import {
   colors,
   fonts,
   touchTarget,
+  space,
+  radius,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -20,6 +22,7 @@ import { useClubTime } from '../../src/lib/club-time';
 import { errorMessage } from '../../src/lib/error-message';
 import { phoneCalendar } from '../../src/lib/phone-calendar';
 import { printPdf } from '../../src/lib/print-pdf';
+import { confirmed } from '../../src/lib/feedback';
 import { queries } from '../../src/lib/queries';
 import {
   Advice,
@@ -59,7 +62,7 @@ export default function MyRecovery() {
     >
       <QueryView query={query}>
         {(recovery) => (
-          <View style={{ gap: 24 }}>
+          <View style={{ gap: space.xxl }}>
             {recovery.people.length > 1 ? <People data={recovery} /> : null}
             {recovery.plan ? (
               <Plan
@@ -163,12 +166,16 @@ function Plan(props: {
     mutationFn: (text: string) => api.recovery.ask(plan.id, text),
     onSuccess: () => {
       setQuestion('');
+      confirmed(t('common.sent'));
       return reload();
     },
   });
   const understood = useMutation({
     mutationFn: () => api.recovery.acknowledge(plan.id),
-    onSuccess: reload,
+    onSuccess: () => {
+      confirmed(t('common.saved'));
+      return reload();
+    },
   });
 
   const write = (text?: string) => {
@@ -241,9 +248,9 @@ function Plan(props: {
   const phone = contact.data?.phone;
 
   return (
-    <View style={{ gap: 24 }} onLayout={({ nativeEvent }) => setTop(nativeEvent.layout.y)}>
+    <View style={{ gap: space.xxl }} onLayout={({ nativeEvent }) => setTop(nativeEvent.layout.y)}>
       <StatusCard data={data} plan={plan} />
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: space.md }}>
         <TodayCard
           today={data.today}
           plan={plan}
@@ -254,7 +261,7 @@ function Plan(props: {
       <Roadmap plan={plan} today={data.today} />
       <Findings plan={plan} />
       {sections.canDo.length + sections.avoid.length > 0 ? (
-        <View style={{ gap: 12 }}>
+        <View style={{ gap: space.md }}>
           <SectionTitle>{t('recovery.doAvoid')}</SectionTitle>
           {sections.canDo.length ? (
             <Advice good title={t('recovery.can')} lines={sections.canDo} />
@@ -305,8 +312,8 @@ function Plan(props: {
         </View>
       ) : null}
       <View onLayout={({ nativeEvent }) => setCard(nativeEvent.layout.y)}>
-        <Card style={{ gap: 14 }}>
-          <View style={{ gap: 4 }}>
+        <Card style={{ gap: space.md }}>
+          <View style={{ gap: space.xs }}>
             <SectionTitle>{t('recovery.ask')}</SectionTitle>
             <Text variant="caption" color="steel">
               {t('recovery.askText', { doctor })}
@@ -376,7 +383,7 @@ function Plan(props: {
           {understood.error ? <Problem text={errorMessage(understood.error, t)} /> : null}
         </View>
       )}
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: space.md }}>
         <View style={styles.pair}>
           <Button
             variant="secondary"
@@ -429,9 +436,9 @@ function Confirmed(props: { at: string; doctor: string; reminder: boolean }) {
       <View style={styles.tick}>
         <Icon name="check" size={20} color={colors.white} />
       </View>
-      <View style={{ flex: 1, gap: 4 }}>
+      <View style={{ flex: 1, gap: space.xs }}>
         <Text variant="row">{t('recovery.confirmedTitle', { at: moment(at) })}</Text>
-        <Text variant="caption" color="steel" style={{ lineHeight: 18 }}>
+        <Text variant="caption" color="steel">
           {reminder ? t('recovery.confirmedText') : t('recovery.confirmedNoCheck', { doctor })}
         </Text>
       </View>
@@ -446,26 +453,31 @@ const Problem = ({ text }: { text: string }) => (
 );
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pair: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1, paddingHorizontal: 6 },
-  urgent: { backgroundColor: colors.redTint, borderRadius: 20, padding: 20, gap: 12 },
-  bullet: { flexDirection: 'row', gap: 10 },
-  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 7, backgroundColor: colors.red },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  pair: { flexDirection: 'row', gap: space.md },
+  half: { flex: 1, paddingHorizontal: space.sm },
+  urgent: {
+    backgroundColor: colors.redTint,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    gap: space.md,
+  },
+  bullet: { flexDirection: 'row', gap: space.md },
+  dot: { width: 6, height: 6, borderRadius: 3, marginTop: space.sm, backgroundColor: colors.red },
   compose: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     backgroundColor: colors.field,
   },
   input: {
     flex: 1,
     minHeight: touchTarget,
     maxHeight: 140,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
     fontFamily: fonts.medium,
     fontSize: 14,
     color: colors.navy,
@@ -479,14 +491,19 @@ const styles = StyleSheet.create({
   send: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.blue,
   },
-  answer: { gap: 4, backgroundColor: colors.bg, borderRadius: 14, padding: 14 },
-  confirm: { backgroundColor: colors.tint, borderRadius: 20, padding: 20, gap: 10 },
-  confirmed: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  answer: { gap: space.xs, backgroundColor: colors.bg, borderRadius: radius.md, padding: space.lg },
+  confirm: {
+    backgroundColor: colors.tint,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    gap: space.md,
+  },
+  confirmed: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   tick: {
     width: 40,
     height: 40,
@@ -495,6 +512,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.green,
   },
-  private: { flexDirection: 'row', gap: 8 },
-  privateText: { flex: 1, lineHeight: 18 },
+  private: { flexDirection: 'row', gap: space.sm },
+  privateText: { flex: 1 },
 });

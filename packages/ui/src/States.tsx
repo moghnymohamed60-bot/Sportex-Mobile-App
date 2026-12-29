@@ -75,7 +75,7 @@ export function MessageState({ title, message, icon = 'info', action }: MessageS
   return (
     <View style={styles.state}>
       <View style={styles.icon}>
-        <Icon name={icon} size={28} color={colors.navy} />
+        <Icon name={icon} size={28} color={colors.ink} />
       </View>
       <Text variant="cardTitle" accessibilityRole="header" style={styles.center}>
         {title}
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.greyTint,
+    backgroundColor: colors.tint,
   },
   center: { textAlign: 'center' },
   action: { minWidth: 160, marginTop: space.md },

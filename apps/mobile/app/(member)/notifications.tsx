@@ -9,6 +9,7 @@ import {
   space,
   type IconName,
   type Tone,
+  pressedStyle,
 } from '@sportex/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
@@ -22,18 +23,18 @@ import { Section, TextLink } from '../../src/ui/Section';
 
 const looks: Record<AppNotification['type'], { name: IconName; tone: Tone }> = {
   RECOVERY_PLAN: { name: 'pulse', tone: 'red' },
-  TRAINING: { name: 'calendar', tone: 'neutral' },
-  MATCH: { name: 'ball', tone: 'neutral' },
+  TRAINING: { name: 'calendar', tone: 'blue' },
+  MATCH: { name: 'ball', tone: 'lime' },
   ANNOUNCEMENT: { name: 'news', tone: 'amber' },
   PAYMENT: { name: 'card', tone: 'green' },
-  BOOKING: { name: 'court', tone: 'neutral' },
-  FAMILY: { name: 'users', tone: 'neutral' },
-  REGISTRATION: { name: 'basketball', tone: 'neutral' },
+  BOOKING: { name: 'court', tone: 'blue' },
+  FAMILY: { name: 'users', tone: 'grey' },
+  REGISTRATION: { name: 'basketball', tone: 'lime' },
   VISITOR: { name: 'qr', tone: 'amber' },
-  MEMBERSHIP: { name: 'card', tone: 'neutral' },
-  TRIP: { name: 'bus', tone: 'neutral' },
+  MEMBERSHIP: { name: 'card', tone: 'grey' },
+  TRIP: { name: 'bus', tone: 'blue' },
   MEDICAL: { name: 'pulse', tone: 'red' },
-  COACH_COMMENT: { name: 'chat', tone: 'neutral' },
+  COACH_COMMENT: { name: 'chat', tone: 'blue' },
 };
 
 export default function Notifications() {
@@ -121,7 +122,7 @@ function Row({ item, now, onPress }: { item: AppNotification; now: string; onPre
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.row, pressed && pressedStyle]}
     >
       <IconTile {...looks[item.type]} />
       <View style={{ flex: 1 }}>

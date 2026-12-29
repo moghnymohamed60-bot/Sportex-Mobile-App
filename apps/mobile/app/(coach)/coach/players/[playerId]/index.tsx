@@ -19,6 +19,7 @@ import {
   TextArea,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -32,6 +33,7 @@ import { PlayerStatus } from '../../../../../src/coach/PlayerStatus';
 import { versus } from '../../../../../src/coach/match-text';
 import { useClubTime } from '../../../../../src/lib/club-time';
 import { errorMessage } from '../../../../../src/lib/error-message';
+import { confirmed } from '../../../../../src/lib/feedback';
 import { queries } from '../../../../../src/lib/queries';
 import { dots, firstName, initials } from '../../../../../src/lib/text';
 import { outcome } from '../../../../../src/member/ResultMark';
@@ -92,7 +94,10 @@ export default function Player() {
   const rated = data?.rateable.find(({ sessionId }) => sessionId === chosen) ?? data?.rateable[0];
   const save = useMutation({
     mutationFn: (input: SaveAnalyticsInput) => api.coach.saveAnalytics(playerId, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['coach'] }),
+    onSuccess: () => {
+      confirmed();
+      return client.invalidateQueries({ queryKey: ['coach'] });
+    },
   });
   const about = (session: RatedSession) =>
     session.match ? versus(session.match, t) : session.title;
@@ -172,12 +177,12 @@ export default function Player() {
               title={t('coach.player.analytics')}
               note={rated?.match ? t('coach.player.tap') : undefined}
             >
-              <Card style={{ gap: 16, padding: 18 }}>
+              <Card style={{ gap: space.lg, padding: space.lg }}>
                 {rated ? (
                   <>
                     <View style={styles.match}>
                       <View style={{ flex: 1 }}>
-                        <Text variant="row" style={{ fontSize: 14 }}>
+                        <Text variant="row">
                           {dots(about(rated), club.dayLabel(club.dayOf(rated.startsAt)))}
                         </Text>
                         {rated.match ? (
@@ -282,14 +287,14 @@ const percent = (value: number | null) => (value === null ? '–' : `${value}%`)
 function Profile({ player }: { player: CoachPlayer }) {
   const { t } = useTranslation();
   return (
-    <Card style={{ gap: 16, padding: 18 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <Card style={{ gap: space.lg, padding: space.lg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Avatar
           initials={initials(player.name)}
           size={56}
           ring={player.health.status === 'MEDICAL_HOLD' ? 'red' : 'lime'}
         />
-        <View style={{ gap: 6, alignItems: 'flex-start' }}>
+        <View style={{ gap: space.sm, alignItems: 'flex-start' }}>
           <Text variant="row">
             {player.shirtNo === null
               ? t('coach.player.plain')
@@ -298,7 +303,7 @@ function Profile({ player }: { player: CoachPlayer }) {
           <PlayerStatus status={player.health.status} />
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
         <StatTile value={percent(player.attendancePercent)} label={t('coach.player.attendance')} />
         <StatTile value={percent(player.averageRating)} label={t('coach.player.rating')} />
         <StatTile value={`${player.sessions}`} label={t('coach.player.sessions')} />
@@ -331,7 +336,7 @@ function Numbers({ rated, draft, onChange }: EditProps) {
         </View>
       ))}
       <View style={styles.divider} />
-      <Text variant="label" accessibilityRole="header" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+      <Text variant="row" accessibilityRole="header">
         {t('coach.player.shooting')}
       </Text>
       <View style={styles.fields}>
@@ -356,7 +361,7 @@ function Stars({ rated, draft, onChange }: EditProps) {
   const { t } = useTranslation();
   return (
     <View>
-      <Text variant="label" accessibilityRole="header" style={{ fontFamily: 'Cairo_600SemiBold' }}>
+      <Text variant="row" accessibilityRole="header">
         {t('coach.player.coachRating')}
       </Text>
       {ratings.map((key) => {
@@ -402,9 +407,9 @@ function Health({ player }: { player: CoachPlayer }) {
   const name = firstName(player.name);
   return (
     <Section size="heading" title={t('coach.player.health')}>
-      <Card style={{ gap: 12, padding: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconTile name={held ? 'alert' : 'heart'} tone={held ? 'red' : 'green'} />
+      <Card style={{ gap: space.md, padding: space.lg }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <IconTile name={held ? 'alert' : 'heart'} tone={held ? 'red' : 'lime'} />
           <View style={{ flex: 1 }}>
             <Text variant="row">{t(`coach.status.${status}`)}</Text>
             <Text variant="caption" color="steel">
@@ -442,24 +447,24 @@ const styles = StyleSheet.create({
   match: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
     borderRadius: radius.md,
     backgroundColor: colors.bg,
   },
-  fields: { flexDirection: 'row', gap: 10 },
-  divider: { height: 1, backgroundColor: colors.hairline },
+  fields: { flexDirection: 'row', gap: space.md },
+  divider: { height: 1, backgroundColor: colors.border },
   star: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.silver },
+  dot: { width: 18, height: 18, borderRadius: radius.sm, backgroundColor: colors.silver },
   dotOn: { backgroundColor: colors.blue },
   outOf: { width: 28, textAlign: 'right' },
   earlier: {
-    gap: 4,
-    padding: 14,
+    gap: space.xs,
+    padding: space.lg,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     backgroundColor: colors.white,
   },
 });

@@ -15,6 +15,8 @@ import {
   radius,
   touchTarget,
   type IconName,
+  type Tone,
+  pressedStyle,
 } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
@@ -27,15 +29,15 @@ import { imageOf } from '../../../src/lib/photo';
 import { queries } from '../../../src/lib/queries';
 import { dots, firstName, initials } from '../../../src/lib/text';
 import { Carousel } from '../../../src/member/Carousel';
-import { TodayCard, sessionTitle } from '../../../src/member/sessions';
+import { TodayCard } from '../../../src/member/sessions';
 import { QueryView, Scroller } from '../../../src/ui/Screen';
 import { Section } from '../../../src/ui/Section';
 
-const quickActions: { key: string; icon: IconName; href: Href }[] = [
-  { key: 'book', icon: 'calendar', href: '/book' },
-  { key: 'join', icon: 'basketball', href: '/register' },
-  { key: 'visitor', icon: 'qr', href: '/visitors' },
-  { key: 'membership', icon: 'card', href: '/membership' },
+const quickActions: { key: string; icon: IconName; tone: Tone; href: Href }[] = [
+  { key: 'book', icon: 'calendar', tone: 'blue', href: '/book' },
+  { key: 'join', icon: 'basketball', tone: 'lime', href: '/register' },
+  { key: 'visitor', icon: 'qr', tone: 'amber', href: '/visitors' },
+  { key: 'membership', icon: 'card', tone: 'grey', href: '/membership' },
 ];
 
 const openNews = (id: string) => router.push({ pathname: '/news/[id]', params: { id } });
@@ -75,9 +77,11 @@ function TopBar({ data }: { data?: HomeData }) {
           {t('home.greeting', { name: firstName(name) })}
         </Text>
         {data ? (
-          <Text variant="caption" color="steel" numberOfLines={1}>
-            {dots(t('home.memberId', { id: data.memberNo }), data.teams[0]?.name)}
-          </Text>
+          <View style={styles.idChip}>
+            <Text variant="chip" color="limeDark" numberOfLines={1}>
+              {dots(t('home.memberId', { id: data.memberNo }), data.teams[0]?.name)}
+            </Text>
+          </View>
         ) : null}
       </View>
       <Pressable
@@ -88,7 +92,7 @@ function TopBar({ data }: { data?: HomeData }) {
         onPress={() => router.push('/notifications')}
         style={styles.bell}
       >
-        <Icon name="bell" color={colors.navy} />
+        <Icon name="bell" color={colors.white} />
         {unread ? <View style={styles.unread} /> : null}
       </Pressable>
     </View>
@@ -99,15 +103,15 @@ function QuickActions() {
   const { t } = useTranslation();
   return (
     <View style={styles.quick}>
-      {quickActions.map(({ key, icon, href }) => (
+      {quickActions.map(({ key, icon, tone, href }) => (
         <Pressable
           key={key}
           accessibilityRole="button"
           accessibilityLabel={t(`home.quick.${key}`)}
           onPress={() => router.push(href)}
-          style={({ pressed }) => [styles.action, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.action, pressed && pressedStyle]}
         >
-          <IconTile name={icon} size={64} />
+          <IconTile name={icon} tone={tone} size={64} />
           <Text variant="chip" numberOfLines={1}>
             {t(`home.quick.${key}`)}
           </Text>
@@ -232,11 +236,13 @@ function EventRow({ event }: { event: Announcement }) {
       accessibilityRole="button"
       accessibilityLabel={`${event.title}, ${club.dayLabel(day)}, ${details}`}
       onPress={() => openNews(event.id)}
-      style={({ pressed }) => [styles.event, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.event, pressed && pressedStyle]}
     >
       <View style={styles.date}>
-        <Text variant="cardTitle">{club.dayNumber(day)}</Text>
-        <Text variant="caption" color="steel">
+        <Text variant="cardTitle" color="ink">
+          {club.dayNumber(day)}
+        </Text>
+        <Text variant="caption" color="ink">
           {club.month(day)}
         </Text>
       </View>
@@ -268,9 +274,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.navy,
+  },
+  idChip: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: space.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.limeTint,
   },
   unread: {
     position: 'absolute',
@@ -279,7 +289,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.blue,
+    backgroundColor: colors.lime,
   },
   quick: { flexDirection: 'row', justifyContent: 'space-between' },
   action: { width: 80, alignItems: 'center', gap: space.sm },
@@ -312,6 +322,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.tint,
   },
 });

@@ -1,4 +1,4 @@
-import { Text, colors, fonts } from '@sportex/ui';
+import { Text, colors, fonts, space } from '@sportex/ui';
 import { StyleSheet, View } from 'react-native';
 
 /** A label at the start of the line and its value at the end. */
@@ -16,6 +16,11 @@ export function Fact(props: { label: string; value: string; color?: keyof typeof
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
   value: { flexShrink: 1, textAlign: 'right', fontFamily: fonts.semiBold },
 });

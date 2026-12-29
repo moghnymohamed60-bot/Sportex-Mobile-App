@@ -1,5 +1,16 @@
 import { addDays, mainMemberAge, type MembershipOverview } from '@sportex/shared';
-import { Button, Icon, IconTile, ListPanel, ListRow, Card, Text, colors, fonts } from '@sportex/ui';
+import {
+  Button,
+  Icon,
+  IconTile,
+  ListPanel,
+  ListRow,
+  Card,
+  Text,
+  colors,
+  space,
+  radius,
+} from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -46,20 +57,20 @@ function Content({ data }: { data: MembershipOverview }) {
           </Text>
         </View>
       ) : null}
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: space.md }}>
         <MembershipCard membership={data} />
         {linkedTo ? (
           <View style={styles.linked}>
             <Icon name="users" size={18} color={colors.steel} />
-            <Text variant="caption" color="steel" style={{ flex: 1, fontSize: 14 }}>
+            <Text color="steel" style={{ flex: 1 }}>
               {t('membership.linked', { name: linkedTo.fullName, memberNo: linkedTo.memberNo })}
             </Text>
           </View>
         ) : null}
       </View>
       {owed ? (
-        <Card style={{ gap: 12, backgroundColor: colors.amberTint }}>
-          <View style={{ gap: 4 }}>
+        <Card style={{ gap: space.md, backgroundColor: colors.amberTint }}>
+          <View style={{ gap: space.xs }}>
             <Text variant="row" color="amber">
               {t('membership.owed', { price: money(owed.amountPiastres, t) })}
             </Text>
@@ -102,14 +113,14 @@ function Content({ data }: { data: MembershipOverview }) {
         />
         {data.type === 'AFFILIATE' ? (
           <ListRow
-            leading={<IconTile name="star" />}
+            leading={<IconTile name="star" tone={data.canSwitch ? 'lime' : 'grey'} />}
             title={t('membership.switch')}
             subtitle={switchText}
             onPress={() => router.push('/membership/switch')}
           />
         ) : null}
       </ListPanel>
-      <Card style={{ gap: 14 }}>
+      <Card style={{ gap: space.md }}>
         <Text variant="cardTitle" accessibilityRole="header">
           {t('membership.details')}
         </Text>
@@ -126,7 +137,7 @@ function Content({ data }: { data: MembershipOverview }) {
         ].map(([label, value]) => (
           <View key={label} accessible style={styles.row}>
             <Text color="steel">{label}</Text>
-            <Text variant="row" style={{ fontSize: 14, flexShrink: 1, textAlign: 'right' }}>
+            <Text variant="row" style={{ flexShrink: 1, textAlign: 'right' }}>
               {value}
             </Text>
           </View>
@@ -144,7 +155,7 @@ function Period({ data: { period, today } }: { data: MembershipOverview }) {
   );
   if (!period) {
     return (
-      <Card style={{ gap: 14 }}>
+      <Card style={{ gap: space.md }}>
         <Text>{t('membership.noPeriod')}</Text>
         {renew}
       </Card>
@@ -155,13 +166,13 @@ function Period({ data: { period, today } }: { data: MembershipOverview }) {
   const passed = Math.min(1, Math.max(0, 1 - left / length));
   const ended = left < 0;
   return (
-    <Card style={{ gap: 12 }}>
+    <Card style={{ gap: space.md }}>
       <View style={[styles.row, { alignItems: 'flex-end' }]}>
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flex: 1, gap: space.xs }}>
           <Text variant="caption" color="steel">
             {t(ended ? 'membership.last' : 'membership.period')}
           </Text>
-          <Text variant="row" style={{ fontFamily: fonts.semiBold }}>
+          <Text variant="row">
             {club.date(period.startsOn)} – {club.date(period.endsOn)}
           </Text>
         </View>
@@ -203,13 +214,18 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 14,
-    borderRadius: 14,
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.md,
     backgroundColor: colors.greenTint,
   },
-  linked: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  linked: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden' },
   bar: { minWidth: 8, height: 8, borderRadius: 4, backgroundColor: colors.blue },
 });

@@ -9,6 +9,7 @@ import {
   Text,
   colors,
   radius,
+  space,
 } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -18,6 +19,7 @@ import { StyleSheet, View } from 'react-native';
 import { api } from '../../../../src/auth/session';
 import { longDate } from '../../../../src/lib/dates';
 import { errorMessage } from '../../../../src/lib/error-message';
+import { confirmed } from '../../../../src/lib/feedback';
 import { queries } from '../../../../src/lib/queries';
 import { dots, firstName } from '../../../../src/lib/text';
 import { Fact } from '../../../../src/ui/Fact';
@@ -51,6 +53,7 @@ function Confirm({
     mutationFn: (memberId: string) =>
       api.registrations.create({ teamId: team.id, memberId, guardianConsent: consent }),
     onSuccess: (sent) => {
+      confirmed();
       client.setQueryData(queries.registration(sent.id).queryKey, sent);
       void client.invalidateQueries({ queryKey: queries.sports.queryKey });
       void client.invalidateQueries({ queryKey: queries.notifications.queryKey });
@@ -85,7 +88,7 @@ function Confirm({
       }
     >
       {people.length > 1 ? (
-        <View style={{ gap: 4 }}>
+        <View style={{ gap: space.xs }}>
           <Text variant="label">{t('register.who')}</Text>
           <View style={styles.people}>
             {people.map((one) => (
@@ -104,8 +107,8 @@ function Confirm({
           </View>
         </View>
       ) : null}
-      <View style={{ gap: 12 }}>
-        <Card style={{ gap: 12 }}>
+      <View style={{ gap: space.md }}>
+        <Card style={{ gap: space.md }}>
           <Text variant="title" accessibilityRole="header">
             {single ? sport.name : dots(sport.name, team.name)}
           </Text>
@@ -153,7 +156,7 @@ function Confirm({
         {person.outsideAgeGroup && !blocked ? (
           <View style={styles.notice}>
             <Icon name="info" size={18} color={colors.amber} />
-            <Text variant="caption" color="amber" style={{ flex: 1, lineHeight: 18 }}>
+            <Text variant="caption" color="amber" style={{ flex: 1 }}>
               {t('register.otherAge')}
             </Text>
           </View>
@@ -173,15 +176,13 @@ function Confirm({
 }
 
 const styles = StyleSheet.create({
-  people: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  people: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 14,
+    gap: space.md,
+    padding: space.lg,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: '#F0CF8A',
     backgroundColor: colors.amberTint,
   },
 });

@@ -7,19 +7,15 @@ export default function ResetRequested() {
   const { t } = useTranslation();
   return (
     <AccessCard title={t('reset.sentTitle')}>
-      <Text style={{ fontSize: 16, lineHeight: 30 }}>{t('reset.sentBody')}</Text>
-      <Text color="steel" style={{ lineHeight: 26 }}>
-        {t('reset.privacy')}
-      </Text>
+      <Text variant="input">{t('reset.sentBody')}</Text>
+      <Text color="steel">{t('reset.privacy')}</Text>
       <Button title={t('reset.backToLogin')} onPress={() => router.dismissTo('/login')} />
       <Button
         title={t('reset.tryAnother')}
         variant="secondary"
         onPress={() => router.dismissTo('/forgot-password')}
       />
-      <Text color="steel" style={{ lineHeight: 26 }}>
-        {t('reset.expiry')}
-      </Text>
+      <Text color="steel">{t('reset.expiry')}</Text>
     </AccessCard>
   );
 }

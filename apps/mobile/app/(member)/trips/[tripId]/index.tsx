@@ -66,7 +66,7 @@ function Details({ trip }: { trip: TripDetails }) {
         <View style={styles.grid}>
           {facts.map(([icon, key, value]) => (
             <View key={key} accessible style={[styles.cell, styles.fact]}>
-              <Icon name={icon} color={colors.navy} />
+              <Icon name={icon} color={colors.ink} />
               <View style={{ flex: 1 }}>
                 <Text variant="caption" color="steel">
                   {t(`trips.${key}`)}
@@ -82,7 +82,7 @@ function Details({ trip }: { trip: TripDetails }) {
         <View style={styles.grid}>
           {trip.included.map((item) => (
             <View key={item} style={[styles.cell, styles.fact]}>
-              <Icon name="check" color={colors.navy} />
+              <Icon name="check" color={colors.ink} />
               <Text style={{ flex: 1 }}>{item}</Text>
             </View>
           ))}
@@ -92,7 +92,9 @@ function Details({ trip }: { trip: TripDetails }) {
         <Text variant="caption" color="steel">
           {t('trips.price')}
         </Text>
-        <Text variant="display">{money(trip.pricePiastres, t)}</Text>
+        <Text variant="display" color="ink">
+          {money(trip.pricePiastres, t)}
+        </Text>
         <View style={styles.chips}>
           <Badge
             label={seatsText(trip.seatsLeft, t)}
@@ -140,5 +142,5 @@ const styles = StyleSheet.create({
   cell: { width: '50%', paddingEnd: space.sm },
   fact: { flexDirection: 'row', gap: space.sm },
   chips: { flexDirection: 'row', gap: space.sm },
-  note: { gap: space.xs, padding: space.md, borderRadius: radius.md, backgroundColor: colors.bg },
+  note: { gap: space.xs, padding: space.md, borderRadius: radius.md, backgroundColor: colors.tint },
 });

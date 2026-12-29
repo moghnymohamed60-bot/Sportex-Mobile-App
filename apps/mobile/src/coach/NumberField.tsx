@@ -1,4 +1,4 @@
-import { Text, colors, fonts, radius } from '@sportex/ui';
+import { Text, colors, fonts, radius, space } from '@sportex/ui';
 import type { ComponentProps } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
@@ -44,7 +44,7 @@ export function NumberField({
   ...input
 }: NumberInputProps & { /** Shown above the box. */ caption?: string }) {
   return (
-    <View style={{ flex: 1, gap: 4 }}>
+    <View style={{ flex: 1, gap: space.xs }}>
       {caption ? <Caption>{caption}</Caption> : null}
       <View style={[styles.box, input.large && { height: 64 }]}>
         <NumberInput {...input} />
@@ -60,7 +60,7 @@ export function ShotField(props: {
   tried: Pick<NumberInputProps, 'label' | 'value' | 'onChange'>;
 }) {
   return (
-    <View style={{ flex: 1, gap: 4 }}>
+    <View style={{ flex: 1, gap: space.xs }}>
       <Caption>{props.caption}</Caption>
       <View style={styles.box}>
         <NumberInput {...props.made} maxLength={2} />
@@ -74,7 +74,7 @@ export function ShotField(props: {
 }
 
 const Caption = ({ children }: ComponentProps<typeof Text>) => (
-  <Text variant="caption" color="steel" style={{ fontSize: 14 }} numberOfLines={1}>
+  <Text color="steel" numberOfLines={1}>
     {children}
   </Text>
 );

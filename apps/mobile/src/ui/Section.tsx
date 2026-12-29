@@ -1,4 +1,4 @@
-import { Icon, Text, colors, space, touchTarget } from '@sportex/ui';
+import { Icon, Text, colors, space, touchTarget, pressedStyle } from '@sportex/ui';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -16,7 +16,7 @@ export function TextLink({ label, onPress, chevron = false, hint }: TextLinkProp
       accessibilityRole="button"
       accessibilityLabel={hint ?? label}
       onPress={onPress}
-      style={({ pressed }) => [styles.link, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.link, pressed && pressedStyle]}
     >
       <Text variant="row" color="ink">
         {label}
@@ -73,6 +73,6 @@ const styles = StyleSheet.create({
     gap: space.xs,
     minHeight: touchTarget,
     minWidth: touchTarget,
-    marginVertical: -8,
+    marginVertical: -space.sm,
   },
 });

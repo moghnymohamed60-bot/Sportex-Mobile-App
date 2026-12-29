@@ -12,7 +12,10 @@
 - **Grey text is always steel (#56647A).** Figma also uses four near-identical greys, and some of them miss 4.5.
 - **Filter chips are at least 44 wide** and have a 44 high touch area. They look 28 high, as in Figma.
 - **Tabs are spaced evenly.** In Figma the row sits about 4 points left of centre.
-- **Tagline.** Figma says "Your whole club. One loop." The app uses the brief's "Your club. One loop."
+- **Tagline.** "Your whole club. One loop.", as on the logo sheet.
+- **Colours come from the brand sheet**, not from Figma: Midnight Navy #101B2D and Ice White #F4F7FB, where Figma has #10182D and #F4F7F8. Electric Blue and Neon Lime are the same in both. Grey text stays #56647A, because Steel Grey #68758A has a contrast of 4.34 on Ice White.
+- **The splash is Midnight Navy from its first frame.** Figma starts on a darker navy that is not on the brand sheet.
+- **The logo has the straight lane ends of the Figma file.** The first logo sheet draws them slightly curved.
 
 ## Sign-up
 

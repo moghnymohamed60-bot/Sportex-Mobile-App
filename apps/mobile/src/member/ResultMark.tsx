@@ -28,16 +28,13 @@ export function ResultMark({
       style={{
         width: size,
         height: size,
-        borderRadius: size > 24 ? radius.sm : 8,
+        borderRadius: radius.sm,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: looks[how].bg,
       }}
     >
-      <Text
-        color={looks[how].text}
-        style={{ fontFamily: 'Cairo_600SemiBold', fontSize: size > 24 ? 14 : 12 }}
-      >
+      <Text variant={size > 24 ? 'row' : 'chip'} color={looks[how].text}>
         {t(`result.short.${how}`)}
       </Text>
     </View>

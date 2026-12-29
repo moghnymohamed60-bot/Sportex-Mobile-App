@@ -1,6 +1,17 @@
 import type { Recovery, RecoveryPlan } from '@sportex/shared';
 import { nextDone } from '@sportex/shared';
-import { Avatar, Button, Icon, Card, Text, colors, fonts, touchTarget } from '@sportex/ui';
+import {
+  Avatar,
+  Button,
+  Icon,
+  Card,
+  Text,
+  colors,
+  fonts,
+  touchTarget,
+  space,
+  radius,
+} from '@sportex/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -67,17 +78,17 @@ export function StatusCard({ data, plan }: { data: Recovery; plan: RecoveryPlan 
             {t('recovery.day', { day })}
           </Text>
           {total ? (
-            <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
+            <Text variant="caption" color="mist">
               {t('recovery.of', { total })}
             </Text>
           ) : null}
         </DayRing>
-        <View style={{ flex: 1, gap: 6 }}>
-          <Text variant="cardTitle" color="white" accessibilityRole="header" style={styles.lead}>
+        <View style={{ flex: 1, gap: space.sm }}>
+          <Text variant="title" color="white" accessibilityRole="header">
             {weeksLeft === null ? title : t('recovery.headline', { step: title, count: weeksLeft })}
           </Text>
           {back || check ? (
-            <Text variant="caption" color="mist" style={{ fontSize: 14, lineHeight: 19 }}>
+            <Text color="mist">
               {back && check
                 ? t('recovery.returnCheck', { date: back, checkUp: check })
                 : back
@@ -94,7 +105,7 @@ export function StatusCard({ data, plan }: { data: Recovery; plan: RecoveryPlan 
             tone="blue"
             initials={initials(data.doctor.fullName.replace(/^Dr\.?\s+/, ''))}
           />
-          <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flex: 1, gap: space.xs }}>
             <Text variant="label" color="white">
               {data.doctor.fullName} • {data.doctor.title ?? t('recovery.medicalTeam')}
             </Text>
@@ -121,9 +132,9 @@ export function TodayCard(props: {
   const { treatment } = plan.sections;
   const done = tasksDone(plan);
   return (
-    <Card style={{ gap: 18 }}>
+    <Card style={{ gap: space.lg }}>
       <View style={styles.between}>
-        <Text variant="cardTitle" accessibilityRole="header" style={styles.cardTitle}>
+        <Text variant="cardTitle" accessibilityRole="header">
           {t('recovery.today', { date: club.dayLabel(today) })}
         </Text>
         <Text variant="label" color="ink">
@@ -165,7 +176,7 @@ export function TodayCard(props: {
                   <Icon name="check" size={16} color={colors.white} />
                 ) : null}
               </View>
-              <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ flex: 1, gap: space.xs }}>
                 <Text variant="row" color={locked ? 'steel' : 'navy'} style={styles.taskTitle}>
                   {task.title}
                 </Text>
@@ -193,7 +204,7 @@ export function Roadmap({ plan, today }: { plan: RecoveryPlan; today: string }) 
     return t('recovery.range', { from: start, to: club.dayMonth(to) });
   };
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: space.md }}>
       <SectionTitle>{t('recovery.roadmap')}</SectionTitle>
       <View style={styles.steps}>
         {plan.sections.roadmap.map((item, index) => {
@@ -213,7 +224,7 @@ export function Roadmap({ plan, today }: { plan: RecoveryPlan; today: string }) 
               <Text variant="label" color={now ? 'white' : 'navy'}>
                 {item.title}
               </Text>
-              <Text variant="caption" color={now ? 'white' : 'steel'} style={{ fontSize: 12 }}>
+              <Text variant="caption" color={now ? 'white' : 'steel'}>
                 {dates(item)}
               </Text>
             </View>
@@ -240,7 +251,7 @@ export function Findings({ plan }: { plan: RecoveryPlan }) {
     ['checked', on(plan.checkedAt)],
   ] as const;
   return (
-    <Card style={{ gap: 14 }}>
+    <Card style={{ gap: space.md }}>
       <SectionTitle>{t('recovery.found')}</SectionTitle>
       <View style={styles.simple}>
         <Text variant="chip" color="ink">
@@ -257,7 +268,7 @@ export function Findings({ plan }: { plan: RecoveryPlan }) {
               accessibilityLabel={`${t(`recovery.facts.${key}`)}: ${value}`}
               style={[styles.fact, index > 0 && styles.line]}
             >
-              <Text variant="label" color="steel" style={{ fontFamily: fonts.medium }}>
+              <Text variant="label" color="steel">
                 {t(`recovery.facts.${key}`)}
               </Text>
               <Text variant="label" style={styles.value}>
@@ -274,7 +285,7 @@ export function Findings({ plan }: { plan: RecoveryPlan }) {
 export function Advice({ title, lines, good }: { title: string; lines: string[]; good: boolean }) {
   const color = good ? colors.green : colors.red;
   return (
-    <Card style={{ gap: 12 }}>
+    <Card style={{ gap: space.md }}>
       <Text variant="cardTitle" color={good ? 'green' : 'red'} accessibilityRole="header">
         {title}
       </Text>
@@ -305,21 +316,19 @@ export function CheckUp(props: {
   const club = useClubTime();
   const day = club.dayOf(checkUp.at);
   return (
-    <Card style={{ gap: 14 }}>
+    <Card style={{ gap: space.md }}>
       <View style={styles.check}>
         <View accessible accessibilityLabel={club.dayLabel(day, 'long')} style={styles.date}>
-          <Text variant="chip" color="ink" style={{ fontSize: 12 }}>
+          <Text variant="chip" color="ink">
             {club.month(day)}
           </Text>
-          <Text variant="title" style={{ lineHeight: 26 }}>
-            {club.dayNumber(day)}
-          </Text>
+          <Text variant="title">{club.dayNumber(day)}</Text>
         </View>
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flex: 1, gap: space.xs }}>
           <Text variant="row" accessibilityRole="header">
             {t('recovery.checkUp', { doctor })}
           </Text>
-          <Text variant="caption" color="steel" style={{ lineHeight: 18 }}>
+          <Text variant="caption" color="steel">
             {[club.weekday(day), club.time(checkUp.at), checkUp.place].join(' • ')}
           </Text>
         </View>
@@ -343,13 +352,13 @@ export function Past({ past }: { past: Recovery['past'] }) {
   const club = useClubTime();
   if (past.length === 0) return null;
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: space.md }}>
       <SectionTitle>{t('recovery.past')}</SectionTitle>
       {past.map((item) => {
         const opened = club.dayOf(item.openedAt);
         return (
           <Card key={item.id} accessible style={styles.past}>
-            <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flex: 1, gap: space.xs }}>
               <Text variant="row">{item.diagnosis}</Text>
               <Text variant="caption" color="steel">
                 {t('recovery.pastBy', {
@@ -372,52 +381,60 @@ export function Past({ past }: { past: Recovery['past'] }) {
 
 export function SectionTitle({ children }: { children: string }) {
   return (
-    <Text variant="cardTitle" accessibilityRole="header" style={styles.cardTitle}>
+    <Text variant="cardTitle" accessibilityRole="header">
       {children}
     </Text>
   );
 }
 
 const styles = StyleSheet.create({
-  status: { backgroundColor: colors.navy, borderRadius: 24, padding: 20, gap: 18 },
+  status: {
+    backgroundColor: colors.navy,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    gap: space.lg,
+  },
   chip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.sm,
     minHeight: 28,
-    borderRadius: 10,
-    paddingHorizontal: 10,
+    borderRadius: radius.sm,
+    paddingHorizontal: space.md,
     backgroundColor: colors.amberTint,
   },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.amber },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   ring: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center' },
-  lead: { fontFamily: fonts.semiBold, fontSize: 20, lineHeight: 26 },
   doctor: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderRadius: 14,
-    padding: 10,
+    gap: space.md,
+    borderRadius: radius.md,
+    padding: space.md,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardTitle: { fontFamily: fonts.semiBold, fontSize: 16 },
+  between: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden' },
   bar: { height: 8, borderRadius: 4, backgroundColor: colors.blue },
   task: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.md,
     minHeight: touchTarget,
-    paddingVertical: 11,
+    paddingVertical: space.md,
   },
   taskTitle: { fontFamily: fonts.medium },
   box: {
     width: 26,
     height: 26,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.toggleOff,
     alignItems: 'center',
@@ -425,53 +442,58 @@ const styles = StyleSheet.create({
   },
   boxOn: { backgroundColor: colors.blue, borderColor: colors.blue },
   boxLocked: { backgroundColor: colors.bg, borderColor: colors.border },
-  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   step: {
     flexGrow: 1,
     flexBasis: 100,
-    gap: 8,
-    borderRadius: 16,
+    gap: space.sm,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.hairline,
-    padding: 12,
+    borderColor: colors.border,
+    padding: space.md,
     backgroundColor: colors.white,
   },
   stepOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   number: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.tint,
   },
-  simple: { backgroundColor: colors.tint, borderRadius: 14, padding: 14, gap: 6 },
+  simple: {
+    backgroundColor: colors.tint,
+    borderRadius: radius.md,
+    padding: space.lg,
+    gap: space.sm,
+  },
   fact: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 16,
-    paddingVertical: 12,
+    gap: space.lg,
+    paddingVertical: space.md,
   },
-  line: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  line: { borderTopWidth: 1, borderTopColor: colors.border },
   value: { flexShrink: 1, textAlign: 'right' },
-  advice: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  cross: { width: 18, textAlign: 'center', lineHeight: 20 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  advice: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  cross: { width: 18, textAlign: 'center' },
+  check: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   date: {
     width: 56,
     height: 60,
-    borderRadius: 14,
+    borderRadius: radius.md,
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pair: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1, paddingHorizontal: 6 },
-  past: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
+  pair: { flexDirection: 'row', gap: space.md },
+  half: { flex: 1, paddingHorizontal: space.sm },
+  past: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
   pastChip: {
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    borderRadius: radius.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
     backgroundColor: colors.greenTint,
   },
 });

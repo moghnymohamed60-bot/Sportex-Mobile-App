@@ -83,7 +83,7 @@ function CourtCard({ court }: { court: Court }) {
         {court.surface}
       </Text>
       <View style={styles.row}>
-        <Text variant="label" style={{ flex: 1 }}>
+        <Text variant="label" color="ink" style={{ flex: 1 }}>
           {dots(t('book.players', { count: court.players }), price)}
         </Text>
         <Button
