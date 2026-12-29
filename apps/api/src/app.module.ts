@@ -31,6 +31,7 @@ import { DoctorController, RecoveryController } from './medical/medical.controll
 import { MedicalNotices } from './medical/medical-notices.js';
 import { RecoveryService } from './medical/recovery.service.js';
 import { AccountService } from './member/account.service.js';
+import { ExportService } from './member/export.service.js';
 import { HomeService } from './member/home.service.js';
 import { MemberContext } from './member/member-context.js';
 import { MemberController, NewsController } from './member/member.controller.js';
@@ -173,6 +174,7 @@ export class AppModule {
         MedicalNotices,
         DoctorService,
         RecoveryService,
+        ExportService,
         OverviewService,
         FacilitiesService,
       ],

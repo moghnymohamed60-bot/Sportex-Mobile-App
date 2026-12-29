@@ -265,6 +265,24 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(128),
   password: newPasswordSchema,
 });
+/** Everything the club keeps about someone. Sections and fields are named by the app. */
+export const myDataSchema = z.object({
+  club: z.string(),
+  createdAt: z.string(),
+  people: z.array(
+    z.object({
+      name: z.string(),
+      sections: z.record(
+        z.string(),
+        z.array(
+          z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]).optional()),
+        ),
+      ),
+    }),
+  ),
+});
+export type MyData = z.infer<typeof myDataSchema>;
+
 export const deleteAccountSchema = z.object({ password: z.string().min(1).max(128) });
 
 export const photoTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;

@@ -73,7 +73,10 @@ export default function Players() {
                           player.position,
                         )}
                         {...(player.status === 'MEDICAL_HOLD'
-                          ? { trailing: <PlayerStatus status={player.status} /> }
+                          ? {
+                              trailing: <PlayerStatus status={player.status} />,
+                              trailingLabel: t('coach.status.MEDICAL_HOLD'),
+                            }
                           : player.attendancePercent !== null && {
                               value: `${player.attendancePercent}%`,
                               valueLabel: t('coach.roster.rate'),

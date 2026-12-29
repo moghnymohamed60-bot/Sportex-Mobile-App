@@ -3,6 +3,7 @@ import {
   announcementPageSchema,
   dashboardSchema,
   homeSchema,
+  myDataSchema,
   notificationPageSchema,
   profileSchema,
   scheduleSchema,
@@ -325,6 +326,42 @@ it('uses a photo only when the member uploaded it and it is an allowed image', a
   expect((await mine.read('members/me', profileSchema)).photoUrl).toContain(member.id);
   await mine.delete('members/me/photo').expect(204);
   expect(files.files.has(next)).toBe(false);
+});
+
+it('gives a member a copy of their data and of nobody else', async () => {
+  const relative = await newMember({ fullName: 'Grown-up Sister' });
+  const child = await newMember({ fullName: 'Little Son', birthDate: new Date('2016-04-01') });
+  const { email, user, member } = await newMember({ nationalId: '29810020123457' });
+  await prisma.familyLink.createMany({
+    data: [
+      { clubId, ownerId: member.id, memberId: relative.member.id, relation: 'SISTER' },
+      { clubId, ownerId: member.id, memberId: child.member.id, relation: 'SON' },
+    ],
+  });
+  const mine = await login(email);
+  await mine.post('members/me/export').send({ password: 'wrong' }).expect(403);
+  const { body, headers } = await mine.post('members/me/export').send({ password }).expect(200);
+  expect(headers['cache-control']).toBe('no-store');
+  const { people } = myDataSchema.parse(body);
+  expect(people.map(({ name }) => name)).toEqual([member.fullName, 'Little Son']);
+  expect(people[0]?.sections.details?.[0]).toMatchObject({ nationalId: '29810020123457', email });
+  expect(people[0]?.sections.account?.[0]).toMatchObject({ email });
+  // The child's login is the child's own.
+  expect(people[1]?.sections.account).toBeUndefined();
+  expect(JSON.stringify(body)).not.toMatch(/passwordHash|argon2|fileKey|photos\//);
+  expect(await prisma.auditLog.count({ where: { actorId: user.id, action: 'MEDICAL_READ' } })).toBe(
+    1,
+  );
+
+  // A player with a full history, whose draft plans and other people stay out.
+  const zeina = await login('zeina.mahmoud@example.com');
+  const full = myDataSchema.parse(
+    (await zeina.post('members/me/export').send({ password }).expect(200)).body,
+  );
+  const sections = full.people[0]?.sections;
+  expect(sections?.medicalCases?.[0]).toMatchObject({ diagnosis: 'Right ankle sprain, grade 2' });
+  expect(sections?.recoveryPlans).toHaveLength(1);
+  expect(sections?.attendance?.length).toBeGreaterThan(0);
 });
 
 it('closes a deleted account at once and removes personal data after 30 days', async () => {

@@ -36,10 +36,15 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-  # The whole system from docker-compose.yml, used in a browser as the club's staff would.
-  console:
+  # The whole system from docker-compose.yml, used in a browser: the console as the club's
+  # staff would, and the 10 workflows of the brief in the app and the console together.
+  system:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [console, e2e]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -49,8 +54,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @sportex/shared build
-      - run: docker compose up --build --detach --wait console
-      - run: pnpm --filter @sportex/console exec playwright install --with-deps chromium
-      - run: pnpm --filter @sportex/console e2e
+      - run: docker compose up --build --detach --wait console app
+      - run: pnpm --filter @sportex/${{ matrix.suite }} exec playwright install --with-deps chromium
+      - run: pnpm --filter @sportex/${{ matrix.suite }} e2e
       - if: failure()
-        run: docker compose logs --tail 200 api console
+        run: docker compose logs --tail 200 api console app

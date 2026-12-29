@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { shortTeamName, type TeamRef } from '@sportex/shared';
+import { ageOn, shortTeamName, type TeamRef } from '@sportex/shared';
 import type { Actor } from '../auth/access.js';
 import { ApiException } from '../common/api-exception.js';
 import type { FamilyRelation, Member, Prisma } from '../generated/prisma/client.js';
@@ -51,6 +51,19 @@ export class MemberContext {
       ...links.map((link) => ({ member: link.member, relation: link.relation })),
     ];
     return { db, club, member, people };
+  }
+
+  /** The member, then their children under 18. A brother, sister or spouse is not included. */
+  async wards(actor: Actor, today: string): Promise<Member[]> {
+    const { people } = await this.circle(actor);
+    return people
+      .filter(
+        ({ member, relation }) =>
+          relation === null ||
+          ((relation === 'SON' || relation === 'DAUGHTER') &&
+            ageOn(today, isoDay(member.birthDate)) < 18),
+      )
+      .map(({ member }) => member);
   }
 
   /** Who a payment page is for. */
