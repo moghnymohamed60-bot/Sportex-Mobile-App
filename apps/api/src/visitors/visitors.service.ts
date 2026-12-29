@@ -6,7 +6,9 @@ import {
   visitDays,
   zonedToUtc,
   type CreateVisitorInput,
+  type DenyVisitorInput,
   type ErrorCode,
+  type GateEntry,
   type GateVisit,
   type ReviewInput,
   type Visitor,
@@ -278,6 +280,40 @@ export class VisitorsService {
     return gateView(invite, now);
   }
 
+  /** Turned away at the gate, for example because the ID did not match. The pass stays valid. */
+  async deny(actor: Actor, { code, reason }: DenyVisitorInput): Promise<void> {
+    const { invite } = await this.passOf(actor, code);
+    await this.audit(this.prisma.unscoped, actor, 'VISITOR_DENIED', invite.id, { reason });
+  }
+
+  /** The last people at the gate, let in or not. */
+  async entries(actor: Actor): Promise<{ items: GateEntry[] }> {
+    const db = this.prisma.forClub(actor.clubId);
+    const logs = await db.auditLog.findMany({
+      where: { entity: 'visitor_invite', action: { in: ['VISITOR_ENTERED', 'VISITOR_DENIED'] } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 20,
+    });
+    const invites = await db.visitorInvite.findMany({
+      where: { id: { in: logs.map(({ entityId }) => entityId as string) } },
+      include: { member: true },
+    });
+    return {
+      items: logs.flatMap(({ id, action, entityId, createdAt, detail }) => {
+        const invite = invites.find((one) => one.id === entityId);
+        if (!invite) return [];
+        return {
+          id,
+          at: createdAt.toISOString(),
+          visitor: invite.visitorName,
+          host: invite.member.fullName,
+          admitted: action === 'VISITOR_ENTERED',
+          reason: (detail as { reason?: string } | null)?.reason ?? null,
+        };
+      }),
+    };
+  }
+
   /** For the page behind the shared link. Null when the pass can't be used any more. */
   async shared(text: string) {
     const code = normaliseCode(text);
@@ -302,6 +338,13 @@ export class VisitorsService {
   }
 
   private async atGate(actor: Actor, text: string) {
+    const { pass, visitDay } = await this.passOf(actor, text);
+    const problem = gateProblem({ ...pass, visitDay }, await this.today(actor.clubId));
+    if (problem) throw refusal(problem);
+    return { invite: pass.invite, pass };
+  }
+
+  private async passOf(actor: Actor, text: string) {
     const code = normaliseCode(text);
     const pass =
       code &&
@@ -313,9 +356,7 @@ export class VisitorsService {
     if (!pass || code !== this.code(pass.id, visitDay)) {
       throw new ApiException('PASS_INVALID', 'This is not a visitor pass of this club.');
     }
-    const problem = gateProblem({ ...pass, visitDay }, await this.today(actor.clubId));
-    if (problem) throw refusal(problem);
-    return { invite: pass.invite, pass };
+    return { invite: pass.invite, pass, visitDay };
   }
 
   /** Ends open invitations and their passes. False when there were none. */
@@ -383,10 +424,23 @@ export class VisitorsService {
     });
   }
 
-  private audit(tx: Prisma.TransactionClient, actor: Actor, action: string, entityId: string) {
-    const { clubId, userId } = actor;
+  private audit(
+    tx: Prisma.TransactionClient,
+    { clubId, userId }: Actor,
+    action: string,
+    entityId: string,
+    detail?: Prisma.InputJsonValue,
+  ) {
     return tx.auditLog.create({
-      data: { clubId, actorId: userId, action, entity: 'visitor_invite', entityId },
+      data: {
+        clubId,
+        actorId: userId,
+        action,
+        entity: 'visitor_invite',
+        entityId,
+        detail,
+        createdAt: this.clock.now(),
+      },
     });
   }
 

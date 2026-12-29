@@ -4,7 +4,7 @@ import type { Actor } from '../auth/access.js';
 import { Clock } from '../common/clock.js';
 import type { NotificationType } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { PushService } from './push.service.js';
+import { type PushMessage, PushService } from './push.service.js';
 
 export interface Notice {
   clubId: string;
@@ -63,6 +63,41 @@ export class NotifierService {
       .forClub(notice.clubId)
       .user.findMany({ where: { role: 'ADMIN', deletedAt: null }, select: { id: true } });
     for (const { id } of admins) await this.send({ ...notice, userId: id });
+  }
+
+  /** Club news. Returns how many people got it; the phone alerts follow in the background. */
+  async sendToMembers(notice: Omit<Notice, 'userId'>): Promise<number> {
+    const db = this.prisma.forClub(notice.clubId);
+    const users = await db.user.findMany({
+      where: { role: 'MEMBER', status: 'ACTIVE', deletedAt: null },
+      include: { pushTokens: true },
+    });
+    const createdAt = this.clock.now();
+    await db.notification.createMany({
+      data: users.map(({ id: userId }) => ({ ...notice, userId, createdAt })),
+    });
+    const { type, title, body, deepLink } = notice;
+    const setting = settingFor[type as keyof typeof settingFor];
+    const messages = users
+      .filter((user) => !setting || user[setting])
+      .flatMap(({ pushTokens }) =>
+        pushTokens.map(({ token }) => ({ to: token, title, body, data: { deepLink } })),
+      );
+    void this.pushAll(notice.clubId, messages);
+    return users.length;
+  }
+
+  private async pushAll(clubId: string, messages: PushMessage[]) {
+    // The push service takes 100 messages at a time.
+    for (let from = 0; from < messages.length; from += 100) {
+      try {
+        const dead = await this.push.send(messages.slice(from, from + 100));
+        if (dead.length === 0) continue;
+        await this.prisma.forClub(clubId).pushToken.deleteMany({ where: { token: { in: dead } } });
+      } catch (error) {
+        this.logger.error('Club news did not reach some phones', (error as Error).stack);
+      }
+    }
   }
 
   async addToken(actor: Actor, { token, platform }: PushTokenInput) {

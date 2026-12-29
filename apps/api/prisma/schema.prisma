@@ -257,6 +257,8 @@ model Club {
   injuryReports            InjuryReport[]
   medicalCases             MedicalCase[]
   recoveryPlans            RecoveryPlan[]
+  recoveryTaskLogs         RecoveryTaskLog[]
+  recoveryQuestions        RecoveryQuestion[]
   recoveryAcknowledgements RecoveryAcknowledgement[]
   clearances               Clearance[]
   courts                   Court[]
@@ -310,6 +312,7 @@ model User {
   teamRegistrations        TeamRegistration[]
   reviewedRegistrations    TeamRegistration[]        @relation("RegistrationReviewer")
   recoveryAcknowledgements RecoveryAcknowledgement[]
+  recoveryQuestions        RecoveryQuestion[]
   visitorInvites           VisitorInvite[]
   visitorPasses            VisitorPass[]
   announcements            Announcement[]
@@ -400,15 +403,16 @@ model Staff {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  club          Club           @relation(fields: [clubId], references: [id], onDelete: Restrict)
-  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
-  teams         Team[]
-  playerRatings PlayerRating[]
-  coachComments CoachComment[]
-  injuryReports InjuryReport[]
-  medicalCases  MedicalCase[]
-  recoveryPlans RecoveryPlan[]
-  clearances    Clearance[]
+  club            Club               @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  user            User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  teams           Team[]
+  playerRatings   PlayerRating[]
+  coachComments   CoachComment[]
+  injuryReports   InjuryReport[]
+  medicalCases    MedicalCase[]
+  recoveryPlans   RecoveryPlan[]
+  recoveryAnswers RecoveryQuestion[]
+  clearances      Clearance[]
 
   @@unique([clubId, staffNo])
   @@map("staff")
@@ -982,11 +986,12 @@ model MedicalCase {
   createdAt      DateTime   @default(now()) @map("created_at")
   updatedAt      DateTime   @updatedAt @map("updated_at")
 
-  club          Club           @relation(fields: [clubId], references: [id], onDelete: Restrict)
-  member        Member         @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  injuryReport  InjuryReport?  @relation(fields: [injuryReportId], references: [id], onDelete: Restrict)
-  doctor        Staff          @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  club          Club               @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  member        Member             @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  injuryReport  InjuryReport?      @relation(fields: [injuryReportId], references: [id], onDelete: Restrict)
+  doctor        Staff              @relation(fields: [doctorId], references: [id], onDelete: Restrict)
   recoveryPlans RecoveryPlan[]
+  questions     RecoveryQuestion[]
 
   @@index([memberId])
   @@index([doctorId])
@@ -1005,7 +1010,8 @@ model RecoveryPlan {
   sections      Json
   startsOn      DateTime  @map("starts_on") @db.Date
   returnOn      DateTime? @map("return_on") @db.Date
-  sentAt        DateTime? @map("sent_at")
+  sentAt        DateTime? @map("sent_at") // a plan never changes after this
+  remindedAt    DateTime? @map("reminded_at") // the notice before the check-up
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
@@ -1013,11 +1019,56 @@ model RecoveryPlan {
   medicalCase              MedicalCase               @relation(fields: [medicalCaseId], references: [id], onDelete: Restrict)
   doctor                   Staff                     @relation(fields: [doctorId], references: [id], onDelete: Restrict)
   recoveryAcknowledgements RecoveryAcknowledgement[]
+  recoveryTaskLogs         RecoveryTaskLog[]
 
   @@index([clubId])
   @@index([medicalCaseId])
   @@index([doctorId])
   @@map("recovery_plans")
+}
+
+/// How often a task of the plan was done on one day.
+model RecoveryTaskLog {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  clubId    String   @map("club_id") @db.Char(36)
+  planId    String   @map("plan_id") @db.Char(36)
+  taskIndex Int      @map("task_index") // the place in sections.treatment
+  day       DateTime @db.Date
+  done      Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  club Club         @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  plan RecoveryPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, day, taskIndex])
+  @@index([clubId])
+  @@map("recovery_task_logs")
+}
+
+/// A question to the doctor about a case, with the answer.
+model RecoveryQuestion {
+  id            String    @id @default(uuid(7)) @db.Char(36)
+  clubId        String    @map("club_id") @db.Char(36)
+  medicalCaseId String    @map("medical_case_id") @db.Char(36)
+  askedById     String    @map("asked_by_id") @db.Char(36)
+  question      String    @db.Text
+  answer        String?   @db.Text
+  answeredById  String?   @map("answered_by_id") @db.Char(36)
+  answeredAt    DateTime? @map("answered_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  club        Club        @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  medicalCase MedicalCase @relation(fields: [medicalCaseId], references: [id], onDelete: Cascade)
+  askedBy     User        @relation(fields: [askedById], references: [id], onDelete: Restrict)
+  answeredBy  Staff?      @relation(fields: [answeredById], references: [id], onDelete: Restrict)
+
+  @@index([medicalCaseId])
+  @@index([askedById])
+  @@index([answeredById])
+  @@index([clubId, answeredAt])
+  @@map("recovery_questions")
 }
 
 model RecoveryAcknowledgement {
@@ -1243,7 +1294,7 @@ model Trip {
   updatedAt     DateTime   @updatedAt @map("updated_at")
   deletedAt     DateTime?  @map("deleted_at")
 
-  club         Club          @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  club         Club            @relation(fields: [clubId], references: [id], onDelete: Restrict)
   tripBookings TripBooking[]
   seats        TripPassenger[]
 

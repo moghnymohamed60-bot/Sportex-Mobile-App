@@ -154,7 +154,7 @@ export class TripsService
     const repeated = await db.payment.findFirst({ where: { idempotencyKey } });
     if (repeated?.tripBookingId) return this.get(actor, repeated.tripBookingId);
 
-    const trip = await this.openTrip(db, tripId);
+    await this.openTrip(db, tripId);
     const numbers = [...new Set(input.passengers)];
     const found = await db.member.findMany({
       where: { membershipNo: { in: numbers }, deletedAt: null },
@@ -172,6 +172,9 @@ export class TripsService
       // The same request may have arrived twice and been first in line for the lock.
       const same = await tx.payment.findFirst({ where: { idempotencyKey } });
       if (same) return { payment: same, isNew: false };
+      // The club may have changed or cancelled the trip since it was shown.
+      const trip = await tx.trip.findFirst({ where: { ...this.bookable(tripId), clubId } });
+      if (!trip) throw notBookable();
       // An older try of this member for the same trip must not keep its own seats from them.
       const older = await tx.tripBooking.findMany({
         where: { ...unpaid, memberId: member.id, tripId },
@@ -332,9 +335,35 @@ export class TripsService
     }
   }
 
-  private async cancelRow(booking: Details) {
+  /** The club called the trip off. New bookings are already refused at this point. */
+  async cancelAll(clubId: string, tripId: string): Promise<void> {
+    const waiting = () =>
+      this.prisma.forClub(clubId).tripBooking.findMany({
+        where: { tripId, ...holdsSeats },
+        include: details,
+      });
+    // A payment can land while the list is worked through, so it is read again.
+    for (let rows = await waiting(); rows.length > 0; rows = await waiting()) {
+      for (const booking of rows) await this.cancelRow(booking, true).catch(ignoreConflict);
+    }
+  }
+
+  /** The club moved the trip to another day or hour. */
+  async tellMoved(clubId: string, tripId: string): Promise<void> {
+    const rows = await this.prisma.forClub(clubId).tripBooking.findMany({
+      where: { tripId, status: 'CONFIRMED' },
+      include: details,
+    });
+    for (const booking of rows) {
+      const body = await this.label(booking);
+      await this.tellBooker(booking, 'Your trip has a new time', body);
+      await this.tellPassengers(booking, 'Your trip has a new time', body);
+    }
+  }
+
+  private async cancelRow(booking: Details, byClub = false) {
     const paid = paidOf(booking);
-    const refund = paid && this.refundable(booking) > 0;
+    const refund = paid && (byClub || this.refundable(booking) > 0);
     const cancelled = await this.prisma.unscoped.$transaction(async (tx) => {
       // The status is part of the condition, so a payment that lands now is not lost.
       const { count } = await tx.tripBooking.updateMany({
@@ -343,7 +372,12 @@ export class TripsService
       });
       if (count === 0) return false;
       await freeSeats(tx, booking.id);
-      if (refund) await this.payments.addRefund(tx, paid, 'Cancelled by the member');
+      if (refund)
+        await this.payments.addRefund(
+          tx,
+          paid,
+          byClub ? 'Cancelled by the club' : 'Cancelled by the member',
+        );
       return true;
     });
     if (!cancelled) {
@@ -352,17 +386,29 @@ export class TripsService
     if (refund) await this.payments.refundDue(paid.id);
     if (booking.status !== 'CONFIRMED') return;
     const body = await this.label(booking);
-    if (booking.member.userId) {
-      await this.notifier.send({
-        clubId: booking.clubId,
-        userId: booking.member.userId,
-        type: 'TRIP',
-        title: 'Trip booking cancelled',
-        body,
-        deepLink: `/trips/booking/${booking.id}`,
-      });
+    if (byClub) {
+      await this.tellBooker(
+        booking,
+        'The club cancelled your trip',
+        `${body}. You get a full refund`,
+      );
+      await this.tellPassengers(booking, 'The club cancelled your trip', body);
+      return;
     }
+    await this.tellBooker(booking, 'Trip booking cancelled', body);
     await this.tellPassengers(booking, `${booking.member.fullName} cancelled your trip`, body);
+  }
+
+  private async tellBooker(booking: Details, title: string, body: string) {
+    if (!booking.member.userId) return;
+    await this.notifier.send({
+      clubId: booking.clubId,
+      userId: booking.member.userId,
+      type: 'TRIP',
+      title,
+      body,
+      deepLink: `/trips/booking/${booking.id}`,
+    });
   }
 
   private async tellPassengers(booking: Details, title: string, body: string) {
@@ -411,11 +457,11 @@ export class TripsService
   }
 
   private async openTrip(db: Awaited<ReturnType<MemberContext['load']>>['db'], id: string) {
-    const trip = await db.trip.findFirst({
-      where: { id, status: 'OPEN', deletedAt: null, startsAt: { gt: this.clock.now() } },
-    });
-    if (!trip) throw new ApiException('NOT_FOUND', 'This trip can’t be booked any more.');
-    return trip;
+    if (!(await db.trip.findFirst({ where: this.bookable(id) }))) throw notBookable();
+  }
+
+  private bookable(id: string) {
+    return { id, status: 'OPEN' as const, deletedAt: null, startsAt: { gt: this.clock.now() } };
   }
 
   private async seatsLeft(tx: Tx, trip: TripRow) {
@@ -554,6 +600,11 @@ function passengerView(member: Member, circle: Set<string>): Passenger {
   };
 }
 
+function ignoreConflict(error: unknown) {
+  if (!(error instanceof ApiException) || error.code !== 'CONFLICT') throw error;
+}
+
+const notBookable = () => new ApiException('NOT_FOUND', 'This trip can’t be booked any more.');
 const noTrip = () => new ApiException('NOT_FOUND', 'This trip does not exist.');
 const noBooking = () => new ApiException('NOT_FOUND', 'This booking does not exist.');
 const noMember = (number: string) =>

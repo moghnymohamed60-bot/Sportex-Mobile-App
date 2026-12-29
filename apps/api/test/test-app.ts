@@ -2,6 +2,8 @@ import 'reflect-metadata';
 import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { z } from 'zod';
 import { configureApp } from '../src/app.js';
 import { AppModule } from '../src/app.module.js';
 import { loadConfig } from '../src/config.js';
@@ -73,4 +75,30 @@ export async function startApp(controllers: Type[] = [], env: Record<string, str
   const app = configureApp(module.createNestApplication<NestExpressApplication>(), config);
   await app.init();
   return { app, emails, files, pushes };
+}
+
+export type Caller = Awaited<ReturnType<typeof loginAs>>;
+let lastIp = 0;
+/** A person with a session. Each has an address of their own, so rate limits do not mix. */
+export async function loginAs(app: NestExpressApplication, email: string, password: string) {
+  const ip = `10.8.0.${++lastIp}`;
+  const server = app.getHttpServer();
+  const { body } = await request(server)
+    .post('/api/v1/auth/login')
+    .set('X-Forwarded-For', ip)
+    .send({ email, password })
+    .expect(200);
+  const send = (method: 'get' | 'post' | 'put' | 'delete') => (path: string) =>
+    request(server)
+      [method](`/api/v1/${path}`)
+      .set('X-Forwarded-For', ip)
+      .auth(body.accessToken, { type: 'bearer' });
+  return {
+    get: send('get'),
+    post: send('post'),
+    put: send('put'),
+    delete: send('delete'),
+    read: async <T extends z.ZodType>(path: string, schema: T): Promise<z.output<T>> =>
+      schema.parse((await send('get')(path).expect(200)).body),
+  };
 }
