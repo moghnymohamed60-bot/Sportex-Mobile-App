@@ -1,7 +1,7 @@
 import { ApiError } from '@sportex/shared';
 import { Header, LoadingState, MessageState, Text, colors, gutter } from '@sportex/ui';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,8 @@ export interface ScreenProps {
   footer?: ReactNode;
   /** Where Back goes, when that is not the screen before. */
   onBack?: () => void;
+  /** For a screen that scrolls to one of its own parts. */
+  scroller?: Ref<ComponentRef<typeof ScrollView>>;
   children: ReactNode;
 }
 
@@ -31,12 +33,18 @@ export function Screen({
   onRefresh,
   footer,
   onBack = goBack,
+  scroller,
   children,
 }: ScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const page = (
-    <Scroller onRefresh={onRefresh} top={insets.top + 4} bottom={(footer ? 0 : insets.bottom) + 32}>
+    <Scroller
+      ref={scroller}
+      onRefresh={onRefresh}
+      top={insets.top + 4}
+      bottom={(footer ? 0 : insets.bottom) + 32}
+    >
       <Header
         title={title}
         subtitle={subtitle}
@@ -56,11 +64,13 @@ export function Screen({
 }
 
 export function Scroller({
+  ref,
   onRefresh,
   top,
   bottom,
   children,
 }: {
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
   onRefresh?: () => Promise<unknown>;
   top: number;
   bottom: number;
@@ -73,6 +83,7 @@ export function Scroller({
   };
   return (
     <ScrollView
+      ref={ref}
       style={styles.fill}
       contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: bottom }]}
       keyboardShouldPersistTaps="handled"
