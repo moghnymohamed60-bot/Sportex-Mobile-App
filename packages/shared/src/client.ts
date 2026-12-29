@@ -8,6 +8,14 @@ import {
   type Tokens,
 } from './auth.js';
 import { apiErrorSchema, type ErrorCode } from './errors.js';
+import {
+  clubListSchema,
+  signupMemberSchema,
+  signupStartedSchema,
+  type CompleteSignupInput,
+  type MembershipInput,
+  type StartSignupInput,
+} from './signup.js';
 
 export class ApiError extends Error {
   constructor(
@@ -129,6 +137,14 @@ export function createApiClient({
       forgotPassword: (email: string) => send204('/auth/forgot-password', { email }),
       resetPassword: (input: ResetPasswordInput) => send204('/auth/reset-password', input),
       me: () => request('GET', '/auth/me', sessionUserSchema),
+    },
+    signup: {
+      clubs: async () => read(await raw('GET', '/signup/clubs'), clubListSchema),
+      verify: async (input: MembershipInput) =>
+        read(await raw('POST', '/signup/verify', input), signupMemberSchema),
+      start: async (input: StartSignupInput) =>
+        read(await raw('POST', '/signup/start', input), signupStartedSchema),
+      complete: (input: CompleteSignupInput) => send204('/signup/complete', input),
     },
   };
 }

@@ -14,11 +14,20 @@
 - **Tabs are spaced evenly.** In Figma the row sits about 4 points left of centre.
 - **Tagline.** Figma says "Your whole club. One loop." The app uses the brief's "Your club. One loop."
 
+## Sign-up
+
+- **Birth date, then an emailed code.** The brief asks for a code and Figma asks for the birth date. The app uses both. The code screen is new and follows the first sign-up screen.
+- **The email must be the one in the club record.** Otherwise anyone who knows a member's number and birth date could open the account with their own email. A member with no email on file has to ask the club to add it.
+- **Members under 18 need guardian consent in the club record** before they can sign up.
+- **Name comes from the club record and phone is not asked.** The brief lists both, but Figma shows the record instead, and nothing uses the phone number yet.
+- **The club is asked only when there are several**, because membership numbers repeat across clubs.
+- **The birth date is typed as day, month and year** in a sheet. Scrolling a calendar back many years is slow.
+- **A code lasts 10 minutes and five guesses.** One member's number can be checked 10 times an hour, from any address.
+
 ## Login and password reset
 
 - **The account type appears after a correct login.** Figma shows it before. That would tell anyone who types an email whether it has an account.
 - **The member label says Main or Affiliate member**, not Figma's "Sports Member", because those are the types in the brief.
-- **"Sign up" is not on the login screen yet.** It returns with sign-up.
 - **Choosing the new password has no Figma screen.** It reuses the reset card and the sign-up password rules.
 - **Login errors** use the current login layout, not the older "Login failed" frame.
 - **Five wrong passwords lock the account for 15 minutes.** A reset link works once, for 30 minutes. Using it logs out every device.

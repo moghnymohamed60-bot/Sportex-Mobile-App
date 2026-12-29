@@ -57,7 +57,11 @@
     "email": "Email",
     "password": "Password",
     "emailInvalid": "Enter a valid email address.",
-    "passwordRequired": "Enter your password."
+    "passwordRequired": "Enter your password.",
+    "memberId": "Member ID",
+    "club": "Club",
+    "birthDate": "Date of birth",
+    "code": "6-digit code"
   },
   "login": {
     "pitch": "Book courts, train and pay, all in one app",
@@ -72,7 +76,8 @@
     "accountType": "✓ Account type: {{type}} (automatic)",
     "submit": "Log in",
     "staff": "Club staff? Log in with your staff email",
-    "copyright": "© 2026 Sportex"
+    "copyright": "© 2026 Sportex",
+    "signUp": "Don’t have an account?  Sign up"
   },
   "reset": {
     "eyebrow": "Member access",
@@ -99,18 +104,58 @@
     "length": "At least 8 characters",
     "letterCase": "Upper and lowercase letters",
     "number": "At least one number",
-    "symbol": "At least one symbol",
+    "symbol": "At least one symbol (! @ # $)",
     "placeholder": "Create a strong password",
     "confirm": "Confirm password",
     "confirmPlaceholder": "Re-enter your password",
     "weak": "This password doesn’t meet every rule below.",
-    "mismatch": "The passwords don’t match."
+    "mismatch": "The passwords don’t match.",
+    "strong": "Password strength: Strong"
   },
   "errors": {
     "AUTH_INVALID": "Incorrect email or password. Please try again.",
     "ACCOUNT_LOCKED": "Too many failed attempts. Try again in 15 minutes or reset your password.",
     "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
     "OFFLINE": "You’re offline. Check your connection, then try again.",
-    "INTERNAL": "Something went wrong. Please try again in a moment."
+    "INTERNAL": "Something went wrong. Please try again in a moment.",
+    "EMAIL_TAKEN": "Email is already registered. Log in or use another email.",
+    "MEMBERSHIP_NOT_MATCHED": "Member ID and birth date do not match our records",
+    "EMAIL_NOT_ON_RECORD": "This is not the email your club has on file. Ask the club to update it.",
+    "GUARDIAN_CONSENT_REQUIRED": "A parent or guardian needs to give consent at the club before you can sign up.",
+    "CODE_INVALID": "That code is not right. Check it and try again.",
+    "CODE_EXPIRED": "This code no longer works. Request a new one."
+  },
+  "signup": {
+    "title": "Create your account",
+    "step1": "Step 1 of 2  •  Verify your club membership",
+    "clubPlaceholder": "Select your club",
+    "memberIdPlaceholder": "Enter your member ID",
+    "memberIdRequired": "Enter your member ID.",
+    "clubRequired": "Select your club.",
+    "datePlaceholder": "Select date",
+    "dateRequired": "Select your date of birth.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "dateInvalid": "Enter a real date, for example 14 3 2010.",
+    "verify": "Verify membership",
+    "haveAccount": "Already have an account?  Log In",
+    "detailsTitle": "Complete your account",
+    "step2": "Step 2 of 2  •  Membership verified ✓",
+    "fullName": "Full name",
+    "birthDate": "Birth date",
+    "age": "Age",
+    "memberType": "Member type (automatic)",
+    "create": "Create account",
+    "codeTitle": "Check your email",
+    "codeStep": "Step 2 of 2  •  Confirm your email",
+    "codeBody": "Enter the 6-digit code we sent to {{email}}. It expires in 10 minutes.",
+    "codeRequired": "Enter the 6 digits from the email.",
+    "confirm": "Confirm email",
+    "resend": "Send a new code",
+    "resent": "We sent a new code.",
+    "doneTitle": "Account created",
+    "doneBody": "You can now log in with your email and password",
+    "toLogin": "Go to log in"
   }
 }

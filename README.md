@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 3 of 10 (accounts) is in progress. Login, logout and password reset work. Sign-up, the member and coach screens, and the web console are not built yet.
+Status: phase 3 of 10 (accounts) is done. Sign-up, login, logout and password reset work. The member and coach screens and the web console are not built yet.
 
 ## Run it
 
@@ -47,7 +47,7 @@ Press `w` for the browser, or scan the code with Expo Go. The app looks for the 
 EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/v1 pnpm --filter @sportex/mobile start
 ```
 
-Password reset emails arrive at http://localhost:8025. Their link opens the app at `APP_URL`.
+Password reset links and sign-up codes arrive at http://localhost:8025. Reset links open the app at `APP_URL`.
 
 In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
 
@@ -88,7 +88,7 @@ The password is `Sportex#2026`, or the value of `SEED_PASSWORD`. Doctors, admins
 | Club admin                 | `admin@gezira.club`              |
 | Gate                       | `gate@gezira.club`               |
 
-Member 204540, born 2 October 1998, has no login yet, for trying sign-up.
+To try sign-up, use member ID `204540`, born 2 October 1998, with `laila.mostafa@example.com`. A demo database from before this member had an email needs a fresh seed.
 
 ## Layout
 

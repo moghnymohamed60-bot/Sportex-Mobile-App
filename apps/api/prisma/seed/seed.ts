@@ -143,7 +143,12 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     email: 'omar.khalil@example.com',
   });
   // Has a club record and no login, for trying the sign-up flow.
-  await addMember({ no: '204540', name: 'Laila Mostafa', born: '1998-10-02' });
+  await addMember({
+    no: '204540',
+    name: 'Laila Mostafa',
+    born: '1998-10-02',
+    email: 'laila.mostafa@example.com',
+  });
 
   await tx.familyLink.createMany({
     data: [

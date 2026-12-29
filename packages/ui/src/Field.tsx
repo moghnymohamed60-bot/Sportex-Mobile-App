@@ -4,11 +4,17 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { colors, fonts, radius, touchTarget } from './tokens';
 
-function Field(props: { label: string; error?: string; tight?: boolean; children: ReactNode }) {
-  const { label, error, tight, children } = props;
+function Field(props: {
+  label: string;
+  error?: string;
+  gap?: number;
+  labelSize?: number;
+  children: ReactNode;
+}) {
+  const { label, error, gap, labelSize, children } = props;
   return (
-    <View style={[styles.field, tight && { gap: 0 }]}>
-      <Text variant="label" style={tight && { fontSize: 12 }}>
+    <View style={[styles.field, gap !== undefined && { gap }]}>
+      <Text variant="label" style={labelSize !== undefined && { fontSize: labelSize }}>
         {label}
       </Text>
       {children}
@@ -26,15 +32,25 @@ export interface TextFieldProps extends Omit<ComponentProps<typeof TextInput>, '
   error?: string;
   /** Red border without a message, for when one message covers several fields. */
   invalid?: boolean;
+  /** The sign-up look: a larger label, and a blue border once filled. */
+  roomy?: boolean;
   /** Adds the show and hide button for a password. */
   reveal?: { show: string; hide: string };
 }
 
-export function TextField({ label, error, invalid, reveal, ref, ...input }: TextFieldProps) {
+export function TextField(props: TextFieldProps) {
+  const { label, error, invalid, roomy, reveal, ref, ...input } = props;
   const [hidden, setHidden] = useState(true);
   return (
-    <Field label={label} error={error} tight>
-      <View style={[styles.box, styles.soft, (error || invalid) && styles.invalid]}>
+    <Field label={label} error={error} gap={roomy ? 10 : 0} labelSize={roomy ? 14 : 12}>
+      <View
+        style={[
+          styles.box,
+          styles.soft,
+          roomy && input.value ? styles.filled : null,
+          (error || invalid) && styles.invalid,
+        ]}
+      >
         <TextInput
           ref={ref}
           accessibilityLabel={label}
@@ -65,24 +81,34 @@ export interface SelectFieldProps {
   placeholder?: string;
   icon?: IconName;
   error?: string;
+  invalid?: boolean;
+  /** The sign-up look, with the icon at the end. */
+  roomy?: boolean;
   onPress: () => void;
 }
 
 /** Looks like an input and opens a picker or a sheet. */
-export function SelectField({ label, value, placeholder, icon, error, onPress }: SelectFieldProps) {
+export function SelectField(props: SelectFieldProps) {
+  const { label, value, placeholder, icon, error, invalid, roomy, onPress } = props;
   return (
-    <Field label={label} error={error}>
+    <Field label={label} error={error} {...(roomy && { gap: 10, labelSize: 14 })}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[label, value ?? placeholder].filter(Boolean).join(', ')}
         accessibilityHint={error}
         onPress={onPress}
-        style={[styles.box, styles.select, error ? styles.invalid : null]}
+        style={[
+          styles.box,
+          roomy ? [styles.soft, styles.end] : styles.select,
+          roomy && value ? styles.filled : null,
+          error || invalid ? styles.invalid : null,
+        ]}
       >
-        {icon ? <Icon name={icon} size={18} /> : null}
+        {icon && !roomy ? <Icon name={icon} size={18} /> : null}
         <Text variant="input" color={value ? 'navy' : 'steel'} style={{ flex: 1 }}>
           {value ?? placeholder}
         </Text>
+        {icon && roomy ? <Icon name={icon} size={20} color={colors.steel} /> : null}
       </Pressable>
     </Field>
   );
@@ -148,6 +174,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   soft: { height: 50, backgroundColor: colors.field },
+  end: { paddingHorizontal: 16 },
+  filled: { borderColor: colors.blue },
   select: { height: 52, paddingHorizontal: 16 },
   search: { height: 48, paddingStart: 16 },
   invalid: { borderWidth: 2, borderColor: colors.red },

@@ -159,6 +159,12 @@ export default function Login() {
           disabled={login.isSuccess}
         />
         <View style={styles.links}>
+          <Button
+            title={t('login.signUp')}
+            variant="link"
+            size="link"
+            onPress={() => router.push('/signup')}
+          />
           {staff ? null : (
             <Button
               title={t('login.staff')}
@@ -201,5 +207,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.limeTint,
   },
-  links: { flexGrow: 1, minHeight: 88, paddingTop: 9, justifyContent: 'center' },
+  links: { flexGrow: 1, minHeight: 120, paddingTop: 9, gap: 7 },
 });

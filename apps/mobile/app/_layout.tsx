@@ -60,6 +60,8 @@ export default function RootLayout() {
               <Stack.Screen name="login" options={{ animation: 'fade' }} />
               <Stack.Screen name="forgot-password" />
               <Stack.Screen name="reset-requested" />
+              <Stack.Screen name="signup" />
+              <Stack.Screen name="signup-done" />
             </Stack.Protected>
             <Stack.Protected guard={area === 'member'} redirectTo={landing}>
               <Stack.Screen name="(member)" />

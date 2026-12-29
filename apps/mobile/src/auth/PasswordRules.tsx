@@ -7,10 +7,15 @@ const names = Object.keys(passwordRules) as (keyof typeof passwordRules)[];
 
 export function PasswordRules({ value }: { value: string }) {
   const { t } = useTranslation();
+  const strong = names.every((name) => passwordRules[name](value));
   return (
     <View style={{ gap: 10 }}>
-      <Text variant="caption" style={{ fontFamily: fonts.semiBold }}>
-        {t('password.title')}
+      <Text
+        variant="caption"
+        color={strong ? 'ink' : 'navy'}
+        style={{ fontFamily: fonts.semiBold }}
+      >
+        {t(strong ? 'password.strong' : 'password.title')}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
         {names.map((name) => {
@@ -19,7 +24,7 @@ export function PasswordRules({ value }: { value: string }) {
             <Text
               key={name}
               variant="caption"
-              color={met ? 'limeDark' : 'steel'}
+              color={met ? 'ink' : 'steel'}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: met }}
               style={{ width: '50%' }}

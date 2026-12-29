@@ -1,15 +1,22 @@
-import { type DynamicModule, Module } from '@nestjs/common';
+import { type DynamicModule, type ExecutionContext, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccessGuard } from './auth/access.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
+import { SignupController } from './auth/signup.controller.js';
+import { SignupService } from './auth/signup.service.js';
 import type { Config } from './config.js';
 import { EmailService, SmtpEmailService } from './email/email.service.js';
 import { HealthController } from './health/health.controller.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { CONFIG } from './tokens.js';
+
+function membershipOf(context: ExecutionContext) {
+  const { body } = context.switchToHttp().getRequest<{ body?: Record<string, unknown> }>();
+  return body?.membershipNo && `${body.clubId}:${String(body.membershipNo).trim()}`;
+}
 
 @Module({})
 export class AppModule {
@@ -24,11 +31,21 @@ export class AppModule {
         }),
         // Counts live in memory, so each API process has its own.
         ThrottlerModule.forRoot({
-          throttlers: [{ limit: 300, ttl: 60_000 }],
+          throttlers: [
+            { limit: 300, ttl: 60_000 },
+            // Stops guessing one member's birth date from many addresses.
+            {
+              name: 'member',
+              limit: 10,
+              ttl: 60 * 60_000,
+              skipIf: (context) => !membershipOf(context),
+              getTracker: (_request, context) => String(membershipOf(context)),
+            },
+          ],
           errorMessage: 'Too many requests. Please wait a moment and try again.',
         }),
       ],
-      controllers: [HealthController, AuthController],
+      controllers: [HealthController, AuthController, SignupController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -36,6 +53,7 @@ export class AppModule {
         { provide: EmailService, useClass: SmtpEmailService },
         PrismaService,
         AuthService,
+        SignupService,
       ],
     };
   }
