@@ -52,8 +52,21 @@
 - **Dates and times use the club's time zone**, also when the phone is somewhere else.
 - **Face ID asks when the app starts.** It is a lock on this phone; the password still logs in to the account.
 - **Calendar sync copies the next four weeks** to a calendar on the phone and refreshes it each time the app starts.
-- **Notification switches save the choice.** Phone alerts themselves start with bookings and payments.
+- **Notification switches decide about phone alerts.** The list in the app always gets the message.
 - **Destinations of later phases open a "Not ready yet" screen**, so that no button is dead.
+
+## Booking and payments
+
+- **The payment provider takes the card details on its own page.** Figma has no card form, and this keeps card numbers out of the app and the API. "Edit card details" opens that page again.
+- **Only a signed message from the provider confirms a booking.** Coming back to the app proves nothing. The amount, the currency and the provider's order number must match too.
+- **An unpaid court is held for 10 minutes**, and a member holds one at a time. Money that arrives later still books the court when it is free. If it is not, the money goes back.
+- **Refunds.** The deposit comes back within 10 minutes of paying, or when the slot is at least 24 hours away. Figma shows both rules in different places. A refund that the provider does not accept is sent again every 5 minutes.
+- **One booking is for one day**, with any free hours of that day. Figma's selections are not always hours in a row.
+- **"Need more players?" posts open places.** Figma has only the switch. The number of places, the "Open games" list and the Join button are additions.
+- **Repeated requests.** Booking and paying carry an idempotency key. The same key gives the same booking.
+- **The cancelled page says what happens to the deposit.** Figma's extra line, "Contact Club Admin for any applicable deposit adjustment", contradicts the refund rule, so it is left out.
+- **"To pay at the club" on Payments is an addition.** The brief asks for upcoming dues and Figma does not draw them.
+- **Total spent takes refunds off.**
 
 ## How the data works
 

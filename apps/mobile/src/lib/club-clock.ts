@@ -16,7 +16,8 @@ export function createClubTime(timeZone: string, language: string, t: TFunction)
     return found;
   };
   const date = (day: string, options: Intl.DateTimeFormatOptions) =>
-    format(language === 'en' ? 'en-GB' : language, { ...options, timeZone: 'UTC' }).format(
+    // Each call asks for one part only. British English would shorten September to "Sept".
+    format(language === 'en' ? 'en-US' : language, { ...options, timeZone: 'UTC' }).format(
       new Date(`${day}T00:00:00Z`),
     );
 
@@ -66,6 +67,26 @@ export function createClubTime(timeZone: string, language: string, t: TFunction)
       const [from, to] = [timeParts(startsAt), timeParts(endsAt)];
       const start = from.period === to.period ? from.time : `${from.time} ${from.period}`;
       return `${start} – ${to.time} ${to.period}`;
+    },
+    /** "5–7 PM, 8–9 PM" for the starts of booked hours. Hours in a row become one range. */
+    hourRanges(hours: string[]) {
+      const ranges: { from: number; to: number }[] = [];
+      for (const at of hours.map(Date.parse).sort((a, b) => a - b)) {
+        const last = ranges.at(-1);
+        if (last?.to === at) last.to += HOUR;
+        else ranges.push({ from: at, to: at + HOUR });
+      }
+      const short = (at: number) => {
+        const { time: clockTime, period } = clock(new Date(at), timeZone);
+        return { hour: clockTime.replace(':00', ''), period };
+      };
+      return ranges
+        .map((range) => {
+          const [from, to] = [short(range.from), short(range.to)];
+          const start = from.period === to.period ? from.hour : `${from.hour} ${from.period}`;
+          return `${start}–${to.hour} ${to.period}`;
+        })
+        .join(', ');
     },
     /** "Just now", "3 h ago", "Yesterday", "2 days ago", then the date. */
     ago(at: string, now: string) {

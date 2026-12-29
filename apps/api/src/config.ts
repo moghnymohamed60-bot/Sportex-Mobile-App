@@ -1,6 +1,28 @@
 import { z } from 'zod';
+import type { PaymobConfig } from './payments/paymob.provider.js';
 
 const DEV_SECRET_PREFIX = 'dev-only';
+
+interface PaymobEnv {
+  PAYMOB_SECRET_KEY?: string;
+  PAYMOB_PUBLIC_KEY?: string;
+  PAYMOB_HMAC_SECRET?: string;
+  PAYMOB_CARD_INTEGRATION_ID?: number;
+  PAYMOB_WALLET_INTEGRATION_ID?: number;
+}
+
+/** `null` when any part is missing. */
+export function paymobConfig(env: PaymobEnv): PaymobConfig | null {
+  const secretKey = env.PAYMOB_SECRET_KEY;
+  const publicKey = env.PAYMOB_PUBLIC_KEY;
+  const hmacSecret = env.PAYMOB_HMAC_SECRET;
+  const cardIntegrationId = env.PAYMOB_CARD_INTEGRATION_ID;
+  const walletIntegrationId = env.PAYMOB_WALLET_INTEGRATION_ID;
+  if (!secretKey || !publicKey || !hmacSecret || !cardIntegrationId || !walletIntegrationId) {
+    return null;
+  }
+  return { secretKey, publicKey, hmacSecret, cardIntegrationId, walletIntegrationId };
+}
 
 const schema = z
   .object({
@@ -12,6 +34,8 @@ const schema = z
     MAIL_FROM: z.string().default('Sportex <no-reply@sportex.local>'),
     /** Where the links in emails open: the web build in development, a universal link in production. */
     APP_URL: z.url().transform((url) => url.replace(/\/$/, '')),
+    /** This API as phones and the payment provider reach it. */
+    API_URL: z.url().transform((url) => url.replace(/\/$/, '')),
     /** Browser origins that may call the API, separated by commas. */
     CORS_ORIGINS: z
       .string()
@@ -26,6 +50,13 @@ const schema = z
     S3_BUCKET: z.string().default('sportex'),
     S3_ACCESS_KEY: z.string(),
     S3_SECRET_KEY: z.string(),
+    /** `mock` shows a demo payment page and moves no money. */
+    PAYMENT_PROVIDER: z.enum(['mock', 'paymob']).default('mock'),
+    PAYMOB_SECRET_KEY: z.string().optional(),
+    PAYMOB_PUBLIC_KEY: z.string().optional(),
+    PAYMOB_HMAC_SECRET: z.string().optional(),
+    PAYMOB_CARD_INTEGRATION_ID: z.coerce.number().int().optional(),
+    PAYMOB_WALLET_INTEGRATION_ID: z.coerce.number().int().optional(),
     /** Demo only. The app shows the club as if it were this moment, with the clock running on. */
     DEMO_NOW: z.iso.datetime({ offset: true }).optional(),
   })
@@ -36,6 +67,18 @@ const schema = z
   .refine((env) => env.NODE_ENV !== 'production' || !env.APP_URL.startsWith('http:'), {
     path: ['APP_URL'],
     message: 'Must use HTTPS in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || !env.API_URL.startsWith('http:'), {
+    path: ['API_URL'],
+    message: 'Must use HTTPS in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.PAYMENT_PROVIDER !== 'mock', {
+    path: ['PAYMENT_PROVIDER'],
+    message: 'The demo provider confirms bookings without money',
+  })
+  .refine((env) => env.PAYMENT_PROVIDER !== 'paymob' || paymobConfig(env) !== null, {
+    path: ['PAYMENT_PROVIDER'],
+    message: 'Paymob needs its keys and both integration ids',
   })
   .refine((env) => env.NODE_ENV !== 'production' || !env.DEMO_NOW, {
     path: ['DEMO_NOW'],

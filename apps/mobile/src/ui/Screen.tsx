@@ -16,6 +16,10 @@ export interface ScreenProps {
   kind?: 'tab' | 'page';
   trailing?: ReactNode;
   onRefresh?: () => Promise<unknown>;
+  /** Stays at the bottom while the content scrolls, such as an `ActionBar`. */
+  footer?: ReactNode;
+  /** Where Back goes, when that is not the screen before. */
+  onBack?: () => void;
   children: ReactNode;
 }
 
@@ -25,20 +29,29 @@ export function Screen({
   kind = 'page',
   trailing,
   onRefresh,
+  footer,
+  onBack = goBack,
   children,
 }: ScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  return (
-    <Scroller onRefresh={onRefresh} top={insets.top + 4} bottom={insets.bottom + 32}>
+  const page = (
+    <Scroller onRefresh={onRefresh} top={insets.top + 4} bottom={(footer ? 0 : insets.bottom) + 32}>
       <Header
         title={title}
         subtitle={subtitle}
-        back={kind === 'page' ? { label: t('common.back'), onPress: goBack } : undefined}
+        back={kind === 'page' ? { label: t('common.back'), onPress: onBack } : undefined}
         trailing={trailing}
       />
       {children}
     </Scroller>
+  );
+  if (!footer) return page;
+  return (
+    <View style={styles.fill}>
+      {page}
+      {footer}
+    </View>
   );
 }
 

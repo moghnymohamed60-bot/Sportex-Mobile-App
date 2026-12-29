@@ -9,6 +9,16 @@ import {
   type ResetPasswordInput,
   type Tokens,
 } from './auth.js';
+import {
+  bookingSchema,
+  courtListSchema,
+  courtTimesSchema,
+  paymentPageSchema,
+  paymentSummarySchema,
+  type CreateBookingInput,
+  type PayBookingInput,
+  type PushTokenInput,
+} from './booking.js';
 import { apiErrorSchema, type ErrorCode } from './errors.js';
 import {
   announcementPageSchema,
@@ -72,10 +82,17 @@ export function createApiClient({
   const send = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   let refreshing: Promise<Tokens | null> | null = null;
 
-  async function raw(method: string, path: string, body?: unknown, accessToken?: string) {
+  async function raw(
+    method: string,
+    path: string,
+    body?: unknown,
+    accessToken?: string,
+    idempotencyKey?: string,
+  ) {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (accessToken) headers.authorization = `Bearer ${accessToken}`;
+    if (idempotencyKey) headers['idempotency-key'] = idempotencyKey;
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), timeoutMs);
     try {
@@ -125,14 +142,14 @@ export function createApiClient({
     return refreshing;
   }
 
-  async function authorised(method: string, path: string, body?: unknown) {
+  async function authorised(method: string, path: string, body?: unknown, key?: string) {
     const used = tokens.get()?.accessToken;
-    let response = await raw(method, path, body, used);
+    let response = await raw(method, path, body, used, key);
     if (response.status === 401 && used) {
       const current = tokens.get();
       // Another request may have refreshed while this one was in flight.
       const next = current && current.accessToken !== used ? current : await refresh();
-      if (next) response = await raw(method, path, body, next.accessToken);
+      if (next) response = await raw(method, path, body, next.accessToken, key);
     }
     return response;
   }
@@ -142,8 +159,10 @@ export function createApiClient({
     path: string,
     schema: z.ZodType<T>,
     body?: unknown,
+    /** Lets a repeated call answer like the first one instead of doing it twice. */
+    idempotencyKey?: string,
   ): Promise<T> {
-    return read(await authorised(method, path, body), schema);
+    return read(await authorised(method, path, body, idempotencyKey), schema);
   }
 
   /** For calls that answer with no body. */
@@ -188,6 +207,30 @@ export function createApiClient({
       setPhoto: (key: string) => command('PUT', '/members/me/photo', { key }),
       removePhoto: () => command('DELETE', '/members/me/photo'),
       deleteAccount: (password: string) => command('POST', '/members/me/delete', { password }),
+    },
+    courts: {
+      list: () => request('GET', '/courts', courtListSchema),
+      times: (id: string) =>
+        request('GET', `/courts/${encodeURIComponent(id)}/times`, courtTimesSchema),
+    },
+    bookings: {
+      create: (input: CreateBookingInput, key: string) =>
+        request('POST', '/bookings', bookingSchema, input, key),
+      get: (id: string) => request('GET', `/bookings/${encodeURIComponent(id)}`, bookingSchema),
+      pay: (id: string, input: PayBookingInput, key: string) =>
+        request('POST', `/bookings/${encodeURIComponent(id)}/pay`, bookingSchema, input, key),
+      cancel: (id: string) =>
+        request('POST', `/bookings/${encodeURIComponent(id)}/cancel`, bookingSchema),
+      join: (id: string) => command('PUT', `/bookings/${encodeURIComponent(id)}/players/me`),
+      leave: (id: string) => command('DELETE', `/bookings/${encodeURIComponent(id)}/players/me`),
+    },
+    payments: {
+      summary: () => request('GET', '/payments/summary', paymentSummarySchema),
+      list: (cursor?: string) => request('GET', `/payments${query({ cursor })}`, paymentPageSchema),
+    },
+    pushTokens: {
+      add: (input: PushTokenInput) => command('PUT', '/push-tokens', input),
+      remove: (token: string) => command('DELETE', `/push-tokens/${encodeURIComponent(token)}`),
     },
     news: {
       list: (cursor?: string) =>

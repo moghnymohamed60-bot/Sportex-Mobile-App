@@ -20,6 +20,7 @@ import {
 import { z } from 'zod';
 import type { Actor } from '../auth/access.js';
 import { AuthService } from '../auth/auth.service.js';
+import { BookingsService } from '../bookings/bookings.service.js';
 import { ApiException } from '../common/api-exception.js';
 import { Clock } from '../common/clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -49,6 +50,7 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
     @Inject(MemberContext) private readonly context: MemberContext,
     @Inject(NewsService) private readonly news: NewsService,
     @Inject(StorageService) private readonly storage: StorageService,
+    @Inject(BookingsService) private readonly bookings: BookingsService,
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(Clock) private readonly clock: Clock,
   ) {}
@@ -149,9 +151,9 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
   /** Closes the account at once. The personal data goes after the grace period. */
   async requestDeletion(actor: Actor, password: string) {
     await this.auth.confirmPassword(actor.userId, password);
-    const { member } = await this.context.load(actor);
+    // Frees courts that nobody will use, and returns deposits that are still refundable.
+    await this.bookings.cancelUpcoming(actor);
     const now = new Date();
-    const contentNow = this.clock.now();
     await this.prisma.unscoped.$transaction(async (tx) => {
       const { userId, clubId } = actor;
       await tx.user.update({
@@ -163,18 +165,6 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
         data: { revokedAt: now },
       });
       await tx.pushToken.deleteMany({ where: { userId } });
-      // Frees courts that nobody will use.
-      const upcoming = {
-        clubId,
-        memberId: member.id,
-        startsAt: { gt: contentNow },
-        status: { in: ['PENDING_PAYMENT' as const, 'CONFIRMED' as const] },
-      };
-      await tx.bookingSlot.deleteMany({ where: { booking: upcoming } });
-      await tx.booking.updateMany({
-        where: upcoming,
-        data: { status: 'CANCELLED', cancelledAt: now },
-      });
       await tx.auditLog.create({
         data: {
           clubId,
@@ -213,6 +203,7 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
             where: { player: ofMember },
             data: { description: '' },
           });
+          await tx.bookingPlayer.deleteMany({ where: ofMember });
           await tx.otpCode.deleteMany({ where: ofMember });
           await tx.member.update({
             where: { id: member.id },

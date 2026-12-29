@@ -29,6 +29,13 @@
       "expo-font",
       "expo-localization",
       "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#176BFF"
+        }
+      ],
       [
         "expo-splash-screen",
         {

@@ -12,6 +12,8 @@ type Variant = 'primary' | 'secondary' | 'link' | 'destructive';
 
 export interface ButtonProps {
   title: string;
+  /** Read out instead of the title, when the title alone is not clear. */
+  label?: string;
   onPress: () => void;
   variant?: Variant;
   /**
@@ -30,6 +32,7 @@ const fontSizes = { regular: 16, bar: 16, card: 14, small: 12, link: 14 } as con
 
 export function Button({
   title,
+  label = title,
   onPress,
   variant = 'primary',
   size = 'regular',
@@ -42,7 +45,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={label}
       aria-disabled={inactive}
       aria-busy={loading}
       disabled={inactive}

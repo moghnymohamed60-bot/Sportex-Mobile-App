@@ -342,6 +342,7 @@ it('closes a deleted account at once and removes personal data after 30 days', a
       memberId: member.id,
       status: 'CONFIRMED',
       startsAt,
+      hours: [startsAt.toISOString()],
       endsAt: new Date('2026-12-20T16:00:00Z'),
       pricePiastres: 1,
       depositPiastres: 1,

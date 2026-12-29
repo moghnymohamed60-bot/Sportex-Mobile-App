@@ -31,6 +31,25 @@ export const queries = {
       queryFn: () => api.member.standings(team),
     }),
   profile: queryOptions({ queryKey: ['profile'], queryFn: api.member.profile }),
+  courts: queryOptions({ queryKey: ['courts'], queryFn: api.courts.list }),
+  courtTimes: (id: string) =>
+    queryOptions({
+      queryKey: ['courts', id],
+      queryFn: () => api.courts.times(id),
+      // Somebody else may book at any moment.
+      staleTime: 0,
+    }),
+  booking: (id: string) =>
+    queryOptions({ queryKey: ['booking', id], queryFn: () => api.bookings.get(id) }),
+  paymentSummary: queryOptions({
+    queryKey: ['payments', 'summary'],
+    queryFn: api.payments.summary,
+  }),
+  payments: infiniteQueryOptions({
+    queryKey: ['payments', 'list'],
+    queryFn: ({ pageParam }) => api.payments.list(pageParam),
+    ...pages,
+  }),
   settings: queryOptions({ queryKey: ['settings'], queryFn: api.settings.get }),
   club: queryOptions({ queryKey: ['club'], queryFn: api.club }),
   announcement: (id: string) =>

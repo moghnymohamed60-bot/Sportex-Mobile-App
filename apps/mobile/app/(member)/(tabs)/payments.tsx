@@ -1,5 +1,276 @@
-import { NotReady } from '../../../src/ui/NotReady';
+import type { Payment, PaymentPurpose, PaymentSummary } from '@sportex/shared';
+import {
+  Button,
+  IconTile,
+  ListPanel,
+  ListRow,
+  MessageState,
+  Panel,
+  Text,
+  colors,
+  fonts,
+  radius,
+  type IconName,
+  type Tone,
+} from '@sportex/ui';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { useClubTime } from '../../../src/lib/club-time';
+import { queries } from '../../../src/lib/queries';
+import { dots, money } from '../../../src/lib/text';
+import { Columns } from '../../../src/ui/Bars';
+import { QueryView, Screen } from '../../../src/ui/Screen';
+import { Section } from '../../../src/ui/Section';
+
+const looks: Record<PaymentPurpose, { name: IconName; tone: Tone }> = {
+  ACADEMY: { name: 'basketball', tone: 'lime' },
+  RENEWAL: { name: 'card', tone: 'blue' },
+  GYM: { name: 'pulse', tone: 'grey' },
+  BOOKING: { name: 'court', tone: 'blue' },
+  TRIP: { name: 'bus', tone: 'grey' },
+  VISITOR: { name: 'qr', tone: 'amber' },
+};
+/** From the largest share to the smallest. */
+const shares = [colors.navy, colors.blue, colors.olive, colors.sky, colors.steel, colors.silver];
+
+const openBooking = (id: string) => router.push({ pathname: '/bookings/[id]', params: { id } });
 
 export default function Payments() {
-  return <NotReady feature="payments" icon="card" kind="tab" />;
+  const { t } = useTranslation();
+  const club = useClubTime();
+  const summary = useQuery(queries.paymentSummary);
+  const list = useInfiniteQuery(queries.payments);
+  const refetch = () => Promise.all([summary.refetch(), list.refetch()]);
+  const { data } = summary;
+  const [first, last] = [data?.months[0]?.month, data?.months.at(-1)?.month];
+  const both = {
+    data: data && list.data && { summary: data, pages: list.data.pages },
+    error: summary.error ?? list.error,
+    refetch,
+  };
+  return (
+    <Screen
+      kind="tab"
+      title={t('payments.title')}
+      subtitle={
+        data && first && last
+          ? dots(
+              data.fullName,
+              `${club.month(`${first}-01`)} – ${club.month(`${last}-01`)} ${last.slice(0, 4)}`,
+            )
+          : undefined
+      }
+      onRefresh={refetch}
+    >
+      <QueryView query={both}>
+        {({ summary: figures, pages }) => {
+          const items = pages.flatMap((page) => page.items);
+          if (!items.length && !figures.due.length) {
+            return (
+              <MessageState
+                icon="card"
+                title={t('payments.empty')}
+                message={t('payments.emptyText')}
+              />
+            );
+          }
+          return (
+            <>
+              <Summary summary={figures} />
+              {figures.due.length ? (
+                <Section title={t('payments.due')}>
+                  <ListPanel>
+                    {figures.due.map((due) => (
+                      <ListRow
+                        key={due.bookingId}
+                        leading={<IconTile name="court" />}
+                        title={due.title}
+                        subtitle={dots(
+                          club.dayLabel(club.dayOf(due.hours[0] ?? '')),
+                          club.hourRanges(due.hours),
+                        )}
+                        value={money(due.amountPiastres, t)}
+                        onPress={() => openBooking(due.bookingId)}
+                      />
+                    ))}
+                  </ListPanel>
+                </Section>
+              ) : null}
+              {figures.purposes.length ? <Shares summary={figures} /> : null}
+              {items.length ? (
+                <Section title={t('payments.recent')}>
+                  <History items={items} summary={figures} />
+                  {list.hasNextPage ? (
+                    <Button
+                      title={t('common.more')}
+                      variant="link"
+                      loading={list.isFetchingNextPage}
+                      onPress={() => void list.fetchNextPage()}
+                    />
+                  ) : null}
+                </Section>
+              ) : null}
+            </>
+          );
+        }}
+      </QueryView>
+    </Screen>
+  );
 }
+
+function Summary({ summary: { months, count } }: { summary: PaymentSummary }) {
+  const { t } = useTranslation();
+  const club = useClubTime();
+  const total = months.reduce((sum, { totalPiastres }) => sum + totalPiastres, 0);
+  const most = Math.max(1, ...months.map(({ totalPiastres }) => totalPiastres));
+  const current = months.at(-1);
+  const name = (month: string | undefined, width: 'short' | 'long') =>
+    month ? club.month(`${month}-01`, width) : '';
+  return (
+    <View style={styles.summary}>
+      <View style={styles.row}>
+        <View style={{ flex: 1 }}>
+          <Text variant="caption" color="mist">
+            {t('payments.total')}
+          </Text>
+          <Text variant="display" color="white" style={{ fontSize: 32 }}>
+            {money(total, t)}
+          </Text>
+        </View>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text variant="label" color="white">
+            {t('payments.count', { count })}
+          </Text>
+          <Text variant="caption" color="mist">
+            {t('payments.since', { month: name(months[0]?.month, 'long') })}
+          </Text>
+        </View>
+      </View>
+      <Columns
+        dark
+        columns={months.map(({ month, totalPiastres }) => ({
+          key: month,
+          value: (totalPiastres / 100).toLocaleString('en'),
+          label: name(month, 'short'),
+          size: totalPiastres / most,
+        }))}
+      />
+      <View style={styles.soFar}>
+        <Text variant="label" color="mist" style={{ flex: 1 }}>
+          {t('payments.soFar', { month: name(current?.month, 'long') })}
+        </Text>
+        <Text variant="row" color="lime" style={{ fontFamily: fonts.bold }}>
+          {money(current?.totalPiastres ?? 0, t)}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function Shares({ summary: { purposes } }: { summary: PaymentSummary }) {
+  const { t } = useTranslation();
+  const total = purposes.reduce((sum, { totalPiastres }) => sum + totalPiastres, 0);
+  return (
+    <Panel style={{ gap: 14 }}>
+      <Text variant="cardTitle" accessibilityRole="header" style={styles.heading}>
+        {t('payments.where')}
+      </Text>
+      <View style={styles.shareBar}>
+        {purposes.map(({ purpose, totalPiastres }, index) => (
+          <View
+            key={purpose}
+            style={{
+              flexGrow: totalPiastres,
+              flexBasis: 0,
+              minWidth: 6,
+              borderRadius: 3,
+              backgroundColor: shares[index],
+            }}
+          />
+        ))}
+      </View>
+      <View>
+        {purposes.map(({ purpose, totalPiastres }, index) => (
+          <View key={purpose} accessible style={[styles.share, index > 0 && styles.line]}>
+            <View style={[styles.dot, { backgroundColor: shares[index] }]} />
+            <Text style={{ flex: 1 }}>{t(`payments.purpose.${purpose}`)}</Text>
+            <Text variant="label" color="steel">
+              {Math.round((totalPiastres / total) * 100)}%
+            </Text>
+            <Text style={styles.amount}>{money(totalPiastres, t)}</Text>
+          </View>
+        ))}
+      </View>
+    </Panel>
+  );
+}
+
+/** Newest first, with one panel for each month. */
+function History({ items, summary }: { items: Payment[]; summary: PaymentSummary }) {
+  const { t } = useTranslation();
+  const club = useClubTime();
+  const months = new Map<string, Payment[]>();
+  for (const item of items) {
+    const month = club.dayOf(item.paidAt).slice(0, 7);
+    months.set(month, [...(months.get(month) ?? []), item]);
+  }
+  return [...months].map(([month, rows]) => {
+    const total = summary.months.find((one) => one.month === month)?.totalPiastres;
+    const thisYear = month.startsWith(summary.now.slice(0, 4));
+    return (
+      <View key={month} style={{ gap: 12 }}>
+        <View style={styles.row}>
+          <Text variant="label" color="steel" style={{ flex: 1 }}>
+            {club.month(`${month}-01`, 'long')}
+            {thisYear ? '' : ` ${month.slice(0, 4)}`}
+          </Text>
+          {total === undefined ? null : (
+            <Text variant="label" color="steel">
+              {money(total, t)}
+            </Text>
+          )}
+        </View>
+        <ListPanel>
+          {rows.map((row) => {
+            const { bookingId } = row;
+            return (
+              <ListRow
+                key={row.id}
+                leading={<IconTile {...looks[row.purpose]} />}
+                title={row.description}
+                subtitle={dots(
+                  club.dayMonth(club.dayOf(row.paidAt)),
+                  t(`payments.purpose.${row.purpose}`),
+                )}
+                value={money(row.amountPiastres, t)}
+                valueLabel={t(row.refundedPiastres ? 'payments.refunded' : 'payments.paid')}
+                onPress={bookingId ? () => openBooking(bookingId) : undefined}
+              />
+            );
+          })}
+        </ListPanel>
+      </View>
+    );
+  });
+}
+
+const styles = StyleSheet.create({
+  summary: { gap: 18, padding: 20, borderRadius: radius.xl, backgroundColor: colors.navy },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  soFar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    minHeight: 52,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  heading: { fontFamily: fonts.bold, fontSize: 18 },
+  shareBar: { flexDirection: 'row', gap: 3, height: 12 },
+  share: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46 },
+  line: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  dot: { width: 10, height: 10, borderRadius: 3 },
+  amount: { minWidth: 80, textAlign: 'right', fontFamily: fonts.bold },
+});

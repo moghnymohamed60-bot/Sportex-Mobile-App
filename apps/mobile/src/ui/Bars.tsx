@@ -34,7 +34,16 @@ export interface Column {
 }
 
 /** Vertical bars with the value above and the label below. The last one stands out. */
-export function Columns({ columns, height = 110 }: { columns: Column[]; height?: number }) {
+export function Columns({
+  columns,
+  height = 110,
+  dark = false,
+}: {
+  columns: Column[];
+  height?: number;
+  /** On a navy card. */
+  dark?: boolean;
+}) {
   return (
     <View style={styles.columns}>
       {columns.map(({ key, value, label, size }, index) => {
@@ -44,19 +53,28 @@ export function Columns({ columns, height = 110 }: { columns: Column[]; height?:
             key={key}
             accessible
             accessibilityLabel={`${label}: ${value}`}
-            style={[styles.column, { height: height + 52 }]}
+            style={styles.column}
           >
-            <Text variant="chip" color={last ? 'ink' : 'navy'}>
+            <Text
+              variant={dark ? 'caption' : 'chip'}
+              color={dark ? (last ? 'lime' : 'mist') : last ? 'ink' : 'navy'}
+            >
               {value}
             </Text>
             <View
               style={[
                 styles.bar,
                 { height: Math.max(6, height * size) },
-                last && { backgroundColor: colors.blue },
+                dark && styles.barDark,
+                last && { backgroundColor: dark ? colors.lime : colors.blue },
               ]}
             />
-            <Text variant="caption" color="steel" numberOfLines={1} style={{ fontSize: 11 }}>
+            <Text
+              variant="caption"
+              color={dark ? (last ? 'white' : 'mist') : 'steel'}
+              numberOfLines={1}
+              style={{ fontSize: dark ? 12 : 11 }}
+            >
               {label}
             </Text>
           </View>
@@ -70,4 +88,5 @@ const styles = StyleSheet.create({
   columns: { flexDirection: 'row', gap: 10, alignItems: 'flex-end' },
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   bar: { alignSelf: 'stretch', borderRadius: 8, backgroundColor: colors.silver },
+  barDark: { backgroundColor: 'rgba(255, 255, 255, 0.18)' },
 });

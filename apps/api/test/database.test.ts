@@ -72,6 +72,7 @@ describe('double booking', () => {
           courtId: court.id,
           memberId,
           startsAt,
+          hours: [startsAt.toISOString()],
           endsAt: new Date('2026-12-20T16:00:00Z'),
           pricePiastres: 40000,
           depositPiastres: 10000,
