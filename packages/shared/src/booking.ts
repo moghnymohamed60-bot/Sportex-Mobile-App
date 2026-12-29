@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageQuerySchema } from './member.js';
+import { pageQuerySchema, photoFields } from './member.js';
 
 const instant = z.string();
 const HOUR = 60 * 60_000;
@@ -17,7 +17,7 @@ export const courtSchema = z.object({
   name: z.string(),
   sport: z.string(),
   surface: z.string(),
-  photoUrl: z.string().nullable(),
+  ...photoFields,
   players: z.number(),
   /** Both are for one hour. */
   pricePiastres: z.number(),

@@ -397,6 +397,7 @@ export const sports: { name: string; category: 'TEAM' | 'INDIVIDUAL'; teams: boo
 export const courts = [
   {
     name: 'Padel Court 1',
+    image: 'court-padel-1',
     sport: 'Padel',
     surface: 'Artificial turf • Glass walls • Floodlights',
     players: 4,
@@ -404,6 +405,7 @@ export const courts = [
   },
   {
     name: 'Padel Court 2',
+    image: 'court-padel-2',
     sport: 'Padel',
     surface: 'Artificial turf • Glass walls • Floodlights',
     players: 4,
@@ -411,6 +413,7 @@ export const courts = [
   },
   {
     name: 'Football 5v5 Court',
+    image: 'court-football-5',
     sport: 'Football',
     surface: 'Artificial grass • Floodlights',
     players: 10,
@@ -418,12 +421,13 @@ export const courts = [
   },
   {
     name: 'Football 7v7 Court',
+    image: 'court-football-7',
     sport: 'Football',
     surface: 'Artificial grass • Floodlights',
     players: 14,
     egp: 700,
   },
-];
+] as const;
 
 /** Trips - All Trips and the six detail screens. */
 export const trips = [
@@ -566,6 +570,7 @@ export const stories = [
 export const announcements = [
   {
     title: 'Family Sports Day',
+    image: 'family-sports-day',
     published: '2026-12-03',
     event: ['2026-12-12', '10:00'],
     place: 'Main field',
@@ -573,6 +578,7 @@ export const announcements = [
   },
   {
     title: 'Squash Open Tournament',
+    image: 'squash-open',
     published: '2026-12-02',
     event: ['2026-12-18', '16:00'],
     place: 'Squash courts',
@@ -580,6 +586,7 @@ export const announcements = [
   },
   {
     title: 'Junior Swimming Gala',
+    image: 'swimming-gala',
     published: '2026-12-01',
     event: ['2026-12-26', '11:00'],
     place: 'Olympic pool',

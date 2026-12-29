@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paymentAttemptSchema, paymentMethods, returnToSchema } from './booking.js';
+import { photoFields } from './member.js';
 
 const instant = z.string();
 const HOUR = 60 * 60_000;
@@ -13,7 +14,7 @@ export const tripSchema = z.object({
   id: z.string(),
   title: z.string(),
   city: z.string(),
-  photoUrl: z.string().nullable(),
+  ...photoFields,
   startsAt: instant,
   endsAt: instant,
   pricePiastres: z.number(),

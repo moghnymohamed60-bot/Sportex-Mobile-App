@@ -28,6 +28,8 @@ export class NewsService {
       tag: row.tag,
       body: row.body,
       imageUrl: row.imageKey && (await this.storage.url(row.imageKey)),
+      imageAlt: row.imageAlt,
+      imageHash: row.imageHash,
       eventAt: row.eventAt?.toISOString() ?? null,
       eventPlace: row.eventPlace,
       publishedAt: (row.publishedAt as Date).toISOString(),

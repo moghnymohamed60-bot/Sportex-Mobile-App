@@ -28,14 +28,14 @@ export class HomeService {
     const published = this.news.published();
     const newest = [{ publishedAt: 'desc' }, { id: 'desc' }] as const;
     const [stories, latest, events, unread, sessions, photoUrl] = await Promise.all([
-      // News with a picture goes in the carousel, the newest without one in the card.
+      // News with a picture goes in the carousel, the newest other news or event in the card.
       db.announcement.findMany({
-        where: { ...published, imageKey: { not: null } },
+        where: { ...published, imageKey: { not: null }, eventAt: null },
         orderBy: [...newest],
         take: STORIES,
       }),
       db.announcement.findFirst({
-        where: { ...published, imageKey: null },
+        where: { ...published, OR: [{ imageKey: null }, { eventAt: { not: null } }] },
         orderBy: [...newest],
       }),
       db.announcement.findMany({

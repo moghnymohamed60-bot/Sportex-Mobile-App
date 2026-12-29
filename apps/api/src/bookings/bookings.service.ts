@@ -479,7 +479,7 @@ export class BookingsService
       name: row.name,
       sport: row.sport,
       surface: row.surface,
-      photoUrl: row.photoKey && (await this.storage.url(row.photoKey)),
+      ...(await this.storage.photo(row)),
       players: row.players,
       pricePiastres: row.pricePiastres,
       depositPiastres: row.depositPiastres,

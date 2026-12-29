@@ -514,7 +514,7 @@ export class TripsService
       id: trip.id,
       title: trip.title,
       city: trip.city,
-      photoUrl: trip.photoKey && (await this.storage.url(trip.photoKey)),
+      ...(await this.storage.photo(trip)),
       startsAt: trip.startsAt.toISOString(),
       endsAt: trip.endsAt.toISOString(),
       pricePiastres: trip.pricePiastres,

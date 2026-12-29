@@ -5,6 +5,7 @@ import type { PrismaClient } from '../../src/generated/prisma/client.js';
 import type { StaffRole } from '../../src/generated/prisma/enums.js';
 import { attendanceFor } from './attendance.js';
 import * as data from './data.js';
+import { photos } from './photos.js';
 
 const egp = (amount: number) => amount * 100;
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -12,6 +13,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Where the seed command stores a story's picture. */
 export const imageKey = (name: string) => `demo/${name}.webp`;
+
+const photo = (name: keyof typeof photos) => ({
+  photoKey: imageKey(name),
+  photoAlt: photos[name].alt,
+  photoHash: photos[name].blurhash,
+});
+const image = (name: keyof typeof photos) => ({
+  imageKey: imageKey(name),
+  imageAlt: photos[name].alt,
+  imageHash: photos[name].blurhash,
+});
 
 /** Fills an empty database with the demo club. Returns false if the demo club already exists. */
 export async function seedDemo(prisma: PrismaClient, password: string): Promise<boolean> {
@@ -175,12 +187,14 @@ async function seed(tx: PrismaClient, passwordHash: string) {
   // Sports and teams
   let teamId = '';
   for (const s of data.sports) {
+    const slug = s.name.toLowerCase().replaceAll(' ', '-');
     const sport = await tx.sport.create({
       data: {
         clubId,
         name: s.name,
-        slug: s.name.toLowerCase().replaceAll(' ', '-'),
+        slug,
         category: s.category,
+        ...photo(`sport-${slug}` as keyof typeof photos),
       },
     });
     const base = { clubId, sportId: sport.id, season: data.SEASON };
@@ -609,7 +623,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         name: c.name,
         sport: c.sport,
         surface: c.surface,
-        photoKey: imageKey(c.sport.toLowerCase()),
+        ...photo(c.image),
         players: c.players,
         pricePiastres: egp(c.egp),
         depositPiastres: egp(100),
@@ -655,7 +669,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         city: t.city,
         summary: t.summary,
         included: [...t.included],
-        photoKey: imageKey(t.image),
+        ...photo(t.image),
         meetingPoint: 'Club main gate',
         startsAt: zonedToUtc(t.from[0], t.from[1]),
         endsAt: zonedToUtc(t.to[0], t.to[1]),
@@ -722,7 +736,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         title: s.title,
         tag: s.tag,
         body: s.body,
-        imageKey: imageKey(s.image),
+        ...image(s.image),
         publishedAt: zonedToUtc(s.published, '10:00'),
       },
     });
@@ -735,6 +749,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         authorId: admin.userId,
         title: a.title,
         body: a.body,
+        ...image(a.image),
         eventPlace: a.place,
         eventAt: zonedToUtc(a.event[0], a.event[1]),
         publishedAt: zonedToUtc(a.published, '10:00'),

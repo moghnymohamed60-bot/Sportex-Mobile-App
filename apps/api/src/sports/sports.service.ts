@@ -20,6 +20,7 @@ import type { FamilyRelation, Member, Prisma, Sport, Team } from '../generated/p
 import { isoDay, MemberContext } from '../member/member-context.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { StorageService } from '../storage/storage.service.js';
 
 const ADULT = 18;
 const playing = { leftOn: null };
@@ -47,6 +48,7 @@ export class SportsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(MemberContext) private readonly context: MemberContext,
     @Inject(NotifierService) private readonly notifier: NotifierService,
+    @Inject(StorageService) private readonly storage: StorageService,
     @Inject(Clock) private readonly clock: Clock,
   ) {}
 
@@ -68,16 +70,19 @@ export class SportsService {
       }),
     ]);
     return {
-      sports: sports.map((sport) => {
+      sports: await Promise.all(
+        sports.map(async (sport) => {
         const programme = sport.teams.find((team) => team.kind === 'PROGRAMME');
         const hasTeams = sport.teams.some((team) => team.kind !== 'PROGRAMME');
         return {
           ...sportView(sport),
+          ...(await this.storage.photo(sport)),
           hasTeams,
           programmeId: hasTeams ? null : (programme?.id ?? null),
           playsIn: players.find((player) => player.team.sportId === sport.id)?.team.name ?? null,
         };
       }),
+      ),
       waiting: waiting.map(view),
     };
   }
@@ -96,7 +101,7 @@ export class SportsService {
     });
     if (!sport) throw notFound('This sport is not available.');
     return {
-      sport: sportView(sport),
+      sport: { ...sportView(sport), ...(await this.storage.photo(sport)) },
       birthYear: member.birthDate.getUTCFullYear(),
       year: Number(sport.teams[0]?.season.slice(0, 4) ?? this.clock.now().getUTCFullYear()),
       teams: sport.teams.map(teamView),
