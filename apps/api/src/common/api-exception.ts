@@ -1,0 +1,29 @@
+import { HttpException } from '@nestjs/common';
+import type { ApiError, ErrorCode } from '@sportex/shared';
+
+const statusByCode: Record<ErrorCode, number> = {
+  VALIDATION_FAILED: 400,
+  UNAUTHENTICATED: 401,
+  AUTH_INVALID: 401,
+  FORBIDDEN: 403,
+  NOT_ELIGIBLE_AGE: 403,
+  NOT_FOUND: 404,
+  MEMBERSHIP_NOT_MATCHED: 404,
+  CONFLICT: 409,
+  EMAIL_TAKEN: 409,
+  ALREADY_IN_TEAM: 409,
+  TEAM_FULL: 409,
+  SLOT_TAKEN: 409,
+  CARD_INVALID: 422,
+  PAYMENT_FAILED: 402,
+  ACCOUNT_LOCKED: 423,
+  RATE_LIMITED: 429,
+  INTERNAL: 500,
+};
+
+export class ApiException extends HttpException {
+  constructor(code: ErrorCode, message: string, fields?: Record<string, string>) {
+    const body: ApiError = fields ? { code, message, fields } : { code, message };
+    super(body, statusByCode[code]);
+  }
+}

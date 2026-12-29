@@ -1,0 +1,62 @@
+# Local development only. The passwords here are public.
+name: sportex
+
+x-api: &api
+  image: sportex-api
+  build: { context: ., dockerfile: apps/api/Dockerfile }
+  environment: &env
+    NODE_ENV: development
+    DATABASE_URL: mysql://sportex:sportex@mysql:3306/sportex
+    SEED_PASSWORD: ${SEED_PASSWORD:-Sportex#2026}
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: --default-time-zone=+00:00
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sportex
+      MYSQL_USER: sportex
+      MYSQL_PASSWORD: sportex
+    ports: ['127.0.0.1:3306:3306']
+    volumes: ['mysql:/var/lib/mysql']
+    healthcheck:
+      # -h127.0.0.1 waits for the real server, not the temporary one used during setup.
+      test: ['CMD', 'mysqladmin', 'ping', '-h127.0.0.1', '-usportex', '-psportex']
+      interval: 3s
+      retries: 40
+
+  # Applies migrations and creates the demo club, then exits.
+  setup:
+    <<: *api
+    command: sh -c "pnpm db:migrate && pnpm db:seed"
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  api:
+    <<: *api
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/v1/health']
+      interval: 5s
+      retries: 10
+
+  # S3-compatible file storage. MinIO no longer publishes images on Docker Hub.
+  storage:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: sportex
+      RUSTFS_SECRET_KEY: sportex-secret
+    ports: ['127.0.0.1:9000:9000', '127.0.0.1:9001:9001']
+    volumes: ['storage:/data']
+
+  # Catches every email the API sends. Open http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+
+volumes:
+  mysql:
+  storage:
