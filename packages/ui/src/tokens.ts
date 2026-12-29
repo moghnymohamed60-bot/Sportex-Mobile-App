@@ -15,6 +15,10 @@ export const colors = {
   field: '#F6F8FB',
   toggleOff: '#B7C2CE',
   hairline: 'rgba(16, 24, 45, 0.08)',
+  /** Behind the splash animation. */
+  night: '#070C17',
+  /** Secondary text on navy. */
+  mist: '#B8C2D6',
   overlay: 'rgba(16, 24, 45, 0.5)',
 } as const;
 
@@ -23,6 +27,7 @@ export const fonts = {
   semiBold: 'Cairo_600SemiBold',
   bold: 'Cairo_700Bold',
   wordmark: 'SpaceGrotesk_700Bold',
+  tagline: 'SpaceGrotesk_500Medium',
 } as const;
 
 export const radius = { sm: 10, md: 14, lg: 16, xl: 20, sheet: 24, pill: 22 } as const;

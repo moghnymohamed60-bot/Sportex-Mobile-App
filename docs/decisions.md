@@ -14,6 +14,19 @@
 - **Tabs are spaced evenly.** In Figma the row sits about 4 points left of centre.
 - **Tagline.** Figma says "Your whole club. One loop." The app uses the brief's "Your club. One loop."
 
+## Login and password reset
+
+- **The account type appears after a correct login.** Figma shows it before. That would tell anyone who types an email whether it has an account.
+- **The member label says Main or Affiliate member**, not Figma's "Sports Member", because those are the types in the brief.
+- **"Sign up" is not on the login screen yet.** It returns with sign-up.
+- **Choosing the new password has no Figma screen.** It reuses the reset card and the sign-up password rules.
+- **Login errors** use the current login layout, not the older "Login failed" frame.
+- **Five wrong passwords lock the account for 15 minutes.** A reset link works once, for 30 minutes. Using it logs out every device.
+- **Refresh tokens are used once.** Using an old one again ends that login, because it may have been stolen.
+- **Every API route must say who may use it.** A route that doesn't is refused.
+- **Rate limits are counted in each API process.** Before running more than one, move them to shared storage.
+- **Phones keep tokens in SecureStore.** The browser build uses session storage and is for development only.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.

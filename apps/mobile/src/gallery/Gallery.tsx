@@ -12,6 +12,7 @@ import {
   ListRow,
   LoadingState,
   Logo,
+  LogoSymbol,
   MessageState,
   RadioOption,
   SearchField,
@@ -245,7 +246,7 @@ const stories: Record<string, () => ReactNode> = {
       <View style={{ backgroundColor: '#101B2D', padding: 24 }}>
         <Logo on="dark" height={64} tagline="Your club. One loop." />
       </View>
-      <Logo height={32} wordmark={false} />
+      <LogoSymbol height={32} />
     </Page>
   ),
   loading: () => <LoadingState label="Loading" />,

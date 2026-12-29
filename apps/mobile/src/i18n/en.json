@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Sportex", "tagline": "Your club. One loop." },
+  "app": {
+    "name": "Sportex",
+    "tagline": "Your club. One loop."
+  },
   "common": {
     "back": "Back",
     "close": "Close",
@@ -10,7 +13,10 @@
     "hidePassword": "Hide password"
   },
   "states": {
-    "error": { "title": "Something went wrong", "message": "Please try again in a moment." },
+    "error": {
+      "title": "Something went wrong",
+      "message": "Please try again in a moment."
+    },
     "offline": {
       "title": "You're offline",
       "message": "Check your connection, then try again."
@@ -23,6 +29,88 @@
       "payments": "Payments",
       "profile": "My profile"
     },
-    "coach": { "home": "Home", "plan": "Plan", "players": "Players", "results": "Results" }
+    "coach": {
+      "home": "Home",
+      "plan": "Plan",
+      "players": "Players",
+      "results": "Results"
+    }
+  },
+  "splash": {
+    "skip": "Skip"
+  },
+  "auth": {
+    "logOut": "Log out",
+    "useConsole": "Your work is in the Sportex web console. Log in there from a computer."
+  },
+  "roles": {
+    "COACH": "Coach",
+    "DOCTOR": "Doctor",
+    "ADMIN": "Club admin",
+    "GATE": "Gate staff"
+  },
+  "memberType": {
+    "MAIN": "Main member",
+    "AFFILIATE": "Affiliate member"
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "emailInvalid": "Enter a valid email address.",
+    "passwordRequired": "Enter your password."
+  },
+  "login": {
+    "pitch": "Book courts, train and pay, all in one app",
+    "title": "Log in",
+    "subtitle": "Use the email your club has on file",
+    "email": "Enter your email",
+    "staffEmail": "Enter your staff email",
+    "password": "Enter your password",
+    "forgot": "Forgot password?",
+    "recognise": "We’ll recognise your membership type for you",
+    "memberType": "✓ Member type: {{type}} (automatic)",
+    "accountType": "✓ Account type: {{type}} (automatic)",
+    "submit": "Log in",
+    "staff": "Club staff? Log in with your staff email",
+    "copyright": "© 2026 Sportex"
+  },
+  "reset": {
+    "eyebrow": "Member access",
+    "forgotTitle": "Forgot your password?",
+    "forgotBody": "Use the email linked to your membership to request a password reset",
+    "email": "Registered email account",
+    "send": "Send reset link",
+    "backToLogin": "Back to log in",
+    "sentTitle": "Check your email",
+    "sentBody": "If the details match a member account, a reset link will be sent to its registered email",
+    "privacy": "For your privacy, this message is the same whether or not the account exists",
+    "tryAnother": "Try another email",
+    "expiry": "The link expires in 30 minutes. Check your spam folder if it doesn’t arrive",
+    "newTitle": "Choose a new password",
+    "save": "Save password",
+    "expiredTitle": "This link has expired",
+    "expiredBody": "Reset links work once and last 30 minutes. Request a new one to continue.",
+    "newLink": "Request a new link",
+    "doneTitle": "Password changed",
+    "doneBody": "Log in with your new password. Other devices have been logged out."
+  },
+  "password": {
+    "title": "Your password must include:",
+    "length": "At least 8 characters",
+    "letterCase": "Upper and lowercase letters",
+    "number": "At least one number",
+    "symbol": "At least one symbol",
+    "placeholder": "Create a strong password",
+    "confirm": "Confirm password",
+    "confirmPlaceholder": "Re-enter your password",
+    "weak": "This password doesn’t meet every rule below.",
+    "mismatch": "The passwords don’t match."
+  },
+  "errors": {
+    "AUTH_INVALID": "Incorrect email or password. Please try again.",
+    "ACCOUNT_LOCKED": "Too many failed attempts. Try again in 15 minutes or reset your password.",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "OFFLINE": "You’re offline. Check your connection, then try again.",
+    "INTERNAL": "Something went wrong. Please try again in a moment."
   }
 }

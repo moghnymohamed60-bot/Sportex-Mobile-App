@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 2 of 10 (design system). The mobile app has the shared components but no product screens yet, and there is no web console yet.
+Status: phase 3 of 10 (accounts) is in progress. Login, logout and password reset work. Sign-up, the member and coach screens, and the web console are not built yet.
 
 ## Run it
 
@@ -28,7 +28,7 @@ You need Node 22.18 or newer and pnpm 10.
 ```sh
 pnpm install
 cp apps/api/.env.example apps/api/.env
-docker compose up -d mysql
+docker compose up -d mysql mail
 pnpm build
 pnpm --filter @sportex/api db:migrate
 pnpm --filter @sportex/api db:seed
@@ -41,7 +41,15 @@ pnpm --filter @sportex/api start
 pnpm --filter @sportex/mobile start
 ```
 
-Press `w` for the browser, or scan the code with Expo Go. In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
+Press `w` for the browser, or scan the code with Expo Go. The app looks for the API at `http://localhost:3000/api/v1`. On a phone or emulator, set the address of your computer first:
+
+```sh
+EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/v1 pnpm --filter @sportex/mobile start
+```
+
+Password reset emails arrive at http://localhost:8025. Their link opens the app at `APP_URL`.
+
+In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
 
 After changing a file in `packages/ui/assets/icons`, run `pnpm --filter @sportex/ui icons`.
 
@@ -53,9 +61,21 @@ pnpm test
 
 The tests need the MySQL server from `docker compose up -d mysql`. Each run creates its own database and drops it afterwards.
 
+## API settings
+
+`apps/api/.env.example` lists them all. These matter in production:
+
+| Variable                | Use                                                             |
+| ----------------------- | --------------------------------------------------------------- |
+| `JWT_SECRET`            | Signs logins. Use a long random value and keep it secret.       |
+| `SMTP_URL`, `MAIL_FROM` | Mail server and sender.                                         |
+| `APP_URL`               | Address that reset links open. Use HTTPS.                       |
+| `CORS_ORIGINS`          | Web addresses that may call the API, separated by commas.       |
+| `TRUST_PROXY`           | Number of proxies in front of the API, for correct rate limits. |
+
 ## Demo accounts
 
-The password is `Sportex#2026`, or the value of `SEED_PASSWORD`. Login arrives in phase 3.
+The password is `Sportex#2026`, or the value of `SEED_PASSWORD`. Doctors, admins and gate staff can log in, but the app sends them to the web console, which is not built yet.
 
 | Role                       | Email                            |
 | -------------------------- | -------------------------------- |

@@ -12,17 +12,51 @@ const closingPoint =
 
 const ink = { light: '#101B2D', dark: '#F4F7FB' } as const;
 
+export interface LogoSymbolProps {
+  on?: 'light' | 'dark';
+  /** At least 24. */
+  height: number;
+  /** The splash animation starts with the closing point alone. */
+  dotOnly?: boolean;
+}
+
+export function LogoSymbol({ on = 'light', height, dotOnly = false }: LogoSymbolProps) {
+  const lane = { strokeWidth: 16.4211, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  return (
+    <Svg
+      width={(156 / 113.634) * height}
+      height={height}
+      viewBox="0 0 156 113.634"
+      fill="none"
+      style={{ flexShrink: 0 }}
+    >
+      {dotOnly ? null : (
+        <>
+          <Path d={outerLane} stroke={ink[on]} {...lane} />
+          <Path d={innerLane} stroke={colors.blue} {...lane} />
+        </>
+      )}
+      <Path
+        d={closingPoint}
+        fill={colors.lime}
+        stroke={on === 'light' ? ink.light : undefined}
+        strokeWidth={on === 'light' ? 2.62737 : 0}
+      />
+    </Svg>
+  );
+}
+
 export interface LogoProps {
   /** The background the logo sits on. */
   on?: 'light' | 'dark';
-  /** Height of the symbol. At least 24. */
+  /** Height of the symbol. */
   height?: number;
-  wordmark?: boolean;
-  /** Only shown with the wordmark, and only where the logo is large. */
+  /** Only where the logo is large. */
   tagline?: string;
 }
 
-export function Logo({ on = 'light', height = 32, wordmark = true, tagline }: LogoProps) {
+/** The horizontal logo: symbol, wordmark and an optional tagline. */
+export function Logo({ on = 'light', height = 32, tagline }: LogoProps) {
   const scale = height / 113.634;
   return (
     <View
@@ -31,61 +65,33 @@ export function Logo({ on = 'light', height = 32, wordmark = true, tagline }: Lo
       accessibilityLabel={tagline ? `Sportex. ${tagline}` : 'Sportex'}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 24 * scale }}
     >
-      <Svg
-        width={156 * scale}
-        height={height}
-        viewBox="0 0 156 113.634"
-        fill="none"
-        style={{ flexShrink: 0 }}
-      >
-        <Path
-          d={outerLane}
-          stroke={ink[on]}
-          strokeWidth={16.4211}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <Path
-          d={innerLane}
-          stroke={colors.blue}
-          strokeWidth={16.4211}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <Path
-          d={closingPoint}
-          fill={colors.lime}
-          stroke={on === 'light' ? ink.light : undefined}
-          strokeWidth={on === 'light' ? 2.62737 : 0}
-        />
-      </Svg>
-      {wordmark ? (
-        <View>
+      <LogoSymbol on={on} height={height} />
+      <View style={tagline ? { height, justifyContent: 'space-between' } : undefined}>
+        <Text
+          style={{
+            fontFamily: fonts.wordmark,
+            fontSize: 80.8 * scale,
+            lineHeight: 80.8 * scale,
+            letterSpacing: -0.808 * scale,
+            color: ink[on],
+          }}
+        >
+          Sportex
+        </Text>
+        {tagline ? (
           <Text
             style={{
-              fontFamily: fonts.wordmark,
-              fontSize: 80.8 * scale,
-              lineHeight: 103 * scale,
-              letterSpacing: -0.808 * scale,
+              fontFamily: fonts.tagline,
+              fontSize: 24.5 * scale,
+              lineHeight: 29.4 * scale,
               color: ink[on],
+              opacity: 0.72,
             }}
           >
-            Sportex
+            {tagline}
           </Text>
-          {tagline ? (
-            <Text
-              style={{
-                fontSize: 24.5 * scale,
-                lineHeight: 29.4 * scale,
-                color: ink[on],
-                opacity: 0.72,
-              }}
-            >
-              {tagline}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+        ) : null}
+      </View>
     </View>
   );
 }

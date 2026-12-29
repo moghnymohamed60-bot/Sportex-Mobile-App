@@ -6,11 +6,41 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "bundleIdentifier": "com.sportex.app", "supportsTablet": false },
-    "android": { "package": "com.sportex.app" },
-    "web": { "output": "single", "bundler": "metro" },
-    "extra": { "supportsRTL": true },
-    "plugins": ["expo-router", "expo-font", "expo-localization", "expo-splash-screen"],
-    "experiments": { "typedRoutes": true }
+    "ios": {
+      "bundleIdentifier": "com.sportex.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.sportex.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-foreground.png",
+        "backgroundColor": "#101B2D"
+      }
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "extra": {
+      "supportsRTL": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#070C17",
+          "image": "./assets/splash-dot.png",
+          "imageWidth": 102
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/icon.png"
   }
 }

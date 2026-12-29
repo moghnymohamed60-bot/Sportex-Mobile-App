@@ -1,16 +1,15 @@
-import 'reflect-metadata';
 import { Controller, Get, type INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { apiErrorSchema } from '@sportex/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { z } from 'zod';
-import { configureApp } from '../src/app.js';
-import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/auth/access.js';
 import { ApiException } from '../src/common/api-exception.js';
 import { ZodPipe } from '../src/common/zod.pipe.js';
 import { loadConfig } from '../src/config.js';
+import { startApp, testEnv } from './test-app.js';
 
+@Public()
 @Controller('fail')
 class FailController {
   @Get('business')
@@ -25,12 +24,7 @@ class FailController {
 
 let app: INestApplication;
 beforeAll(async () => {
-  const config = loadConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
-  const module = await Test.createTestingModule({
-    imports: [AppModule.register(config)],
-    controllers: [FailController],
-  }).compile();
-  app = await configureApp(module.createNestApplication()).init();
+  ({ app } = await startApp([FailController]));
 });
 afterAll(() => app.close());
 
@@ -72,4 +66,11 @@ it('names the invalid fields', () => {
 
 it('refuses to start without a MySQL url', () => {
   expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
+});
+
+it('refuses the development secret and plain HTTP links in production', () => {
+  const env = { ...testEnv, NODE_ENV: 'production', DATABASE_URL: 'mysql://a:b@db/c' };
+  expect(() => loadConfig(env)).not.toThrow();
+  expect(() => loadConfig({ ...env, JWT_SECRET: `dev-only-${'x'.repeat(30)}` })).toThrow(/JWT/);
+  expect(() => loadConfig({ ...env, APP_URL: 'http://app.test' })).toThrow(/APP_URL/);
 });

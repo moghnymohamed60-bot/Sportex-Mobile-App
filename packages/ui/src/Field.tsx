@@ -1,13 +1,16 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { colors, fonts, radius, touchTarget } from './tokens';
 
-function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
+function Field(props: { label: string; error?: string; tight?: boolean; children: ReactNode }) {
+  const { label, error, tight, children } = props;
   return (
-    <View style={styles.field}>
-      <Text variant="label">{label}</Text>
+    <View style={[styles.field, tight && { gap: 0 }]}>
+      <Text variant="label" style={tight && { fontSize: 12 }}>
+        {label}
+      </Text>
       {children}
       {error ? (
         <Text variant="caption" color="red" accessibilityRole="alert" style={styles.error}>
@@ -18,19 +21,22 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   );
 }
 
-export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
+export interface TextFieldProps extends Omit<ComponentProps<typeof TextInput>, 'style'> {
   label: string;
   error?: string;
+  /** Red border without a message, for when one message covers several fields. */
+  invalid?: boolean;
   /** Adds the show and hide button for a password. */
   reveal?: { show: string; hide: string };
 }
 
-export function TextField({ label, error, reveal, ...input }: TextFieldProps) {
+export function TextField({ label, error, invalid, reveal, ref, ...input }: TextFieldProps) {
   const [hidden, setHidden] = useState(true);
   return (
-    <Field label={label} error={error}>
-      <View style={[styles.box, styles.soft, error ? styles.invalid : null]}>
+    <Field label={label} error={error} tight>
+      <View style={[styles.box, styles.soft, (error || invalid) && styles.invalid]}>
         <TextInput
+          ref={ref}
           accessibilityLabel={label}
           accessibilityHint={error}
           placeholderTextColor={colors.steel}

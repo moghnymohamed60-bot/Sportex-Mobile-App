@@ -29,4 +29,4 @@ export const apiErrorSchema = z.object({
 });
 
 export type ErrorCode = (typeof errorCodes)[number];
-export type ApiError = z.infer<typeof apiErrorSchema>;
+export type ApiErrorBody = z.infer<typeof apiErrorSchema>;

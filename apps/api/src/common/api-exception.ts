@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import type { ApiError, ErrorCode } from '@sportex/shared';
+import type { ApiErrorBody, ErrorCode } from '@sportex/shared';
 
 const statusByCode: Record<ErrorCode, number> = {
   VALIDATION_FAILED: 400,
@@ -23,7 +23,7 @@ const statusByCode: Record<ErrorCode, number> = {
 
 export class ApiException extends HttpException {
   constructor(code: ErrorCode, message: string, fields?: Record<string, string>) {
-    const body: ApiError = fields ? { code, message, fields } : { code, message };
+    const body: ApiErrorBody = fields ? { code, message, fields } : { code, message };
     super(body, statusByCode[code]);
   }
 }
