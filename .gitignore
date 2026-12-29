@@ -4,3 +4,7 @@ dist/
 apps/api/src/generated/
 coverage/
 *.log
+
+# Expo
+.expo
+expo-env.d.ts

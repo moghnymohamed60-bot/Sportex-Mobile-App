@@ -1,0 +1,133 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  Button,
+  ConfirmSheet,
+  FilterChip,
+  ListRow,
+  MessageState,
+  SuccessScreen,
+  TabBar,
+  TextField,
+  Toggle,
+} from '../src';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 402, height: 874 },
+  insets: { top: 62, bottom: 34, left: 0, right: 0 },
+};
+const show = (element: ReactElement) =>
+  render(<SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>);
+
+test('a button does nothing while it is loading or disabled', async () => {
+  const onPress = jest.fn();
+  await show(
+    <>
+      <Button title="Pay" onPress={onPress} loading />
+      <Button title="Save" onPress={onPress} disabled />
+      <Button title="Go" onPress={onPress} />
+    </>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Pay' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(onPress).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Go' }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test('the tab bar marks the active tab and reports the one pressed', async () => {
+  const onSelect = jest.fn();
+  await show(
+    <TabBar
+      activeKey="home"
+      onSelect={onSelect}
+      items={[
+        { key: 'home', label: 'Home', icon: 'home' },
+        { key: 'services', label: 'Services', icon: 'grid' },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('tab', { name: 'Home' })).toBeSelected();
+  expect(screen.getByRole('tab', { name: 'Services' })).not.toBeSelected();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Services' }));
+  expect(onSelect).toHaveBeenCalledWith('services');
+});
+
+test('the success screen shows only the parts it is given', async () => {
+  const onPress = jest.fn();
+  await show(<SuccessScreen title="Booked" primary={{ label: 'View booking', onPress }} />);
+  expect(screen.getAllByRole('button')).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('button', { name: 'View booking' }));
+  expect(onPress).toHaveBeenCalled();
+});
+
+test('closing a confirm sheet keeps things as they are', async () => {
+  const onKeep = jest.fn();
+  const onConfirm = jest.fn();
+  await show(
+    <ConfirmSheet
+      visible
+      title="Cancel booking?"
+      message="The court goes back on sale."
+      closeLabel="Close"
+      keepLabel="Keep booking"
+      confirmLabel="Cancel booking"
+      onKeep={onKeep}
+      onConfirm={onConfirm}
+    />,
+  );
+  await fireEvent.press(screen.getByLabelText('Close'));
+  await fireEvent.press(screen.getByLabelText('Keep booking'));
+  expect(onKeep).toHaveBeenCalledTimes(2);
+  expect(onConfirm).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText('Cancel booking'));
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+});
+
+test('a password can be shown and hidden, and its error is announced', async () => {
+  await show(
+    <TextField
+      label="Password"
+      defaultValue="secret"
+      reveal={{ show: 'Show password', hide: 'Hide password' }}
+      error="Wrong password"
+    />,
+  );
+  expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+  await fireEvent.press(screen.getByLabelText('Show password'));
+  expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(false);
+  expect(screen.getByRole('alert')).toHaveTextContent('Wrong password');
+});
+
+test('a toggle reports the new value', async () => {
+  const onChange = jest.fn();
+  await show(<Toggle label="Push" value={false} onChange={onChange} />);
+  await fireEvent.press(screen.getByRole('switch', { name: 'Push' }));
+  expect(onChange).toHaveBeenCalledWith(true);
+});
+
+test('a row is a button only when it can be pressed', async () => {
+  await show(
+    <>
+      <ListRow title="Read only" />
+      <ListRow title="Alia" value="97%" valueLabel="Attendance" onPress={() => {}} />
+    </>,
+  );
+  expect(screen.getAllByRole('button')).toHaveLength(1);
+  expect(screen.getByLabelText('Alia, Attendance 97%')).toBeOnTheScreen();
+});
+
+test('retry on an error state works', async () => {
+  const onPress = jest.fn();
+  await show(<MessageState title="Offline" action={{ label: 'Try again', onPress }} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(onPress).toHaveBeenCalled();
+});
+
+test('small chips still have a 44 point target', async () => {
+  await show(<FilterChip label="All" selected onPress={() => {}} />);
+  const style = StyleSheet.flatten(screen.getByRole('button', { name: 'All' }).props.style);
+  expect(style.minHeight).toBeGreaterThanOrEqual(44);
+});

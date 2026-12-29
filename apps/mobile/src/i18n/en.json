@@ -1,0 +1,28 @@
+{
+  "app": { "name": "Sportex", "tagline": "Your club. One loop." },
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "done": "Done",
+    "retry": "Try again",
+    "loading": "Loading",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "states": {
+    "error": { "title": "Something went wrong", "message": "Please try again in a moment." },
+    "offline": {
+      "title": "You're offline",
+      "message": "Check your connection, then try again."
+    }
+  },
+  "tabs": {
+    "member": {
+      "home": "Home",
+      "services": "Services",
+      "payments": "Payments",
+      "profile": "My profile"
+    },
+    "coach": { "home": "Home", "plan": "Plan", "players": "Players", "results": "Results" }
+  }
+}

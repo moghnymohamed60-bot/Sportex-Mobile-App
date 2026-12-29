@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 1 of 10 (foundation). There is no mobile app or web console yet.
+Status: phase 2 of 10 (design system). The mobile app has the shared components but no product screens yet, and there is no web console yet.
 
 ## Run it
 
@@ -35,6 +35,16 @@ pnpm --filter @sportex/api db:seed
 pnpm --filter @sportex/api start
 ```
 
+## Mobile app
+
+```sh
+pnpm --filter @sportex/mobile start
+```
+
+Press `w` for the browser, or scan the code with Expo Go. In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
+
+After changing a file in `packages/ui/assets/icons`, run `pnpm --filter @sportex/ui icons`.
+
 ## Test it
 
 ```sh
@@ -64,6 +74,8 @@ Member 204540, born 2 October 1998, has no login yet, for trying sign-up.
 
 ```
 apps/api          NestJS API, Prisma schema, migrations and demo seed
+apps/mobile       Expo app for members and coaches
 packages/shared   Error codes and helpers shared by the API and the apps
+packages/ui       Design tokens and shared mobile components
 docs/decisions.md Choices that differ from the brief or from Figma
 ```
