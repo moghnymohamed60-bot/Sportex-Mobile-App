@@ -30,8 +30,7 @@ export function Avatar({ initials, size = 40, tone = 'tint', ring: line, photoUr
   const { bg, text } = avatarTones[tone];
   return (
     <View
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
+      aria-hidden
       style={[
         styles.avatar,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
@@ -99,6 +98,8 @@ export interface ListRowProps {
   value?: string;
   valueLabel?: string;
   trailing?: ReactNode;
+  /** What `trailing` says, for someone who hears the row. */
+  trailingLabel?: string;
   divider?: boolean;
   /** Makes the row a button and adds the chevron. */
   onPress?: () => void;
@@ -112,6 +113,7 @@ export function ListRow({
   value,
   valueLabel,
   trailing,
+  trailingLabel,
   divider = false,
   onPress,
 }: ListRowProps) {
@@ -149,7 +151,12 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[title, subtitle, value && `${valueLabel ?? ''} ${value}`.trim()]
+      accessibilityLabel={[
+        title,
+        subtitle,
+        value && `${valueLabel ?? ''} ${value}`.trim(),
+        trailingLabel,
+      ]
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}

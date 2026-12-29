@@ -1180,7 +1180,8 @@ model Booking {
   players      BookingPlayer[]
   payments     Payment[]
 
-  @@index([clubId])
+  @@index([clubId, status, startsAt])
+  @@index([status, holdExpiresAt])
   @@index([memberId])
   @@index([courtId, startsAt])
   @@map("bookings")
@@ -1386,6 +1387,7 @@ model Payment {
   @@index([renewalId])
   @@index([tripBookingId])
   @@index([memberId, paidAt])
+  @@index([clubId, status, method])
   @@map("payments")
 }
 

@@ -5,6 +5,10 @@ on:
   pull_request:
 permissions:
   contents: read
+# A newer push to a pull request replaces the run of the older one.
+concurrency:
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -36,10 +40,15 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-  # The whole system from docker-compose.yml, used in a browser as the club's staff would.
-  console:
+  # The whole system from docker-compose.yml, used in a browser: the console as the club's
+  # staff would, and the 10 workflows of the brief in the app and the console together.
+  system:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [console, e2e]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -49,8 +58,73 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @sportex/shared build
-      - run: docker compose up --build --detach --wait console
-      - run: pnpm --filter @sportex/console exec playwright install --with-deps chromium
-      - run: pnpm --filter @sportex/console e2e
+      - run: docker compose up --build --detach --wait console app
+      - run: pnpm --filter @sportex/${{ matrix.suite }} exec playwright install --with-deps chromium
+      - run: pnpm --filter @sportex/${{ matrix.suite }} e2e
       - if: failure()
-        run: docker compose logs --tail 200 api console
+        run: docker compose logs --tail 200 api console app
+
+  # The Android app on an emulator, for what a browser can't show: the payment page over the app,
+  # the login kept in the phone's secure storage, and sharing a PDF.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/cache/restore@v5
+        id: gradle
+        with:
+          path: &gradle |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
+          restore-keys: gradle-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sportex/shared build
+      - run: pnpm --filter @sportex/mobile android:build -PreactNativeArchitectures=x86_64
+        env:
+          SPORTEX_LOCAL_BUILD: 1
+      # Also kept when a later step fails.
+      - if: steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: *gradle
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
+      - run: docker compose up --build --detach --wait api
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+        env:
+          MAESTRO_VERSION: 2.9.0
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: apps/mobile/maestro/run.sh
+      - if: failure()
+        run: docker compose logs --tail 100 api
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: maestro
+          path: maestro-results

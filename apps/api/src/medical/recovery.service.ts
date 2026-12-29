@@ -5,13 +5,13 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { ageOn, type Recovery, todayIn } from '@sportex/shared';
+import { type Recovery, todayIn } from '@sportex/shared';
 import type { Actor } from '../auth/access.js';
 import { clearancesAt } from '../coach/coach-context.js';
 import { timeText } from '../coach/text.js';
 import { ApiException } from '../common/api-exception.js';
 import { Clock } from '../common/clock.js';
-import { isoDay, MemberContext } from '../member/member-context.js';
+import { MemberContext } from '../member/member-context.js';
 import { isTaken } from '../prisma/is-taken.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MedicalNotices } from './medical-notices.js';
@@ -241,25 +241,12 @@ export class RecoveryService implements OnApplicationBootstrap, OnApplicationShu
     }
   }
 
-  /** The member, then their children under 18. A brother, sister or spouse is not included. */
   private async readable(actor: Actor) {
-    const { db, club, member, people } = await this.context.circle(actor);
+    const { db, club, member } = await this.context.load(actor);
     const now = this.clock.now();
     const today = todayIn(club.timezone, now);
-    return {
-      db,
-      now,
-      today,
-      me: member.fullName,
-      people: people
-        .filter(
-          ({ member: person, relation }) =>
-            relation === null ||
-            ((relation === 'SON' || relation === 'DAUGHTER') &&
-              ageOn(today, isoDay(person.birthDate)) < 18),
-        )
-        .map(({ member: person }) => person),
-    };
+    const people = await this.context.wards(actor, today);
+    return { db, now, today, me: member.fullName, people };
   }
 
   private async plan(actor: Actor, id: string) {

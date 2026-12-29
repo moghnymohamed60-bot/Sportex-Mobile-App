@@ -1,13 +1,16 @@
-import { Icon, ListPanel, Text, colors, radius } from '@sportex/ui';
+import { Icon, IconTile, ListPanel, ListRow, Text, colors, radius } from '@sportex/ui';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { MyData } from '../../src/member/MyData';
 import { Screen } from '../../src/ui/Screen';
 
 const points = ['collect', 'use', 'access', 'rights', 'contact'] as const;
 
 export default function Privacy() {
   const { t } = useTranslation();
+  const [copying, setCopying] = useState(false);
   return (
     <Screen title={t('privacy.title')} subtitle={t('privacy.subtitle')}>
       <ListPanel>
@@ -24,6 +27,15 @@ export default function Privacy() {
           </View>
         ))}
       </ListPanel>
+      <ListPanel>
+        <ListRow
+          leading={<IconTile name="user" />}
+          title={t('myData.title')}
+          subtitle={t('myData.subtitle')}
+          onPress={() => setCopying(true)}
+        />
+      </ListPanel>
+      <MyData visible={copying} onClose={() => setCopying(false)} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t('privacy.question')} ${t('privacy.ask')}`}

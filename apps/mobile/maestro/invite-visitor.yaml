@@ -1,0 +1,38 @@
+appId: com.sportex.app
+name: invite-visitor
+---
+- runFlow:
+    file: shared/log-in.yaml
+    env:
+      EMAIL: omar.khalil@example.com
+      GREETING: Hi, Omar.*
+- tapOn: Services
+- scrollUntilVisible:
+    element: Visitor pass.*
+- tapOn: Visitor pass.*
+- extendedWaitUntil:
+    visible: Enter full name
+    timeout: 20000
+- tapOn: Enter full name
+- inputText: Sara Ahmed
+- hideKeyboard
+- tapOn: Date of birth, Select date
+# The three boxes pass the focus on when they are full.
+- extendedWaitUntil:
+    visible: Year
+    timeout: 10000
+- inputText: '14'
+- inputText: '03'
+- inputText: '1998'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: .*14 Mar(ch)? 1998
+    timeout: 10000
+# The demo club's today is 5 December 2026.
+- scrollUntilVisible:
+    element: .*8 Dec.*
+- tapOn: .*8 Dec.*
+- tapOn: Send request to club admin
+- extendedWaitUntil:
+    visible: Waiting for club admin
+    timeout: 20000

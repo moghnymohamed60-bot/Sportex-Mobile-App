@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { biometrics } from '../lib/biometrics';
 import { devicePrefs } from '../lib/device-prefs';
 import { phoneCalendar } from '../lib/phone-calendar';
+import { removePdfs } from '../lib/print-pdf';
 import { push } from '../lib/push';
 import { queryClient } from '../lib/query-client';
 import { tokenStorage } from './token-storage';
@@ -40,6 +41,7 @@ async function setTokens(next: Tokens | null) {
     await phoneCalendar.remove();
     await devicePrefs.clear();
     // The next person on this phone must not see cached data.
+    removePdfs();
     queryClient.clear();
     useSession.setState({ status: 'out', user: null });
   }

@@ -218,6 +218,10 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
             where: { player: ofMember },
             data: { description: '' },
           });
+          await tx.recoveryQuestion.updateMany({
+            where: { medicalCase: ofMember },
+            data: { question: '', answer: null },
+          });
           await tx.bookingPlayer.deleteMany({ where: ofMember });
           await tx.otpCode.deleteMany({ where: ofMember });
           await tx.visitorInvite.updateMany({

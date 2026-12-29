@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Inject,
   Param,
@@ -27,6 +28,7 @@ import {
 import { type Actor, AnyRole, CurrentActor, Roles } from '../auth/access.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { AccountService } from './account.service.js';
+import { ExportService } from './export.service.js';
 import { HomeService } from './home.service.js';
 import { NewsService } from './news.service.js';
 import { TrainingService } from './training.service.js';
@@ -41,6 +43,7 @@ export class MemberController {
     @Inject(HomeService) private readonly homes: HomeService,
     @Inject(TrainingService) private readonly training: TrainingService,
     @Inject(AccountService) private readonly account: AccountService,
+    @Inject(ExportService) private readonly exports: ExportService,
   ) {}
 
   @Get('home')
@@ -105,6 +108,17 @@ export class MemberController {
   @Delete('members/me/photo')
   removePhoto(@CurrentActor() actor: Actor) {
     return this.account.removePhoto(actor);
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 15 * MINUTE } })
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @Post('members/me/export')
+  exportData(
+    @CurrentActor() actor: Actor,
+    @Body(new ZodPipe(deleteAccountSchema)) { password }: { password: string },
+  ) {
+    return this.exports.export(actor, password);
   }
 
   @Throttle({ default: { limit: 5, ttl: 15 * MINUTE } })

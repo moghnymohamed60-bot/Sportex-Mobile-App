@@ -33,6 +33,7 @@ import {
   clubContactSchema,
   dashboardSchema,
   homeSchema,
+  myDataSchema,
   notificationPageSchema,
   profileSchema,
   scheduleSchema,
@@ -300,6 +301,8 @@ export function createApiClient({
         request('POST', '/members/me/photo-upload', uploadTargetSchema, { contentType }),
       setPhoto: (key: string) => command('PUT', '/members/me/photo', { key }),
       removePhoto: () => command('DELETE', '/members/me/photo'),
+      export: (password: string) =>
+        request('POST', '/members/me/export', myDataSchema, { password }),
       deleteAccount: (password: string) => command('POST', '/members/me/delete', { password }),
     },
     courts: {

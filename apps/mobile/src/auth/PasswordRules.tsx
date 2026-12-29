@@ -17,7 +17,7 @@ export function PasswordRules({ value }: { value: string }) {
       >
         {t(strong ? 'password.strong' : 'password.title')}
       </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
+      <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
         {names.map((name) => {
           const met = passwordRules[name](value);
           return (
@@ -25,8 +25,10 @@ export function PasswordRules({ value }: { value: string }) {
               key={name}
               variant="caption"
               color={met ? 'ink' : 'steel'}
-              accessibilityRole="checkbox"
-              aria-checked={met}
+              role="listitem"
+              aria-label={t(met ? 'password.met' : 'password.notMet', {
+                rule: t(`password.${name}`),
+              })}
               style={{ width: '50%' }}
             >
               {`${met ? '✓' : '○'}  ${t(`password.${name}`)}`}

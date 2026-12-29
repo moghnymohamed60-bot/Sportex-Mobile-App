@@ -15,3 +15,8 @@ playwright-report
 test-results
 next-env.d.ts
 *.tsbuildinfo
+
+# Made by expo prebuild
+apps/mobile/android/
+apps/mobile/ios/
+maestro-results

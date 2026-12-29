@@ -1,0 +1,15 @@
+appId: com.sportex.app
+name: coach-attendance
+---
+- runFlow:
+    file: shared/log-in.yaml
+    env:
+      EMAIL: ahmed.samir@coach.gezira.club
+      GREETING: .*Take attendance.*
+- tapOn: Take attendance
+- tapOn: Mark all as attended
+- tapOn: 'Yara Fathy: Absent'
+- tapOn: Save attendance.*
+- extendedWaitUntil:
+    visible: Attendance saved
+    timeout: 20000

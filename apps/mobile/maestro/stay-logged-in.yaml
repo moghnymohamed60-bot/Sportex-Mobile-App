@@ -1,0 +1,40 @@
+appId: com.sportex.app
+name: stay-logged-in
+---
+- runFlow:
+    file: shared/log-in.yaml
+    env:
+      EMAIL: haya.tanany@example.com
+      GREETING: Hi, Haya.*
+# The login is in the phone's secure storage, so a restart keeps it.
+- launchApp
+- extendedWaitUntil:
+    visible: Hi, Haya.*
+    timeout: 60000
+- tapOn: My profile
+- scrollUntilVisible:
+    element: Privacy policy.*
+- tapOn: Privacy policy.*
+- scrollUntilVisible:
+    element: Download my data.*
+- tapOn: Download my data.*
+- tapOn: Password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: Make the copy
+# The phone's own share screen, with the finished PDF.
+- extendedWaitUntil:
+    visible: .*Download my data.pdf.*
+    timeout: 60000
+- back
+- tapOn: Back
+- scrollUntilVisible:
+    element: Log out
+- tapOn: Log out
+- extendedWaitUntil:
+    visible: Enter your email
+    timeout: 20000
+- launchApp
+- extendedWaitUntil:
+    visible: Enter your email
+    timeout: 60000

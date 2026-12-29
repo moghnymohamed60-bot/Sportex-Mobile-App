@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 9 of 10 is done. The member app, the coach app and the web console for doctors, club admins and gate staff work. An injury goes from the coach to the doctor, to the player's My Recovery and back to training. Phase 10, hardening, is next.
+The member app, the coach app and the web console for doctors, club admins and gate staff are complete, with demo data. Before a real club uses it, it still needs a Paymob account, a server with HTTPS, and a test on real phones.
 
 ## Run it
 
@@ -12,15 +12,16 @@ You need Docker.
 docker compose up --build
 ```
 
-This starts MySQL, applies the migrations, creates the demo club and starts the API and the staff console.
+This starts MySQL, applies the migrations, creates the demo club and starts the API, the app in a browser and the staff console.
 
-| What              | Where                               |
-| ----------------- | ----------------------------------- |
-| Staff console     | http://localhost:3001               |
-| API health        | http://localhost:3000/api/v1/health |
-| API documentation | http://localhost:3000/api/docs      |
-| Emails sent       | http://localhost:8025               |
-| File storage      | http://localhost:9001               |
+| What                 | Where                               |
+| -------------------- | ----------------------------------- |
+| Member and coach app | http://localhost:8081               |
+| Staff console        | http://localhost:3001               |
+| API health           | http://localhost:3000/api/v1/health |
+| API documentation    | http://localhost:3000/api/docs      |
+| Emails sent          | http://localhost:8025               |
+| File storage         | http://localhost:9001               |
 
 ## Work on it
 
@@ -74,6 +75,14 @@ Push messages need an EAS project id in `apps/mobile/app.json` (`extra.eas.proje
 
 Uploaded papers are checked for viruses when a scanner is set. To try it, run `docker compose --profile scan up -d clamav` and set `CLAMAV_URL=tcp://localhost:3310` in `apps/api/.env`. Without a scanner, development checks the file type only.
 
+To build an Android app that talks to the API on your own computer, you need Java 17 and the Android SDK:
+
+```sh
+SPORTEX_LOCAL_BUILD=1 pnpm --filter @sportex/mobile android:build
+```
+
+The file is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`. Leave `SPORTEX_LOCAL_BUILD` out for a real build: it allows plain HTTP, which the real app refuses. A real build also needs `EXPO_PUBLIC_API_URL` with an HTTPS address and your own signing key.
+
 Password reset links and sign-up codes arrive at http://localhost:8025. Reset links open the app at `APP_URL`.
 
 In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
@@ -88,14 +97,23 @@ pnpm test
 
 The tests need the servers from `docker compose up -d mysql storage`. Each run creates its own database and drops it afterwards.
 
-The browser tests use the console as the club's staff would, and need a fresh demo club:
+These suites use the whole system in a browser. Each needs a fresh demo club:
 
 ```sh
 docker compose down --volumes   # deletes the local demo data
-docker compose up --build --detach --wait console
-pnpm --filter @sportex/console exec playwright install chromium
-pnpm --filter @sportex/console e2e
+docker compose up --build --detach --wait app console
+pnpm --filter @sportex/e2e exec playwright install chromium
+pnpm --filter @sportex/e2e e2e
 ```
+
+| Suite              | What it does                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@sportex/e2e`     | The 10 workflows of the brief, with members, coach, doctor, admin and gate together. Accessibility and lost connection on every app screen. |
+| `@sportex/console` | Every page of the staff console.                                                                                                            |
+
+The Android app is tested with [Maestro](https://maestro.mobile.dev) on an emulator: paying, inviting a visitor, staying logged in, making the PDF with your data and taking attendance. Start the emulator and a fresh demo club, build the app as above, then run `apps/mobile/maestro/run.sh`.
+
+GitHub runs all of this for every pull request.
 
 ## API settings
 
@@ -114,6 +132,8 @@ pnpm --filter @sportex/console e2e
 | `TRUST_PROXY`           | Proxies in front of the API, for correct rate limits: how many, or their addresses, such as `uniquelocal`. |
 | `CLAMAV_URL`            | ClamAV virus scanner, such as `tcp://clamav:3310`. Required.                                               |
 | `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.                                              |
+
+The limits on logins and codes are counted in memory, so run one copy of the API, or give the counter a shared store such as Redis first.
 
 Paymob needs `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_CARD_INTEGRATION_ID` and `PAYMOB_WALLET_INTEGRATION_ID`. The API gives Paymob its webhook address with each payment, so `API_URL` must be reachable from the internet.
 
@@ -140,6 +160,7 @@ To try sign-up, use member ID `204540`, born 2 October 1998, with `laila.mostafa
 
 ```
 apps/api          NestJS API, Prisma schema, migrations and demo seed
+apps/e2e          Browser tests of the whole system
 apps/console      Next.js console for doctors, club admins and the gate
 apps/mobile       Expo app for members and coaches
 packages/shared   Error codes and helpers shared by the API, the app and the console

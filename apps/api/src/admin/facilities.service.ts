@@ -42,12 +42,7 @@ export class FacilitiesService {
   ) {}
 
   async courts(actor: Actor): Promise<{ items: AdminCourt[] }> {
-    const rows = await this.prisma.forClub(actor.clubId).court.findMany({
-      where: { deletedAt: null },
-      include: this.courtDetails(),
-      orderBy: [{ sport: 'asc' }, { name: 'asc' }],
-    });
-    return { items: rows.map(courtView) };
+    return { items: await this.courtList(actor) };
   }
 
   /** Bookings that were already made keep their price and their hour. */
@@ -77,12 +72,9 @@ export class FacilitiesService {
         return court.id;
       }),
     );
-    return courtView(
-      await this.prisma.forClub(clubId).court.findFirstOrThrow({
-        where: { id: saved },
-        include: this.courtDetails(),
-      }),
-    );
+    const [court] = await this.courtList(actor, saved);
+    if (!court) throw new ApiException('NOT_FOUND', 'This court does not exist.');
+    return court;
   }
 
   async plans(actor: Actor): Promise<{ items: AdminPlan[] }> {
@@ -251,13 +243,23 @@ export class FacilitiesService {
     );
   }
 
-  private courtDetails() {
-    return {
-      courtOpeningHours: true,
-      _count: {
-        select: { bookings: { where: { ...active, startsAt: { gt: this.clock.now() } } } },
-      },
-    } as const;
+  private async courtList(actor: Actor, id?: string): Promise<AdminCourt[]> {
+    const db = this.prisma.forClub(actor.clubId);
+    const [courts, bookings] = await Promise.all([
+      db.court.findMany({
+        where: { deletedAt: null, ...(id && { id }) },
+        include: { courtOpeningHours: true },
+        orderBy: [{ sport: 'asc' }, { name: 'asc' }],
+      }),
+      // On its own, because as a part of the courts it counts through every booking ever made.
+      db.booking.groupBy({
+        by: ['courtId'],
+        where: { ...active, startsAt: { gt: this.clock.now() } },
+        _count: true,
+      }),
+    ]);
+    const upcoming = new Map(bookings.map(({ courtId, _count }) => [courtId, _count]));
+    return courts.map((court) => courtView(court, upcoming.get(court.id) ?? 0));
   }
 }
 
@@ -284,9 +286,8 @@ function audit(
 }
 
 const courtView = (
-  row: Prisma.CourtGetPayload<{
-    include: { courtOpeningHours: true; _count: { select: { bookings: true } } };
-  }>,
+  row: Prisma.CourtGetPayload<{ include: { courtOpeningHours: true } }>,
+  upcoming: number,
 ): AdminCourt => ({
   id: row.id,
   name: row.name,
@@ -298,7 +299,7 @@ const courtView = (
   opensHour: Math.min(...row.courtOpeningHours.map(({ opensHour }) => opensHour), 24),
   closesHour: Math.max(...row.courtOpeningHours.map(({ closesHour }) => closesHour), 0),
   isActive: row.isActive,
-  upcoming: row._count.bookings,
+  upcoming,
 });
 
 const planView = (row: Prisma.MembershipPlanGetPayload<object>): AdminPlan => ({
