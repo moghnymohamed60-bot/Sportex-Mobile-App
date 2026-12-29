@@ -4,9 +4,36 @@ Sports club and academy management for Egyptian clubs. One system serves many cl
 
 The member app, the coach app and the web console for doctors, club admins and gate staff are complete, with demo data. Before a real club uses it, it still needs a Paymob account, a server with HTTPS, and a test on real phones.
 
-## Run it
+## Run it with XAMPP
 
-You need Docker.
+You need [XAMPP](https://www.apachefriends.org), Node 22.18 or newer and pnpm 10. No Docker.
+
+1. In the XAMPP Control Panel, press Start next to MySQL.
+2. In this folder, run:
+
+```sh
+pnpm install
+pnpm xampp
+```
+
+The first start writes `apps/api/.env`, builds everything, creates the database `sportex` with the demo club, and starts the API, the app in a browser and the staff console. Press Ctrl+C to stop them. After changing code or pulling a new version, run `pnpm xampp --build`.
+
+| What                 | Where                                                   |
+| -------------------- | ------------------------------------------------------- |
+| Member and coach app | http://localhost:8081                                   |
+| Staff console        | http://localhost:3001                                   |
+| API documentation    | http://localhost:3000/api/docs                          |
+| Database             | http://localhost/phpmyadmin, while Apache runs in XAMPP |
+| Emails sent          | text files in `apps/api/.local/mail`                    |
+| Uploaded files       | `apps/api/.local/files`                                 |
+
+Sign-up codes and password reset links are in the email files. If the root user of your MySQL has a password, write it in `DATABASE_URL` and `TEST_DATABASE_URL` in `apps/api/.env`.
+
+To start again with a fresh demo club, stop Sportex, delete the database `sportex` in phpMyAdmin and the folder `apps/api/.local`, and run `pnpm xampp`.
+
+`MAIL_DIR` and `STORAGE_DIR` replace the mail server and the file storage. Both are refused in production.
+
+## Run it with Docker
 
 ```sh
 docker compose up --build
@@ -104,7 +131,7 @@ After changing a file in `packages/ui/assets/icons`, run `pnpm --filter @sportex
 pnpm test
 ```
 
-The tests need the servers from `docker compose up -d mysql storage`. Each run creates its own database and drops it afterwards.
+The tests need MySQL, from XAMPP or from `docker compose up -d mysql storage`. Without a storage server, the one test of S3 storage is skipped. Each run creates its own database and drops it afterwards.
 
 These suites use the whole system in a browser. Each needs a fresh demo club:
 
