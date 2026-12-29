@@ -13,6 +13,10 @@ export const errorCodes = [
   'ACCOUNT_LOCKED',
   'EMAIL_TAKEN',
   'MEMBERSHIP_NOT_MATCHED',
+  'EMAIL_NOT_ON_RECORD',
+  'GUARDIAN_CONSENT_REQUIRED',
+  'CODE_INVALID',
+  'CODE_EXPIRED',
   'ALREADY_IN_TEAM',
   'TEAM_FULL',
   'CARD_INVALID',
@@ -29,4 +33,4 @@ export const apiErrorSchema = z.object({
 });
 
 export type ErrorCode = (typeof errorCodes)[number];
-export type ApiError = z.infer<typeof apiErrorSchema>;
+export type ApiErrorBody = z.infer<typeof apiErrorSchema>;

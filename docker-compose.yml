@@ -7,6 +7,10 @@ x-api: &api
   environment: &env
     NODE_ENV: development
     DATABASE_URL: mysql://sportex:sportex@mysql:3306/sportex
+    JWT_SECRET: dev-only-secret-change-me-in-production
+    SMTP_URL: smtp://mail:1025
+    APP_URL: http://localhost:8081
+    CORS_ORIGINS: http://localhost:8081
     SEED_PASSWORD: ${SEED_PASSWORD:-Sportex#2026}
 
 services:
@@ -38,6 +42,7 @@ services:
     ports: ['127.0.0.1:3000:3000']
     depends_on:
       setup: { condition: service_completed_successfully }
+      mail: { condition: service_started }
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/v1/health']
       interval: 5s

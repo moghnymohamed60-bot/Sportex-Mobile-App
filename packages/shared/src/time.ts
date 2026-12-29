@@ -29,3 +29,14 @@ export function zonedToUtc(day: string, time: string, timeZone = 'Africa/Cairo')
   const guess = wall - offsetMs(wall, timeZone);
   return new Date(wall - offsetMs(guess, timeZone));
 }
+
+/** Today's date at the club, as YYYY-MM-DD. */
+export function todayIn(timeZone = 'Africa/Cairo', now = new Date()): string {
+  return new Date(now.getTime() + offsetMs(now.getTime(), timeZone)).toISOString().slice(0, 10);
+}
+
+/** Full years between two YYYY-MM-DD dates. */
+export function ageOn(day: string, birthDate: string): number {
+  const years = Number(day.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return day.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}

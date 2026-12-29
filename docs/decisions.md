@@ -6,6 +6,36 @@
 - **RustFS, not MinIO, for local files.** MinIO images are no longer on Docker Hub. Both speak S3, so the app code is the same.
 - **TypeScript 6, not 7.** The NestJS 12 tools target TypeScript 6.
 
+## Differences from Figma in the shared components
+
+- **Blue text uses ink (#1257D6).** Figma's blue text on the page background has a contrast of 4.26. The brief asks for 4.5, and ink gives 5.81. Blue buttons keep #176BFF.
+- **Grey text is always steel (#56647A).** Figma also uses four near-identical greys, and some of them miss 4.5.
+- **Filter chips are at least 44 wide** and have a 44 high touch area. They look 28 high, as in Figma.
+- **Tabs are spaced evenly.** In Figma the row sits about 4 points left of centre.
+- **Tagline.** Figma says "Your whole club. One loop." The app uses the brief's "Your club. One loop."
+
+## Sign-up
+
+- **Birth date, then an emailed code.** The brief asks for a code and Figma asks for the birth date. The app uses both. The code screen is new and follows the first sign-up screen.
+- **The email must be the one in the club record.** Otherwise anyone who knows a member's number and birth date could open the account with their own email. A member with no email on file has to ask the club to add it.
+- **Members under 18 need guardian consent in the club record** before they can sign up.
+- **Name comes from the club record and phone is not asked.** The brief lists both, but Figma shows the record instead, and nothing uses the phone number yet.
+- **The club is asked only when there are several**, because membership numbers repeat across clubs.
+- **The birth date is typed as day, month and year** in a sheet. Scrolling a calendar back many years is slow.
+- **A code lasts 10 minutes and five guesses.** One member's number can be checked 10 times an hour, from any address.
+
+## Login and password reset
+
+- **The account type appears after a correct login.** Figma shows it before. That would tell anyone who types an email whether it has an account.
+- **The member label says Main or Affiliate member**, not Figma's "Sports Member", because those are the types in the brief.
+- **Choosing the new password has no Figma screen.** It reuses the reset card and the sign-up password rules.
+- **Login errors** use the current login layout, not the older "Login failed" frame.
+- **Five wrong passwords lock the account for 15 minutes.** A reset link works once, for 30 minutes. Using it logs out every device.
+- **Refresh tokens are used once.** Using an old one again ends that login, because it may have been stolen.
+- **Every API route must say who may use it.** A route that doesn't is refused.
+- **Rate limits are counted in each API process.** Before running more than one, move them to shared storage.
+- **Phones keep tokens in SecureStore.** The browser build uses session storage and is for development only.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.

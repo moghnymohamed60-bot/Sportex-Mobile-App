@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import type { ApiError, ErrorCode } from '@sportex/shared';
+import type { ApiErrorBody, ErrorCode } from '@sportex/shared';
 
 const statusByCode: Record<ErrorCode, number> = {
   VALIDATION_FAILED: 400,
@@ -9,6 +9,10 @@ const statusByCode: Record<ErrorCode, number> = {
   NOT_ELIGIBLE_AGE: 403,
   NOT_FOUND: 404,
   MEMBERSHIP_NOT_MATCHED: 404,
+  EMAIL_NOT_ON_RECORD: 403,
+  GUARDIAN_CONSENT_REQUIRED: 403,
+  CODE_INVALID: 422,
+  CODE_EXPIRED: 410,
   CONFLICT: 409,
   EMAIL_TAKEN: 409,
   ALREADY_IN_TEAM: 409,
@@ -23,7 +27,7 @@ const statusByCode: Record<ErrorCode, number> = {
 
 export class ApiException extends HttpException {
   constructor(code: ErrorCode, message: string, fields?: Record<string, string>) {
-    const body: ApiError = fields ? { code, message, fields } : { code, message };
+    const body: ApiErrorBody = fields ? { code, message, fields } : { code, message };
     super(body, statusByCode[code]);
   }
 }

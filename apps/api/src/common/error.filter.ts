@@ -5,7 +5,7 @@ import {
   HttpException,
   Logger,
 } from '@nestjs/common';
-import type { ApiError, ErrorCode } from '@sportex/shared';
+import type { ApiErrorBody, ErrorCode } from '@sportex/shared';
 import type { Response } from 'express';
 import { ApiException } from './api-exception.js';
 
@@ -31,7 +31,7 @@ export class ErrorFilter implements ExceptionFilter {
     }
     if (error instanceof HttpException && error.getStatus() < 500) {
       const status = error.getStatus();
-      const body: ApiError = {
+      const body: ApiErrorBody = {
         code: codeByStatus[status] ?? 'VALIDATION_FAILED',
         message: error.message,
       };
@@ -39,7 +39,10 @@ export class ErrorFilter implements ExceptionFilter {
       return;
     }
     this.logger.error(error instanceof Error ? error.stack : error);
-    const body: ApiError = { code: 'INTERNAL', message: 'Something went wrong. Please try again.' };
+    const body: ApiErrorBody = {
+      code: 'INTERNAL',
+      message: 'Something went wrong. Please try again.',
+    };
     response.status(500).json(body);
   }
 }
