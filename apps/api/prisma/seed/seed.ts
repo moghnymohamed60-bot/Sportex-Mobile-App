@@ -609,6 +609,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         city: t.city,
         summary: t.summary,
         included: [...t.included],
+        photoKey: imageKey(t.image),
         meetingPoint: 'Club main gate',
         startsAt: zonedToUtc(t.from[0], t.from[1]),
         endsAt: zonedToUtc(t.to[0], t.to[1]),

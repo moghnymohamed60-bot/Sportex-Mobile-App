@@ -268,6 +268,7 @@ model Club {
   visitorPasses            VisitorPass[]
   trips                    Trip[]
   tripBookings             TripBooking[]
+  tripPassengers           TripPassenger[]
   payments                 Payment[]
   refunds                  Refund[]
   announcements            Announcement[]
@@ -359,6 +360,7 @@ model Member {
   bookingPlayers           BookingPlayer[]
   visitorInvites           VisitorInvite[]
   tripBookings             TripBooking[]
+  tripPassengers           TripPassenger[]
   payments                 Payment[]
 
   @@unique([clubId, membershipNo])
@@ -1243,6 +1245,7 @@ model Trip {
 
   club         Club          @relation(fields: [clubId], references: [id], onDelete: Restrict)
   tripBookings TripBooking[]
+  seats        TripPassenger[]
 
   @@unique([clubId, title, startsAt])
   @@map("trips")
@@ -1253,22 +1256,47 @@ model TripBooking {
   clubId        String        @map("club_id") @db.Char(36)
   tripId        String        @map("trip_id") @db.Char(36)
   memberId      String        @map("member_id") @db.Char(36)
+  reference     String?       @db.VarChar(30)
   people        Int
   totalPiastres Int           @map("total_piastres")
   status        BookingStatus @default(PENDING_PAYMENT)
   holdExpiresAt DateTime?     @map("hold_expires_at")
+  cancelledAt   DateTime?     @map("cancelled_at")
   createdAt     DateTime      @default(now()) @map("created_at")
   updatedAt     DateTime      @updatedAt @map("updated_at")
 
-  club     Club      @relation(fields: [clubId], references: [id], onDelete: Restrict)
-  trip     Trip      @relation(fields: [tripId], references: [id], onDelete: Restrict)
-  member   Member    @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  payments Payment[]
+  club       Club            @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  trip       Trip            @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  member     Member          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  payments   Payment[]
+  passengers TripPassenger[]
 
-  @@index([clubId])
+  @@unique([clubId, reference])
   @@index([memberId])
   @@index([tripId, status])
   @@map("trip_bookings")
+}
+
+model TripPassenger {
+  id            String   @id @default(uuid(7)) @db.Char(36)
+  clubId        String   @map("club_id") @db.Char(36)
+  tripBookingId String   @map("trip_booking_id") @db.Char(36)
+  memberId      String   @map("member_id") @db.Char(36)
+  // The trip while the seat is taken, and null once it is free again. A member has one seat on a trip.
+  seatOnTripId  String?  @map("seat_on_trip_id") @db.Char(36)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  club        Club        @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  tripBooking TripBooking @relation(fields: [tripBookingId], references: [id], onDelete: Cascade)
+  member      Member      @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  seatOnTrip  Trip?       @relation(fields: [seatOnTripId], references: [id], onDelete: Restrict)
+
+  @@unique([seatOnTripId, memberId])
+  @@index([clubId])
+  @@index([tripBookingId])
+  @@index([memberId])
+  @@map("trip_passengers")
 }
 
 model Payment {

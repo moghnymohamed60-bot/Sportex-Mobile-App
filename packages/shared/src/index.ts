@@ -7,5 +7,7 @@ export * from './booking.js';
 export * from './sports.js';
 export * from './membership.js';
 export * from './family.js';
+export * from './visitors.js';
+export * from './trips.js';
 export * from './client.js';
 export * from './teams.js';

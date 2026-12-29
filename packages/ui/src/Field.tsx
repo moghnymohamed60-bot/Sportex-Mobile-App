@@ -9,12 +9,16 @@ function Field(props: {
   error?: string;
   gap?: number;
   labelSize?: number;
+  rtl?: boolean;
   children: ReactNode;
 }) {
-  const { label, error, gap, labelSize, children } = props;
+  const { label, error, gap, labelSize, rtl, children } = props;
   return (
     <View style={[styles.field, gap !== undefined && { gap }]}>
-      <Text variant="label" style={labelSize !== undefined && { fontSize: labelSize }}>
+      <Text
+        variant="label"
+        style={[labelSize !== undefined && { fontSize: labelSize }, rtl && styles.rtl]}
+      >
         {label}
       </Text>
       {children}
@@ -34,15 +38,17 @@ export interface TextFieldProps extends Omit<ComponentProps<typeof TextInput>, '
   invalid?: boolean;
   /** The sign-up look: a larger label, and a blue border once filled. */
   roomy?: boolean;
+  /** For Arabic text, also while the app is in English. */
+  rtl?: boolean;
   /** Adds the show and hide button for a password. */
   reveal?: { show: string; hide: string };
 }
 
 export function TextField(props: TextFieldProps) {
-  const { label, error, invalid, roomy, reveal, ref, ...input } = props;
+  const { label, error, invalid, roomy, rtl, reveal, ref, ...input } = props;
   const [hidden, setHidden] = useState(true);
   return (
-    <Field label={label} error={error} gap={roomy ? 10 : 0} labelSize={roomy ? 14 : 12}>
+    <Field label={label} error={error} gap={roomy ? 10 : 0} labelSize={roomy ? 14 : 12} rtl={rtl}>
       <View
         style={[
           styles.box,
@@ -58,7 +64,7 @@ export function TextField(props: TextFieldProps) {
           placeholderTextColor={colors.steel}
           {...input}
           secureTextEntry={reveal ? hidden : input.secureTextEntry}
-          style={styles.input}
+          style={[styles.input, rtl && styles.rtl]}
         />
         {reveal ? (
           <Pressable
@@ -209,6 +215,7 @@ const styles = StyleSheet.create({
   checkOn: { borderColor: colors.blue, backgroundColor: colors.blue },
   field: { gap: 6, alignSelf: 'stretch' },
   error: { fontFamily: fonts.semiBold },
+  rtl: { writingDirection: 'rtl', textAlign: 'right' },
   box: {
     flexDirection: 'row',
     alignItems: 'center',

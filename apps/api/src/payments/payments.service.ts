@@ -38,7 +38,11 @@ export interface PaidHandler {
 
 /** Where the app goes after the payment page, and what it needs to know there. */
 export const returnQuery = (payment: Payment): Record<string, string> =>
-  payment.renewalId ? { renewal: payment.renewalId } : { booking: payment.bookingId ?? '' };
+  payment.renewalId
+    ? { renewal: payment.renewalId }
+    : payment.tripBookingId
+      ? { trip: payment.tripBookingId }
+      : { booking: payment.bookingId ?? '' };
 
 /** `waiting` means that what it pays for is not paid yet, so the payment page is still useful. */
 export const attemptView = (payment: Payment, waiting: boolean): PaymentAttempt => ({
@@ -259,6 +263,7 @@ export class PaymentsService implements OnApplicationBootstrap, OnApplicationShu
         refundedPiastres: refunded(row.refunds),
         paidAt: (row.paidAt as Date).toISOString(),
         bookingId: row.bookingId,
+        tripBookingId: row.tripBookingId,
       })),
       next: rows.length > limit ? (rows[limit - 1]?.id ?? null) : null,
     };

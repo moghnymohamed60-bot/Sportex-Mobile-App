@@ -146,7 +146,9 @@
     "CONFLICT": "This has just changed. Go back and look again.",
     "TEAM_FULL": "This team is full. Choose another age group or sport.",
     "ALREADY_IN_TEAM": "This player is already registered in this team.",
-    "NOT_ELIGIBLE_AGE": "You can ask for this from the age of 21."
+    "NOT_ELIGIBLE_AGE": "You can ask for this from the age of 21.",
+    "MEMBERSHIP_INACTIVE": "Your membership does not cover this day. Renew it first, then invite your visitor.",
+    "TRIP_FULL": "There are not enough seats left on this trip."
   },
   "signup": {
     "title": "Create your account",
@@ -537,8 +539,6 @@
   "notReady": {
     "title": "Not ready yet",
     "message": "This part of the app is still being built.",
-    "visitors": "Visitor pass",
-    "trips": "Club trips",
     "recovery": "My recovery"
   },
   "book": {
@@ -1006,5 +1006,220 @@
       "title": "You are a main member",
       "text": "There is nothing to change."
     }
+  },
+  "invite": {
+    "title": "Invite a visitor",
+    "details": "1. Visitor details",
+    "name": "Full name (English)",
+    "namePlaceholder": "Enter full name",
+    "nameAr": "الاسم بالكامل (عربي)",
+    "nameArPlaceholder": "اكتب الاسم بالكامل",
+    "phone": "Phone number",
+    "phonePlaceholder": "For example 0100 123 4567",
+    "optional": "The Arabic name and the phone number are optional.",
+    "nameRequired": "Enter the full name.",
+    "nameLatin": "Use English letters.",
+    "nameArabic": "اكتب الاسم بحروف عربية.",
+    "phoneInvalid": "Check the phone number.",
+    "dateRequired": "Select the date of birth.",
+    "date": "2. Choose the visit date",
+    "selected": "Selected: {{date}}",
+    "none": "The visitor can come on one of these days",
+    "send": "Send request to club admin",
+    "fill": "Fill in the visitor details to continue",
+    "inactive": "Your membership is not active, so you can’t invite a visitor now.",
+    "until": "Your membership ends on {{date}}. Renew it to invite somebody for a later day.",
+    "renew": "Renew membership",
+    "conflict": "You already invited this person for this day.",
+    "yours": "Your invitations"
+  },
+  "visit": {
+    "title": "Invitation request",
+    "request": "Request {{reference}}",
+    "date": "Visit date: {{date}}",
+    "journey": "Request journey",
+    "status": {
+      "PENDING": "Waiting for club admin",
+      "APPROVED": "Confirmed • QR sent",
+      "REJECTED": "Date not approved",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Visit completed",
+      "EXPIRED": "The day has passed"
+    },
+    "state": {
+      "done": "Completed",
+      "now": "In progress",
+      "later": "Pending",
+      "failed": "Rejected",
+      "missed": "Not used"
+    },
+    "steps": {
+      "sent": {
+        "title": "Request submitted",
+        "text": "Member sends the visitor invitation request"
+      },
+      "membership": {
+        "title": "Membership status check",
+        "text": "Your membership is active • Valid until {{date}}",
+        "over": "Your membership no longer covers this day"
+      },
+      "review": {
+        "title": "Club Admin date review",
+        "now": "The Club Admin is checking the visit date",
+        "done": "Visit date approved",
+        "failed": "The requested date was not approved. Please choose another date.",
+        "missed": "The day passed before the club answered"
+      },
+      "pass": {
+        "title": "Confirmation and QR invitation",
+        "later": "Sent automatically after approval",
+        "done": "QR invitation sent to your notifications"
+      },
+      "gate": {
+        "title": "Gate QR scan and entry decision",
+        "later": "The Club Admin scans the QR on the visit day",
+        "done": "QR scanned • Entry allowed",
+        "missed": "The visitor did not come on this day"
+      }
+    },
+    "reason": "The club says: {{note}}",
+    "cancel": "Cancel invitation",
+    "check": "Check status",
+    "view": "View QR invitation",
+    "back": "Back to services",
+    "another": "Choose another date",
+    "sheet": "Cancel this invitation?",
+    "sheetText": "{{name}} will not be able to enter with this invitation. You can send a new one.",
+    "keep": "Keep invitation",
+    "cancelledTitle": "Invitation cancelled",
+    "cancelled": "Your invitation request was cancelled",
+    "cancelledText": "The record is updated and the Club Admin will not process it",
+    "new": "New invitation"
+  },
+  "pass": {
+    "title": "Visitor QR invitation",
+    "valid": "Valid on {{date}} only",
+    "validOn": "Valid only on",
+    "birthDate": "Date of birth",
+    "invitedBy": "Invited by",
+    "qr": "QR code of the visitor pass",
+    "code": "Code {{code}}",
+    "show": "Show at the gate",
+    "share": "Share link",
+    "pdf": "Download PDF",
+    "gateText": "Hold this up to the scanner. If it can’t be read, the gate can type the code.",
+    "message": "Your visitor pass for {{date}}: {{url}}",
+    "copied": "The link is copied. You can paste it into a message.",
+    "failed": "That did not work. Please try again."
+  },
+  "trips": {
+    "title": "Book a trip",
+    "month": "Club trips in {{month}}",
+    "ahead": "Club trips ahead",
+    "empty": "No trips right now",
+    "emptyText": "New trips show here as soon as the club plans them.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "person": "per person",
+    "seats_one": "Only {{count}} seat left",
+    "seats_other": "{{count}} seats left",
+    "few_one": "Only {{count}} seat left",
+    "few_other": "Only {{count}} seats left",
+    "full": "Full",
+    "going": "You’re going",
+    "about": "About this trip",
+    "date": "Date",
+    "departure": "Departure",
+    "return": "Return",
+    "meeting": "Meeting point",
+    "included": "What’s included",
+    "price": "Price per person",
+    "friends": "Book for family and friends",
+    "friendsText": "Guests must be registered club members. You will add them by member ID.",
+    "book": "Book this trip",
+    "more": "Book for others",
+    "mine": "View my booking",
+    "policy": "Pay now, free cancellation up to 48 hours before departure",
+    "policyLate": "This trip leaves in less than 48 hours, so it can’t be refunded",
+    "left": "This trip has already left."
+  },
+  "tripBook": {
+    "title": "Book trip",
+    "who": "Who is joining?",
+    "whoText": "Select yourself and registered club members",
+    "you": "{{name}} (You)",
+    "member": "Member",
+    "id": "{{relation}} - Member ID {{memberNo}}",
+    "guest": "Guest",
+    "seated": "Has a seat",
+    "add": "Add a registered friend or family member",
+    "placeholder": "E.g. 204530",
+    "field": "Member ID",
+    "verify": "Verify",
+    "note": "Guests must be registered club members",
+    "passengers": "Passengers",
+    "each": "{{count}} x {{price}}",
+    "fee": "Service fee",
+    "total": "Total",
+    "method": "Payment method",
+    "full": "The deposit is mandatory and paid in full at booking",
+    "confirm": "Confirm booking - {{price}}",
+    "nobody": "Select at least one person.",
+    "notFound": "No member of this club has this ID.",
+    "already": "This member already has a seat on this trip.",
+    "listed": "This member is already on the list.",
+    "tooMany": "Only {{count}} seats are left. Select fewer people.",
+    "max": "You can book for up to {{count}} people at once.",
+    "waiting": "We are waiting for your payment. The seats are held for you for 10 minutes.",
+    "card": {
+      "title": "Check your card details",
+      "text": "The card number, expiry date or security code is not valid. Nothing was charged.",
+      "retry": "Edit card details",
+      "leave": "Cancel booking"
+    },
+    "failed": {
+      "title": "Payment was not completed",
+      "text": "The bank did not approve the payment. Nothing was charged and the seats are still held for 10 minutes.",
+      "retry": "Try again",
+      "leave": "Cancel booking"
+    },
+    "expired": {
+      "title": "These seats are no longer held",
+      "text": "The payment did not arrive within 10 minutes. If you did pay, the money goes back to you.",
+      "action": "Book again"
+    },
+    "missing": {
+      "title": "No trip chosen",
+      "text": "Choose a trip first."
+    }
+  },
+  "tripBooked": {
+    "title": "You’re all set",
+    "reference": "Booking reference {{reference}}",
+    "meeting": "Meeting point: {{place}}",
+    "person": "{{name}} • ID {{memberNo}}",
+    "paid": "Total paid {{price}}",
+    "all": "View all trips",
+    "back": "Back to services",
+    "manage": "Your trip",
+    "cancelledTitle": "Trip cancelled",
+    "status": {
+      "PENDING_PAYMENT": "Waiting for payment",
+      "CONFIRMED": "Confirmed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Not paid in time"
+    },
+    "leaves": "Leaves {{day}} at {{time}}",
+    "finish": "Finish the payment",
+    "cancel": "Cancel booking",
+    "details": "Trip details",
+    "sheet": "Cancel this trip?",
+    "keep": "Keep booking",
+    "unpaid": "Nothing was paid yet.",
+    "refundAll": "You get {{price}} back, because the trip leaves in more than 48 hours.",
+    "refundNone": "The trip leaves in less than 48 hours, so the {{price}} can’t be returned.",
+    "refund": "{{price}} goes back to the way you paid. Your bank may need a few days.",
+    "noRefund": "The {{price}} was not returned, because the trip left in less than 48 hours.",
+    "expired": "The payment did not arrive in time, so the seats are free again."
   }
 }

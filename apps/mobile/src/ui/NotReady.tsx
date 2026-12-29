@@ -2,7 +2,7 @@ import { MessageState, type IconName } from '@sportex/ui';
 import { useTranslation } from 'react-i18next';
 import { Screen } from './Screen';
 
-type Feature = 'visitors' | 'trips' | 'recovery';
+type Feature = 'recovery';
 
 /** Holds the place of a feature that a later phase builds. */
 export function NotReady({ feature, icon }: { feature: Feature; icon: IconName }) {

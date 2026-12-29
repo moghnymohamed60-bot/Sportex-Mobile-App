@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
+import jsQR from 'jsqr';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -8,6 +9,7 @@ import {
   FilterChip,
   ListRow,
   MessageState,
+  QrCode,
   SuccessScreen,
   TabBar,
   TextField,
@@ -130,4 +132,25 @@ test('small chips still have a 44 point target', async () => {
   await show(<FilterChip label="All" selected onPress={() => {}} />);
   const style = StyleSheet.flatten(screen.getByRole('button', { name: 'All' }).props.style);
   expect(style.minHeight).toBeGreaterThanOrEqual(44);
+});
+
+test('a scanner can read the drawn QR code', async () => {
+  const code = 'SPX-7K2M-9QHD-4TXA-B8RN';
+  await show(<QrCode value={code} size={200} label="Visitor pass" />);
+  const picture = screen.getByLabelText('Visitor pass');
+  const drawing = JSON.stringify(screen.toJSON());
+  const side = Number(/"vbWidth":(\d+)/.exec(drawing)?.[1]);
+  const scale = 4;
+  const width = side * scale;
+  const pixels = new Uint8ClampedArray(width * width * 4).fill(255);
+  for (const [, x, y] of drawing.matchAll(/M(\d+) (\d+)h1v1h-1z/g)) {
+    for (let dy = 0; dy < scale; dy++) {
+      for (let dx = 0; dx < scale; dx++) {
+        const at = ((Number(y) * scale + dy) * width + Number(x) * scale + dx) * 4;
+        pixels.fill(0, at, at + 3);
+      }
+    }
+  }
+  expect(jsQR(pixels, width, width)?.data).toBe(code);
+  expect(picture).toBeOnTheScreen();
 });

@@ -6,7 +6,7 @@ import { colors } from './tokens';
 export type IconName = keyof typeof icons;
 
 /** Icons that point along the reading direction, so they flip in Arabic. */
-const directional: ReadonlySet<IconName> = new Set<IconName>(['back', 'chevron']);
+const directional: ReadonlySet<IconName> = new Set<IconName>(['back', 'chevron', 'return']);
 
 export interface IconProps {
   name: IconName;

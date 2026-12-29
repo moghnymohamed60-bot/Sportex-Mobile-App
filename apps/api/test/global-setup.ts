@@ -2,8 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { createPrismaClient } from '../src/prisma/client.js';
 
 /**
- * Creates a new database for this run from the committed migrations, and drops that
- * same database afterwards. It never touches a database that already existed.
+ * Creates a new database for this run from the committed migrations. Every test file
+ * copies it (see database-per-file.ts). Afterwards this drops the databases of this
+ * run and no other.
  */
 export default async function setup() {
   const server = process.env.TEST_DATABASE_URL ?? 'mysql://root:root@localhost:3306/mysql';
@@ -14,7 +15,14 @@ export default async function setup() {
   const admin = createPrismaClient(server);
   await admin.$executeRawUnsafe(`CREATE DATABASE \`${name}\``);
   const teardown = async () => {
-    await admin.$executeRawUnsafe(`DROP DATABASE \`${name}\``);
+    const mine = await admin.$queryRawUnsafe<{ name: string }[]>(
+      'SELECT schema_name AS name FROM information_schema.schemata WHERE LEFT(schema_name, ?) = ?',
+      name.length,
+      name,
+    );
+    for (const database of mine) {
+      await admin.$executeRawUnsafe(`DROP DATABASE \`${database.name}\``);
+    }
     await admin.$disconnect();
   };
   try {
