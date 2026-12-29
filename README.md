@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 8 of 10 (coach area) is done. The member app and the coach app work: training plan, attendance, players, match analytics, injury reports and match results. The web console is next. Until it exists, a doctor can't read reports in a screen, a club admin answers requests, and the gate checks passes, through the API (`/admin/...` and `/gate/...` in the API documentation).
+Status: phase 9 of 10 is done. The member app, the coach app and the web console for doctors, club admins and gate staff work. An injury goes from the coach to the doctor, to the player's My Recovery and back to training. Phase 10, hardening, is next.
 
 ## Run it
 
@@ -12,10 +12,11 @@ You need Docker.
 docker compose up --build
 ```
 
-This starts MySQL, applies the migrations, creates the demo club and starts the API.
+This starts MySQL, applies the migrations, creates the demo club and starts the API and the staff console.
 
 | What              | Where                               |
 | ----------------- | ----------------------------------- |
+| Staff console     | http://localhost:3001               |
 | API health        | http://localhost:3000/api/v1/health |
 | API documentation | http://localhost:3000/api/docs      |
 | Emails sent       | http://localhost:8025               |
@@ -34,6 +35,24 @@ pnpm --filter @sportex/api db:migrate
 pnpm --filter @sportex/api db:seed
 pnpm --filter @sportex/api start
 ```
+
+## Staff console
+
+```sh
+pnpm --filter @sportex/console dev
+```
+
+Open http://localhost:3001. Doctors get the injury inbox and recovery plans. Club admins get requests, memberships, visitors, courts, trips and news. Gate staff get the pass check. Members and coaches are sent to the mobile app.
+
+The browser never sees a login token: the console keeps it in a cookie that scripts can't read, and calls the API itself. The camera needs HTTPS or `localhost`. A pass can also be typed in.
+
+| Variable             | Use                                                                         |
+| -------------------- | --------------------------------------------------------------------------- |
+| `CONSOLE_URL`        | Address staff open. Requests from any other address are refused. Use HTTPS. |
+| `API_URL`            | Address of the API as the console reaches it, such as `http://api:3000`.    |
+| `S3_PUBLIC_ENDPOINT` | Address of the file storage, so that pictures and papers may show.          |
+
+In production, put the console behind a proxy that sets `X-Forwarded-For` itself, and set `TRUST_PROXY` for the API. Run one copy of the console: it holds token renewals in memory, and two copies could log someone out.
 
 ## Mobile app
 
@@ -69,22 +88,32 @@ pnpm test
 
 The tests need the servers from `docker compose up -d mysql storage`. Each run creates its own database and drops it afterwards.
 
+The browser tests use the console as the club's staff would, and need a fresh demo club:
+
+```sh
+docker compose down --volumes   # deletes the local demo data
+docker compose up --build --detach --wait console
+pnpm --filter @sportex/console exec playwright install chromium
+pnpm --filter @sportex/console e2e
+```
+
 ## API settings
 
 `apps/api/.env.example` lists them all. These matter in production:
 
-| Variable                | Use                                                             |
-| ----------------------- | --------------------------------------------------------------- |
-| `JWT_SECRET`            | Signs logins. Use a long random value and keep it secret.       |
-| `SMTP_URL`, `MAIL_FROM` | Mail server and sender.                                         |
-| `APP_URL`               | Address that reset links open. Use HTTPS.                       |
-| `API_URL`               | Address of this API for phones and Paymob. Use HTTPS.           |
-| `PAYMENT_PROVIDER`      | `paymob` in production. `mock` is refused there.                |
-| `PAYMOB_*`              | Keys and integration ids from the Paymob dashboard, see below.  |
-| `CORS_ORIGINS`          | Web addresses that may call the API, separated by commas.       |
-| `TRUST_PROXY`           | Number of proxies in front of the API, for correct rate limits. |
-| `CLAMAV_URL`            | ClamAV virus scanner, such as `tcp://clamav:3310`. Required.    |
-| `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.   |
+| Variable                | Use                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `JWT_SECRET`            | Signs logins. Use a long random value and keep it secret.                                                  |
+| `SMTP_URL`, `MAIL_FROM` | Mail server and sender.                                                                                    |
+| `APP_URL`               | Address that reset links open. Use HTTPS.                                                                  |
+| `API_URL`               | Address of this API for phones and Paymob. Use HTTPS.                                                      |
+| `PAYMENT_PROVIDER`      | `paymob` in production. `mock` is refused there.                                                           |
+| `PAYMOB_*`              | Keys and integration ids from the Paymob dashboard, see below.                                             |
+| `CORS_ORIGINS`          | Web addresses that may call the API, separated by commas.                                                  |
+| `CONSOLE_URL`           | Address of the staff console, for reset links. Use HTTPS.                                                  |
+| `TRUST_PROXY`           | Proxies in front of the API, for correct rate limits: how many, or their addresses, such as `uniquelocal`. |
+| `CLAMAV_URL`            | ClamAV virus scanner, such as `tcp://clamav:3310`. Required.                                               |
+| `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.                                              |
 
 Paymob needs `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_CARD_INTEGRATION_ID` and `PAYMOB_WALLET_INTEGRATION_ID`. The API gives Paymob its webhook address with each payment, so `API_URL` must be reachable from the internet.
 
@@ -92,7 +121,7 @@ Paymob needs `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PA
 
 The demo club has data for 5 to 11 December 2026. `DEMO_NOW` makes the club screens show that week. Logins, codes and account deletion always use the real time. Remove it to use today's date. It is refused in production.
 
-The password is `Sportex#2026`, or the value of `SEED_PASSWORD`. Doctors, admins and gate staff can log in, but the app sends them to the web console, which is not built yet.
+The password is `Sportex#2026`, or the value of `SEED_PASSWORD`. Doctors, admins and gate staff use the web console, everyone else the app.
 
 | Role                       | Email                            |
 | -------------------------- | -------------------------------- |
@@ -111,8 +140,9 @@ To try sign-up, use member ID `204540`, born 2 October 1998, with `laila.mostafa
 
 ```
 apps/api          NestJS API, Prisma schema, migrations and demo seed
+apps/console      Next.js console for doctors, club admins and the gate
 apps/mobile       Expo app for members and coaches
-packages/shared   Error codes and helpers shared by the API and the apps
+packages/shared   Error codes and helpers shared by the API, the app and the console
 packages/ui       Design tokens and shared mobile components
 docs/decisions.md Choices that differ from the brief or from Figma
 ```

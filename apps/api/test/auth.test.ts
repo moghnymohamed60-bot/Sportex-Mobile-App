@@ -56,6 +56,7 @@ it('logs in with one form and reports the role from the account', async () => {
   expect(loginResponseSchema.parse(coach.body).user).toMatchObject({
     role: 'COACH',
     fullName: 'Ahmed Samir',
+    staffNo: 'STF-001',
     teamName: 'Basketball U16',
     memberType: null,
   });
@@ -166,6 +167,16 @@ it('resets the password once with the emailed link and ends open sessions', asyn
   await post('refresh', { refreshToken: session.refreshToken }).expect(401);
   await post('login', { email, password }).expect(401);
   await post('login', { email, password: 'New#Pass1' }).expect(200);
+});
+
+it('sends staff of the web console a link to the console', async () => {
+  const email = 'nour.hassan@doctor.gezira.club';
+  await caller()('forgot-password', { email }).expect(202);
+  await vi.waitFor(() =>
+    expect(emails.find((item) => item.to === email)?.text).toContain(
+      'https://console.test/reset-password?token=',
+    ),
+  );
 });
 
 it('answers a reset request the same way for an unknown email and sends nothing', async () => {

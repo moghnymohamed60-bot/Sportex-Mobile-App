@@ -8,7 +8,9 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useClubTime } from '../../../../src/lib/club-time';
 import { longDate } from '../../../../src/lib/dates';
 import { queries } from '../../../../src/lib/queries';
-import { savePassPdf, sharePass } from '../../../../src/lib/share-pass';
+import { passHtml } from '../../../../src/lib/pass-html';
+import { printPdf } from '../../../../src/lib/print-pdf';
+import { sharePass } from '../../../../src/lib/share-pass';
 import { dots } from '../../../../src/lib/text';
 import { CancelVisit, useLongDay } from '../../../../src/member/visits';
 import { Fact } from '../../../../src/ui/Fact';
@@ -44,7 +46,9 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
   const share = useMutation({
     mutationFn: () => sharePass(t('pass.message', { date: shortDay, url: pass.shareUrl })),
   });
-  const pdf = useMutation({ mutationFn: () => savePassPdf(pass.shareUrl) });
+  const pdf = useMutation({
+    mutationFn: () => passHtml(pass.shareUrl).then((html) => printPdf(html, t('visit.title'))),
+  });
   const { fullName, memberNo } = visitor.invitedBy;
   const valid = t('pass.valid', { date: shortDay });
   const code = t('pass.code', { code: pass.code });

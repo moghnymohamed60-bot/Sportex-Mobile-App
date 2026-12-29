@@ -50,6 +50,9 @@ import {
   membershipSwitchSchema,
   renewalOptionsSchema,
   renewalSchema,
+  switchReviewDetailSchema,
+  switchReviewPageSchema,
+  switchReviewSchema,
   type CreateRenewalInput,
   type PayRenewalInput,
   type UploadDocumentInput,
@@ -81,7 +84,43 @@ import {
   type CreateTripBookingInput,
   type FindPassengerInput,
 } from './trips.js';
-import { visitorListSchema, visitorSchema, type CreateVisitorInput } from './visitors.js';
+import {
+  gateVisitSchema,
+  visitorListSchema,
+  visitorReviewPageSchema,
+  visitorReviewSchema,
+  visitorSchema,
+  type CreateVisitorInput,
+  type VisitorReviewQuery,
+} from './visitors.js';
+import {
+  adminCourtSchema,
+  adminCourtsSchema,
+  adminOverviewSchema,
+  adminPlanSchema,
+  adminPlansSchema,
+  adminTripSchema,
+  adminTripsSchema,
+  deskRenewalsSchema,
+  gateEntriesSchema,
+  postedNewsSchema,
+  type DenyVisitorInput,
+  type PostNewsInput,
+  type SaveCourtInput,
+  type SavePlanInput,
+  type SaveTripInput,
+} from './admin.js';
+import {
+  casePageSchema,
+  doctorDeskSchema,
+  injuryReportSchema,
+  medicalCaseSchema,
+  recoverySchema,
+  type CaseQuery,
+  type ClearanceStatus,
+  type PlanDraft,
+  type SaveDiagnosisInput,
+} from './medical.js';
 import {
   clubListSchema,
   signupMemberSchema,
@@ -92,10 +131,13 @@ import {
 } from './signup.js';
 import {
   joinOptionsSchema,
+  registrationReviewPageSchema,
   registrationSchema,
   sportListSchema,
   sportTeamsSchema,
   type CreateRegistrationInput,
+  type ReviewInput,
+  type ReviewQuery,
 } from './sports.js';
 
 export class ApiError extends Error {
@@ -388,6 +430,122 @@ export function createApiClient({
         request('GET', `/coach/matches/${encodeURIComponent(id)}`, coachMatchSchema),
       recordResult: (id: string, input: RecordResultInput) =>
         request('PUT', `/coach/matches/${encodeURIComponent(id)}/result`, resultSavedSchema, input),
+    },
+    recovery: {
+      get: (member?: string) => request('GET', `/recovery${query({ member })}`, recoverySchema),
+      acknowledge: (plan: string) =>
+        command('POST', `/recovery/plans/${encodeURIComponent(plan)}/acknowledge`),
+      task: (plan: string, index: number, done: number) =>
+        command('PUT', `/recovery/plans/${encodeURIComponent(plan)}/tasks/${index}`, { done }),
+      ask: (plan: string, question: string) =>
+        command('POST', `/recovery/plans/${encodeURIComponent(plan)}/questions`, { question }),
+    },
+    doctor: {
+      desk: () => request('GET', '/doctor/desk', doctorDeskSchema),
+      cases: (state: CaseQuery['state'], cursor?: string) =>
+        request('GET', `/doctor/cases${query({ state, cursor })}`, casePageSchema),
+      report: (id: string) =>
+        request('GET', `/doctor/reports/${encodeURIComponent(id)}`, injuryReportSchema),
+      start: (report: string) =>
+        request('POST', `/doctor/reports/${encodeURIComponent(report)}/case`, medicalCaseSchema),
+      case: (id: string) =>
+        request('GET', `/doctor/cases/${encodeURIComponent(id)}`, medicalCaseSchema),
+      diagnose: (id: string, input: SaveDiagnosisInput) =>
+        request(
+          'PUT',
+          `/doctor/cases/${encodeURIComponent(id)}/diagnosis`,
+          medicalCaseSchema,
+          input,
+        ),
+      saveDraft: (id: string, input: PlanDraft) =>
+        request('PUT', `/doctor/cases/${encodeURIComponent(id)}/plan`, medicalCaseSchema, input),
+      sendPlan: (id: string, input: PlanDraft) =>
+        request(
+          'POST',
+          `/doctor/cases/${encodeURIComponent(id)}/plan/send`,
+          medicalCaseSchema,
+          input,
+        ),
+      setClearance: (id: string, status: ClearanceStatus) =>
+        request('POST', `/doctor/cases/${encodeURIComponent(id)}/clearance`, medicalCaseSchema, {
+          status,
+        }),
+      answer: (question: string, answer: string) =>
+        command('POST', `/doctor/questions/${encodeURIComponent(question)}/answer`, { answer }),
+    },
+    admin: {
+      overview: () => request('GET', '/admin/overview', adminOverviewSchema),
+      registrations: (status: ReviewQuery['status'], cursor?: string) =>
+        request(
+          'GET',
+          `/admin/registrations${query({ status, cursor })}`,
+          registrationReviewPageSchema,
+        ),
+      reviewRegistration: (id: string, input: ReviewInput) =>
+        request(
+          'POST',
+          `/admin/registrations/${encodeURIComponent(id)}/review`,
+          registrationSchema,
+          input,
+        ),
+      visitors: (status: VisitorReviewQuery['status'], cursor?: string) =>
+        request('GET', `/admin/visitors${query({ status, cursor })}`, visitorReviewPageSchema),
+      reviewVisitor: (id: string, input: ReviewInput) =>
+        request(
+          'POST',
+          `/admin/visitors/${encodeURIComponent(id)}/review`,
+          visitorReviewSchema,
+          input,
+        ),
+      switches: (status: ReviewQuery['status'], cursor?: string) =>
+        request(
+          'GET',
+          `/admin/switch-requests${query({ status, cursor })}`,
+          switchReviewPageSchema,
+        ),
+      switchRequest: (id: string) =>
+        request(
+          'GET',
+          `/admin/switch-requests/${encodeURIComponent(id)}`,
+          switchReviewDetailSchema,
+        ),
+      reviewSwitch: (id: string, input: ReviewInput) =>
+        request(
+          'POST',
+          `/admin/switch-requests/${encodeURIComponent(id)}/review`,
+          switchReviewSchema,
+          input,
+        ),
+      renewals: () => request('GET', '/admin/renewals', deskRenewalsSchema),
+      renewalReceived: (id: string) =>
+        command('POST', `/admin/renewals/${encodeURIComponent(id)}/received`),
+      courts: () => request('GET', '/admin/courts', adminCourtsSchema),
+      saveCourt: (id: string | null, input: SaveCourtInput) =>
+        id
+          ? request('PUT', `/admin/courts/${encodeURIComponent(id)}`, adminCourtSchema, input)
+          : request('POST', '/admin/courts', adminCourtSchema, input),
+      plans: () => request('GET', '/admin/plans', adminPlansSchema),
+      savePlan: (id: string | null, input: SavePlanInput) =>
+        id
+          ? request('PUT', `/admin/plans/${encodeURIComponent(id)}`, adminPlanSchema, input)
+          : request('POST', '/admin/plans', adminPlanSchema, input),
+      trips: () => request('GET', '/admin/trips', adminTripsSchema),
+      saveTrip: (id: string | null, input: SaveTripInput) =>
+        id
+          ? request('PUT', `/admin/trips/${encodeURIComponent(id)}`, adminTripSchema, input)
+          : request('POST', '/admin/trips', adminTripSchema, input),
+      cancelTrip: (id: string) =>
+        request('POST', `/admin/trips/${encodeURIComponent(id)}/cancel`, adminTripSchema),
+      postNews: (input: PostNewsInput) =>
+        request('POST', '/admin/announcements', postedNewsSchema, input),
+      removeNews: (id: string) =>
+        command('DELETE', `/admin/announcements/${encodeURIComponent(id)}`),
+    },
+    gate: {
+      check: (code: string) => request('POST', '/gate/passes/check', gateVisitSchema, { code }),
+      enter: (code: string) => request('POST', '/gate/passes/enter', gateVisitSchema, { code }),
+      deny: (input: DenyVisitorInput) => command('POST', '/gate/passes/deny', input),
+      entries: () => request('GET', '/gate/entries', gateEntriesSchema),
     },
     pushTokens: {
       add: (input: PushTokenInput) => command('PUT', '/push-tokens', input),

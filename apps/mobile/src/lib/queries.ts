@@ -130,6 +130,13 @@ export const queries = {
         staleTime: 0,
       }),
   },
+  // The doctor may answer or clear the player at any moment.
+  recovery: (member?: string) =>
+    queryOptions({
+      queryKey: ['recovery', member ?? null],
+      queryFn: () => api.recovery.get(member),
+      staleTime: 0,
+    }),
   settings: queryOptions({ queryKey: ['settings'], queryFn: api.settings.get }),
   club: queryOptions({ queryKey: ['club'], queryFn: api.club }),
   announcement: (id: string) =>

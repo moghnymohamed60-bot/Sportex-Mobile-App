@@ -482,6 +482,25 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     },
   });
 
+  // Requests for today, so that the console and the gate have something to do.
+  await tx.visitorInvite.createMany({
+    data: (
+      [
+        ['Karim Sameh Fouad', '1995-02-03', '18:30'],
+        ['Nada Hesham', '1999-07-21', '19:05'],
+        ['Sherif Gamal', '1988-11-12', '20:40'],
+      ] as const
+    ).map(([visitorName, born, asked], index) => ({
+      clubId,
+      memberId: omar.id,
+      reference: `VIS-2612-000${index + 1}`,
+      visitorName,
+      visitorBirthDate: day(born),
+      visitDate: day('2026-12-05'),
+      createdAt: zonedToUtc('2026-12-04', asked),
+    })),
+  });
+
   // Medical. The coach screens keep Haya cleared, so the open case is Zeina's.
   const zeina = player('Zeina Mahmoud');
   const report = await tx.injuryReport.create({
@@ -496,6 +515,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       description:
         'Zeina landed on another player’s foot after a rebound. The right ankle is swelling.',
       happenedAt: zonedToUtc('2026-12-04', '16:40'),
+      createdAt: zonedToUtc('2026-12-04', '16:55'),
     },
   });
   const zeinaCase = await tx.medicalCase.create({
@@ -506,6 +526,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       doctorId: doctor.id,
       diagnosis: 'Right ankle sprain, grade 2',
       severity: 'Moderate',
+      createdAt: zonedToUtc('2026-12-04', '18:00'),
     },
   });
   await tx.clearance.create({
@@ -526,21 +547,21 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       title: 'Right ankle sprain • grade 2',
       summary:
         'The ligaments on the outside of your ankle were stretched. This is common in basketball and usually heals well with rest and the right exercises.',
-      startsOn: day('2026-12-06'),
-      returnOn: day('2026-12-27'),
-      sentAt: zonedToUtc('2026-12-06', '10:20'),
+      startsOn: day('2026-12-05'),
+      returnOn: day('2026-12-26'),
+      sentAt: zonedToUtc('2026-12-04', '20:15'),
       sections: {
         roadmap: [
-          { title: 'Rest & protect', from: '2026-12-06', to: '2026-12-12' },
-          { title: 'Rehab exercises', from: '2026-12-13', to: '2026-12-22' },
-          { title: 'Back to training', from: '2026-12-23' },
+          { title: 'Rest & protect', from: '2026-12-05', to: '2026-12-11' },
+          { title: 'Rehab exercises', from: '2026-12-12', to: '2026-12-21' },
+          { title: 'Back to training', from: '2026-12-22' },
         ],
         treatment: [
           { title: 'Wear the compression bandage', note: 'When you are walking around' },
           { title: 'Keep your foot raised', note: 'When sitting or lying down' },
           { title: 'Ice the ankle', note: '15 minutes', timesPerDay: 3 },
           { title: 'Take pain relief only as advised', note: 'Ask the medical desk if unsure' },
-          { title: 'Gentle ankle movements', unlocksOn: '2026-12-09' },
+          { title: 'Gentle ankle movements', unlocksOn: '2026-12-08' },
         ],
         canDo: [
           'Go to school as normal',
@@ -555,7 +576,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
           'Hot baths in the first 3 days',
         ],
         checkUp: {
-          at: '2026-12-20T09:00:00Z',
+          at: '2026-12-19T09:00:00Z',
           place: 'Club medical room',
           note: 'Bring your bandage and any questions. The doctor will decide if you can start training again.',
         },
@@ -781,7 +802,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       title: 'Your recovery plan is ready',
       body: 'Dr. Nour Hassan sent your diagnosis and plan',
       deepLink: '/recovery',
-      createdAt: zonedToUtc('2026-12-06', '10:20'),
+      createdAt: zonedToUtc('2026-12-04', '20:15'),
     },
   });
 }

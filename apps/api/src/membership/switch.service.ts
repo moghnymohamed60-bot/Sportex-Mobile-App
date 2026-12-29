@@ -193,6 +193,7 @@ export class SwitchService implements OnApplicationBootstrap, OnApplicationShutd
         ...notice,
         title: 'New request to become a main member',
         body: `${member.fullName}, ${reference}`,
+        deepLink: '/admin/memberships?tab=switches',
       });
     }
     return this.state(actor);

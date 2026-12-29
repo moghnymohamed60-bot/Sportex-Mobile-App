@@ -96,7 +96,7 @@
 - **"Share link" opens a small web page with the pass**, because a visitor has no account. The page closes once the pass is used, cancelled or out of date. "Download PDF" prints the same page.
 - **Invitations that ran out** show "The day has passed". Figma has no such state.
 - **Earlier invitations are listed below the form.** In Figma only a notification leads back to them.
-- **The gate and the approval have no screens yet.** The brief moves them to the console. Until then they are API calls for the `GATE` and `ADMIN` roles.
+- **The gate and the approval are in the staff console**, as the brief asks.
 - **Trip seats are held for 10 minutes** while the member pays. A new try replaces the member's own unpaid one.
 - **A trip can be cancelled until it leaves, with the money back up to 48 hours before.** Figma promises free cancellation without a screen for it, so "Your trip" is new.
 - **Guests appear as "Omar K."**, so that nobody can look up full names by trying numbers.
@@ -117,6 +117,24 @@
 - **A result can be recorded before the match**, as in Figma, after a question. Tapping a result corrects it, and the players get a notice that starts with "Corrected".
 - **Pain levels take two rows and the rating dots are further apart** than in Figma, so that each is 44 points wide.
 - **Log out asks first.** In Figma it is one tap, next to the name.
+
+## Medical flow
+
+- **A parent of a player under 18 sees My Recovery** and can confirm it, as the brief asks. From 18 on, only the player does.
+- **Every read of a report, case, plan or paper is written to `audit_logs`.** For that reason these pages don't refresh by themselves.
+- **"Change time" on the check-up asks the doctor.** There is no calendar of free medical hours to choose from.
+- **The calendar entry for a check-up names the doctor, not the injury**, because other people can see a phone's calendar.
+- **Clearing a player closes the case.** The coach sees Cleared, and the player keeps the diagnosis and the dates in the list of past injuries.
+
+## Staff console
+
+- **Only tabs that work are shown.** The desktop Figma also has Upload & Advice, Medical Reports, equipment, sessions, reports, blood type and allergies. The brief does not ask for them, and health data that nobody needs should not be collected.
+- **"Reports this month" became "Questions"**, because an open question is something the doctor can act on.
+- **There is no role to choose at login.** The account decides it.
+- **Announcements have no photo upload.** The brief asks for announcements only.
+- **A refusal needs a reason where the member has to do something about it.** The member reads it.
+- **A password is changed through the reset email.** The console has no settings page.
+- **The demo club starts with three visitor requests for today**, so the gate can be tried at once.
 
 ## How the data works
 

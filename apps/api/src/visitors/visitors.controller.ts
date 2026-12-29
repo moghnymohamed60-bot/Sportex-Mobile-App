@@ -2,10 +2,12 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Res } from
 import { Throttle } from '@nestjs/throttler';
 import {
   createVisitorSchema,
+  denyVisitorSchema,
   gateCodeSchema,
   reviewSchema,
   visitorReviewQuerySchema,
   type CreateVisitorInput,
+  type DenyVisitorInput,
   type GateCodeInput,
   type ReviewInput,
   type VisitorReviewQuery,
@@ -74,21 +76,32 @@ export class VisitorReviewController {
 }
 
 @Roles('GATE', 'ADMIN')
-@Controller('gate/passes')
+@Controller('gate')
 export class GateController {
   constructor(@Inject(VisitorsService) private readonly visitors: VisitorsService) {}
 
   /** Shows who the pass is for. It can still be used after this. */
   @HttpCode(200)
-  @Post('check')
+  @Post('passes/check')
   check(@CurrentActor() actor: Actor, @Body(new ZodPipe(gateCodeSchema)) { code }: GateCodeInput) {
     return this.visitors.check(actor, code);
   }
 
   @HttpCode(200)
-  @Post('enter')
+  @Post('passes/enter')
   enter(@CurrentActor() actor: Actor, @Body(new ZodPipe(gateCodeSchema)) { code }: GateCodeInput) {
     return this.visitors.enter(actor, code);
+  }
+
+  @HttpCode(204)
+  @Post('passes/deny')
+  deny(@CurrentActor() actor: Actor, @Body(new ZodPipe(denyVisitorSchema)) body: DenyVisitorInput) {
+    return this.visitors.deny(actor, body);
+  }
+
+  @Get('entries')
+  entries(@CurrentActor() actor: Actor) {
+    return this.visitors.entries(actor);
   }
 }
 

@@ -34,7 +34,11 @@ const statusByCode: Record<ErrorCode, number> = {
 };
 
 export class ApiException extends HttpException {
-  constructor(code: ErrorCode, message: string, fields?: Record<string, string>) {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    fields?: Record<string, string>,
+  ) {
     const body: ApiErrorBody = fields ? { code, message, fields } : { code, message };
     super(body, statusByCode[code]);
   }

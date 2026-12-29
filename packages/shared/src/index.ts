@@ -10,5 +10,7 @@ export * from './family.js';
 export * from './visitors.js';
 export * from './trips.js';
 export * from './coach.js';
+export * from './medical.js';
+export * from './admin.js';
 export * from './client.js';
 export * from './teams.js';

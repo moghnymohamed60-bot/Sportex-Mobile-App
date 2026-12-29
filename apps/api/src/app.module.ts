@@ -2,6 +2,9 @@ import { type DynamicModule, type ExecutionContext, Module } from '@nestjs/commo
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AdminController } from './admin/admin.controller.js';
+import { FacilitiesService } from './admin/facilities.service.js';
+import { OverviewService } from './admin/overview.service.js';
 import { AccessGuard } from './auth/access.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
@@ -23,6 +26,10 @@ import { EmailService, SmtpEmailService } from './email/email.service.js';
 import { FamilyController } from './family/family.controller.js';
 import { FamilyService } from './family/family.service.js';
 import { HealthController } from './health/health.controller.js';
+import { DoctorService } from './medical/doctor.service.js';
+import { DoctorController, RecoveryController } from './medical/medical.controller.js';
+import { MedicalNotices } from './medical/medical-notices.js';
+import { RecoveryService } from './medical/recovery.service.js';
 import { AccountService } from './member/account.service.js';
 import { HomeService } from './member/home.service.js';
 import { MemberContext } from './member/member-context.js';
@@ -113,6 +120,9 @@ export class AppModule {
         PassPageController,
         TripsController,
         CoachController,
+        DoctorController,
+        RecoveryController,
+        AdminController,
         // Before the payment routes, so that the demo page is found first.
         ...(paymob ? [] : [DemoPaymentController]),
         PaymentsController,
@@ -160,6 +170,11 @@ export class AppModule {
         AttendanceService,
         PlayersService,
         ResultsService,
+        MedicalNotices,
+        DoctorService,
+        RecoveryService,
+        OverviewService,
+        FacilitiesService,
       ],
     };
   }

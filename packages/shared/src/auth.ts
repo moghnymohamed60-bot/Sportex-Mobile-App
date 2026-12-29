@@ -40,6 +40,8 @@ export const sessionUserSchema = z.object({
   club: z.object({ id: z.string(), name: z.string(), timezone: z.string() }),
   /** Main or Affiliate for a member, null for staff. */
   memberType: z.enum(['MAIN', 'AFFILIATE']).nullable(),
+  /** Null for a member. */
+  staffNo: z.string().nullable(),
   /** The first team a coach runs, shown on the login screen. */
   teamName: z.string().nullable(),
 });

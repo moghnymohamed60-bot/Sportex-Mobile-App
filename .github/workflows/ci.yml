@@ -35,3 +35,22 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+
+  # The whole system from docker-compose.yml, used in a browser as the club's staff would.
+  console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sportex/shared build
+      - run: docker compose up --build --detach --wait console
+      - run: pnpm --filter @sportex/console exec playwright install --with-deps chromium
+      - run: pnpm --filter @sportex/console e2e
+      - if: failure()
+        run: docker compose logs --tail 200 api console
