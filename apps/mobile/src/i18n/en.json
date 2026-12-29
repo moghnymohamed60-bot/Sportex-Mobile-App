@@ -13,7 +13,10 @@
     "hidePassword": "Hide password",
     "viewAll": "View all",
     "more": "Show more",
-    "and": "{{first}} and {{last}}"
+    "and": "{{first}} and {{last}}",
+    "money": "EGP {{amount}}",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours"
   },
   "states": {
     "error": {
@@ -138,7 +141,9 @@
     "CODE_INVALID": "That code is not right. Check it and try again.",
     "CODE_EXPIRED": "This code no longer works. Request a new one.",
     "PASSWORD_WRONG": "That password is not right. Please try again.",
-    "FILE_INVALID": "Use a JPG, PNG or WebP photo of up to 5 MB."
+    "FILE_INVALID": "Use a JPG, PNG or WebP photo of up to 5 MB.",
+    "SLOT_TAKEN": "Somebody has just booked this time. Please choose another one.",
+    "CONFLICT": "This has just changed. Go back and look again."
   },
   "signup": {
     "title": "Create your account",
@@ -529,13 +534,154 @@
   "notReady": {
     "title": "Not ready yet",
     "message": "This part of the app is still being built.",
-    "book": "Book a court",
     "register": "Join a sport",
     "visitors": "Visitor pass",
     "membership": "Membership",
     "family": "Family membership",
     "trips": "Club trips",
-    "recovery": "My recovery",
-    "payments": "Payments"
+    "recovery": "My recovery"
+  },
+  "book": {
+    "title": "Book facilities",
+    "all": "All courts",
+    "empty": "No courts open for booking",
+    "emptyText": "The club opens courts here when they can be booked.",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "perHour": "{{price}} / hour",
+    "viewTimes": "View times",
+    "viewTimesOf": "View times for {{court}}",
+    "openGames": "Open games",
+    "openGamesText": "Games that still need players",
+    "host": "Hosted by {{name}}",
+    "yours": "Your booking",
+    "spots_one": "{{count}} place left",
+    "spots_other": "{{count}} places left",
+    "full": "Full",
+    "join": "Join",
+    "leave": "Leave",
+    "joinOf": "Join the game on {{court}}, {{when}}",
+    "leaveOf": "Leave the game on {{court}}, {{when}}",
+    "day": "1. Choose a day",
+    "times": "2. Choose times for {{day}}",
+    "available": "Available",
+    "booked": "Booked",
+    "selected": "✓ Selected",
+    "dayFull": "No times are left on this day. Choose another day.",
+    "hint": "Tap a time to select it, and tap it again to remove it. You can choose more than one.",
+    "none": "No time selected",
+    "noneText": "Choose at least one time",
+    "continue": "Continue"
+  },
+  "checkout": {
+    "title": "Confirm booking",
+    "date": "Date",
+    "slots": "Time slots",
+    "bookedBy": "Booked by",
+    "who": "{{name}} • ID {{memberNo}}",
+    "players": "Players",
+    "total": "Total",
+    "totalValue": "{{price}} ({{hours}} h)",
+    "each": "Each player",
+    "about": "about {{price}}",
+    "payment": "Payment",
+    "deposit": "Deposit now: {{price}}",
+    "rest": "Pay the remaining {{price}} at the club",
+    "restNone": "Nothing more to pay at the club",
+    "CARD": "Bank card",
+    "WALLET": "Mobile wallet",
+    "secure": "You type your card or wallet details on the payment provider’s page. Sportex never sees them.",
+    "more": "Need more players?",
+    "moreText": "Post open spots so other members can join",
+    "spots": "Open spots",
+    "fewer": "One spot fewer",
+    "extra": "One spot more",
+    "cancelFree": "Free cancellation within 10 minutes",
+    "pay": "Pay {{price}} & Confirm",
+    "again": "Open the payment page",
+    "waiting": "We are waiting for your payment. The court is held for you for 10 minutes.",
+    "card": {
+      "title": "Check your card details",
+      "text": "The card number, expiry date or security code is not valid. Nothing was charged.",
+      "retry": "Edit card details",
+      "leave": "Cancel booking"
+    },
+    "failed": {
+      "title": "Payment was not completed",
+      "text": "The bank did not approve the payment. Nothing was charged and the slot is still held for 10 minutes.",
+      "retry": "Try again",
+      "leave": "Back to times"
+    },
+    "expired": {
+      "title": "This court is no longer held",
+      "text": "The payment did not arrive within 10 minutes. If you did pay, the money goes back to you.",
+      "action": "Choose another time"
+    },
+    "missing": {
+      "title": "No court chosen",
+      "text": "Choose a court and a time first."
+    }
+  },
+  "booked": {
+    "title": "Your court is booked",
+    "money": "Deposit {{deposit}} paid  •  {{rest}} due at the club",
+    "paid": "{{deposit}} paid",
+    "manage": "Manage booking"
+  },
+  "booking": {
+    "title": "Booking details",
+    "cancelledTitle": "Booking cancelled",
+    "status": {
+      "CONFIRMED": "Confirmed booking",
+      "PENDING_PAYMENT": "Waiting for payment",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Not booked"
+    },
+    "when": "{{day}} • {{hours}} booked",
+    "money": "Deposit {{deposit}} paid • {{rest}} due at the club",
+    "unpaid": "Deposit {{deposit}} not paid",
+    "expiredText": "The payment did not arrive in time, so the court was not booked.",
+    "open_one": "{{count}} open spot for other members",
+    "open_other": "{{count}} open spots for other members",
+    "joined": "Joined: {{names}}",
+    "cancel": "Cancel booking",
+    "back": "Back to services",
+    "finish": "Finish payment",
+    "another": "Book another facility",
+    "sheet": "Cancel this booking?",
+    "keep": "Keep booking",
+    "policy": "Your {{deposit}} deposit is refunded if you cancel at least 24 hours before your slot.",
+    "policySoon": "Your {{deposit}} deposit is refunded, because you paid it less than 10 minutes ago.",
+    "late": "Your slot starts in less than 24 hours, so your {{deposit}} deposit is not refunded.",
+    "nothingPaid": "Nothing has been paid yet.",
+    "original": "Original reservation and payment details · not a new charge",
+    "free": "Your slot is free again.",
+    "refundCARD": "The {{amount}} deposit will be back on your card within 5 working days",
+    "refundWALLET": "The {{amount}} deposit will be back in your mobile wallet within 5 working days",
+    "refundAT_CLUB": "The club gives your {{amount}} deposit back at the desk",
+    "noRefund": "The {{deposit}} deposit is not refunded, because the slot was less than 24 hours away."
+  },
+  "payments": {
+    "title": "Payments",
+    "total": "Total spent",
+    "count_one": "{{count}} payment",
+    "count_other": "{{count}} payments",
+    "since": "since {{month}}",
+    "soFar": "{{month}} so far",
+    "where": "Where it went",
+    "due": "To pay at the club",
+    "recent": "Recent payments",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "empty": "No payments yet",
+    "emptyText": "Your court bookings, renewals and trips will show here.",
+    "purpose": {
+      "ACADEMY": "Sports academy",
+      "RENEWAL": "Membership",
+      "GYM": "Gym",
+      "BOOKING": "Court bookings",
+      "TRIP": "Club trips",
+      "VISITOR": "Visitor invitations"
+    }
   }
 }

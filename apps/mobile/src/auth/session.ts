@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { biometrics } from '../lib/biometrics';
 import { devicePrefs } from '../lib/device-prefs';
 import { phoneCalendar } from '../lib/phone-calendar';
+import { push } from '../lib/push';
 import { queryClient } from '../lib/query-client';
 import { tokenStorage } from './token-storage';
 
@@ -85,6 +86,8 @@ export const useSession = create<SessionState>((set, get) => ({
 
   async signOut() {
     const refreshToken = tokens?.refreshToken;
+    // This phone must stop getting messages meant for the person who leaves.
+    if (tokens) await push.unregister(api.pushTokens.remove);
     await setTokens(null);
     // Best effort. Offline, the token stays valid on the server until it expires.
     if (refreshToken) await api.auth.logout(refreshToken).catch(() => {});

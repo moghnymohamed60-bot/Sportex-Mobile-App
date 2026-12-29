@@ -64,3 +64,11 @@ test('text helpers', () => {
   ]);
   expect([5, 0, -5].map(signed)).toEqual(['+5', '0', '−5']);
 });
+
+test('booked hours in a row become one range', () => {
+  const hour = (at: number) => new Date(Date.UTC(2026, 11, 5, at)).toISOString();
+  expect(cairo.hourRanges([hour(15)])).toBe('5–6 PM');
+  expect(cairo.hourRanges([hour(18), hour(15), hour(16)])).toBe('5–7 PM, 8–9 PM');
+  expect(cairo.hourRanges([hour(9)])).toBe('11 AM–12 PM');
+  expect(cairo.month('2026-09-01')).toBe('Sep');
+});

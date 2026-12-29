@@ -11,7 +11,7 @@ const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Where the seed command stores a story's picture. */
-export const storyImageKey = (name: string) => `demo/${name}.webp`;
+export const imageKey = (name: string) => `demo/${name}.webp`;
 
 /** Fills an empty database with the demo club. Returns false if the demo club already exists. */
 export async function seedDemo(prisma: PrismaClient, password: string): Promise<boolean> {
@@ -563,6 +563,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         name: c.name,
         sport: c.sport,
         surface: c.surface,
+        photoKey: imageKey(c.sport.toLowerCase()),
         players: c.players,
         pricePiastres: egp(c.egp),
         depositPiastres: egp(100),
@@ -588,6 +589,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
             status: 'CONFIRMED',
             startsAt,
             endsAt: new Date(startsAt.getTime() + 3_600_000),
+            hours: [startsAt.toISOString()],
             pricePiastres: egp(c.egp),
             depositPiastres: egp(isHaya ? 300 : 100),
             bookingSlots: { create: { clubId, courtId: court.id, startsAt } },
@@ -662,7 +664,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         title: s.title,
         tag: s.tag,
         body: s.body,
-        imageKey: storyImageKey(s.image),
+        imageKey: imageKey(s.image),
         publishedAt: zonedToUtc(s.published, '10:00'),
       },
     });
@@ -683,6 +685,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     news.set(a.title, id);
   }
   const userId = haya.userId as string;
+  const booking = await tx.booking.findFirstOrThrow({ where: { memberId: haya.id } });
   await tx.notification.createMany({
     data: [
       {
@@ -718,7 +721,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         type: 'BOOKING',
         title: 'Booking confirmed',
         body: 'Padel Court 1, Sat 5 Dec',
-        deepLink: '/payments',
+        deepLink: `/bookings/${booking.id}`,
         createdAt: zonedToUtc('2026-11-18', '12:00'),
         readAt: zonedToUtc('2026-11-18', '13:00'),
       },

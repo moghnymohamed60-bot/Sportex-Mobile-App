@@ -68,10 +68,23 @@ it('refuses to start without a MySQL url', () => {
   expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
 });
 
-it('refuses the development secret and plain HTTP links in production', () => {
-  const env = { ...testEnv, NODE_ENV: 'production', DATABASE_URL: 'mysql://a:b@db/c' };
+it('refuses the development secret, plain HTTP and demo payments in production', () => {
+  const env = {
+    ...testEnv,
+    NODE_ENV: 'production',
+    DATABASE_URL: 'mysql://a:b@db/c',
+    PAYMENT_PROVIDER: 'paymob',
+    PAYMOB_SECRET_KEY: 'a',
+    PAYMOB_PUBLIC_KEY: 'b',
+    PAYMOB_HMAC_SECRET: 'c',
+    PAYMOB_CARD_INTEGRATION_ID: '1',
+    PAYMOB_WALLET_INTEGRATION_ID: '2',
+  };
   expect(() => loadConfig(env)).not.toThrow();
   expect(() => loadConfig({ ...env, JWT_SECRET: `dev-only-${'x'.repeat(30)}` })).toThrow(/JWT/);
   expect(() => loadConfig({ ...env, APP_URL: 'http://app.test' })).toThrow(/APP_URL/);
+  expect(() => loadConfig({ ...env, API_URL: 'http://api.test' })).toThrow(/API_URL/);
+  expect(() => loadConfig({ ...env, PAYMENT_PROVIDER: 'mock' })).toThrow(/PAYMENT_PROVIDER/);
+  expect(() => loadConfig({ ...env, PAYMOB_HMAC_SECRET: '' })).toThrow(/PAYMENT_PROVIDER/);
   expect(() => loadConfig({ ...env, DEMO_NOW: '2026-12-05T09:41:00+02:00' })).toThrow(/DEMO_NOW/);
 });

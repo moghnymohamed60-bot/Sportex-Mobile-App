@@ -9,7 +9,9 @@ import { OtpService } from './auth/otp.service.js';
 import { SignupController } from './auth/signup.controller.js';
 import { SignupService } from './auth/signup.service.js';
 import { Clock } from './common/clock.js';
-import type { Config } from './config.js';
+import { BookingsController } from './bookings/bookings.controller.js';
+import { BookingsService } from './bookings/bookings.service.js';
+import { paymobConfig, type Config } from './config.js';
 import { EmailService, SmtpEmailService } from './email/email.service.js';
 import { HealthController } from './health/health.controller.js';
 import { AccountService } from './member/account.service.js';
@@ -18,6 +20,15 @@ import { MemberContext } from './member/member-context.js';
 import { MemberController, NewsController } from './member/member.controller.js';
 import { NewsService } from './member/news.service.js';
 import { TrainingService } from './member/training.service.js';
+import { NotifierService } from './notifications/notifier.service.js';
+import { PushTokenController } from './notifications/push-token.controller.js';
+import { ExpoPushService, PushService } from './notifications/push.service.js';
+import { DemoPaymentController } from './payments/demo.controller.js';
+import { MockPaymentProvider } from './payments/mock.provider.js';
+import { PaymentProvider } from './payments/payment-provider.js';
+import { PaymentsController } from './payments/payments.controller.js';
+import { PaymentsService } from './payments/payments.service.js';
+import { PaymobProvider } from './payments/paymob.provider.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { S3StorageService, StorageService } from './storage/storage.service.js';
 import { CONFIG } from './tokens.js';
@@ -30,6 +41,7 @@ function membershipOf(context: ExecutionContext) {
 @Module({})
 export class AppModule {
   static register(config: Config): DynamicModule {
+    const paymob = config.PAYMENT_PROVIDER === 'paymob' ? paymobConfig(config) : null;
     return {
       module: AppModule,
       imports: [
@@ -60,6 +72,11 @@ export class AppModule {
         SignupController,
         MemberController,
         NewsController,
+        PushTokenController,
+        BookingsController,
+        // Before the payment routes, so that the demo page is found first.
+        ...(paymob ? [] : [DemoPaymentController]),
+        PaymentsController,
       ],
       providers: [
         { provide: CONFIG, useValue: config },
@@ -67,6 +84,14 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: EmailService, useClass: SmtpEmailService },
         { provide: StorageService, useFactory: () => new S3StorageService(config) },
+        { provide: PushService, useClass: ExpoPushService },
+        {
+          provide: PaymentProvider,
+          useFactory: () =>
+            paymob
+              ? new PaymobProvider(paymob)
+              : new MockPaymentProvider(config.JWT_SECRET, config.API_URL),
+        },
         Clock,
         PrismaService,
         OtpService,
@@ -77,6 +102,9 @@ export class AppModule {
         HomeService,
         TrainingService,
         AccountService,
+        NotifierService,
+        PaymentsService,
+        BookingsService,
       ],
     };
   }

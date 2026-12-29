@@ -19,6 +19,9 @@ export const colors = {
   greyTint: '#E3E7EE',
   /** Bars and dots that carry no text. */
   silver: '#C9D4E3',
+  /** Further shares of a bar chart, beside navy and blue. */
+  olive: '#5F8E17',
+  sky: '#5A8FE8',
   field: '#F6F8FB',
   toggleOff: '#B7C2CE',
   hairline: 'rgba(16, 24, 45, 0.08)',

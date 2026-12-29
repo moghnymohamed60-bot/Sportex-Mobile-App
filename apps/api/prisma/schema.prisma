@@ -262,6 +262,7 @@ model Club {
   courtOpeningHours        CourtOpeningHour[]
   bookings                 Booking[]
   bookingSlots             BookingSlot[]
+  bookingPlayers           BookingPlayer[]
   visitorInvites           VisitorInvite[]
   visitorPasses            VisitorPass[]
   trips                    Trip[]
@@ -353,6 +354,7 @@ model Member {
   medicalCases             MedicalCase[]
   clearances               Clearance[]
   bookings                 Booking[]
+  bookingPlayers           BookingPlayer[]
   visitorInvites           VisitorInvite[]
   tripBookings             TripBooking[]
   payments                 Payment[]
@@ -1087,15 +1089,18 @@ model Booking {
   status          BookingStatus @default(PENDING_PAYMENT)
   pricePiastres   Int           @map("price_piastres")
   depositPiastres Int           @map("deposit_piastres")
+  hours           Json // the start of each booked hour, kept after the slots are released
+  openSpots       Int           @default(0) @map("open_spots") // players the member still looks for
   holdExpiresAt   DateTime?     @map("hold_expires_at") // unpaid holds are released after this time
   cancelledAt     DateTime?     @map("cancelled_at")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
-  club         Club          @relation(fields: [clubId], references: [id], onDelete: Restrict)
-  court        Court         @relation(fields: [courtId], references: [id], onDelete: Restrict)
-  member       Member        @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  club         Club            @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  court        Court           @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  member       Member          @relation(fields: [memberId], references: [id], onDelete: Restrict)
   bookingSlots BookingSlot[]
+  players      BookingPlayer[]
   payments     Payment[]
 
   @@index([clubId])
@@ -1123,6 +1128,25 @@ model BookingSlot {
   @@index([clubId])
   @@index([bookingId])
   @@map("booking_slots")
+}
+
+/// Members who joined somebody else's booking through its open spots.
+model BookingPlayer {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  clubId    String   @map("club_id") @db.Char(36)
+  bookingId String   @map("booking_id") @db.Char(36)
+  memberId  String   @map("member_id") @db.Char(36)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  club    Club    @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  member  Member  @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, memberId])
+  @@index([clubId])
+  @@index([memberId])
+  @@map("booking_players")
 }
 
 model VisitorInvite {
@@ -1236,10 +1260,12 @@ model Payment {
   currency       String         @default("EGP") @db.Char(3)
   method         PaymentMethod
   provider       String         @db.VarChar(30)
+  providerOrder  String?        @map("provider_order") // set when the payment page opens
   providerRef    String?        @map("provider_ref")
   idempotencyKey String         @map("idempotency_key") @db.VarChar(80)
   status         PaymentStatus  @default(PENDING)
   failureCode    String?        @map("failure_code")
+  checkoutUrl    String?        @map("checkout_url") @db.Text
   paidAt         DateTime?      @map("paid_at")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
@@ -1268,6 +1294,7 @@ model Refund {
   reason         String?
   providerRef    String?      @map("provider_ref")
   status         RefundStatus @default(PENDING)
+  attemptedAt    DateTime?    @map("attempted_at") // when the provider was last asked
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 

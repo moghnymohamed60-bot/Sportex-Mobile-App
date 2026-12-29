@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 4 of 10 (member core) is done. Accounts, Home, News, Notifications, Services, Schedule, Dashboard, Standings, Profile and Settings work. Booking, payments, joining a sport, membership, visitor passes, trips, the coach screens and the web console are not built yet.
+Status: phase 5 of 10 (booking and payments) is done. Accounts, the member screens, court booking and Payments work. Joining a sport, membership, visitor passes, trips, the coach screens and the web console are not built yet.
 
 ## Run it
 
@@ -49,6 +49,10 @@ EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/v1 pnpm --filter @sportex/mobil
 
 Pictures come straight from the file storage, so set `S3_PUBLIC_ENDPOINT` to the same computer too, for example `http://192.168.1.10:9000`.
 
+Payment pages open in the phone's browser, so set `API_URL` in `apps/api/.env` to that address as well, for example `http://192.168.1.10:3000`. The demo payment page moves no money. It approves the card that is filled in, and `4000 0000 0000 0002` is declined.
+
+Push messages need an EAS project id in `apps/mobile/app.json` (`extra.eas.projectId`). Without it, messages still arrive in the app's own list.
+
 Password reset links and sign-up codes arrive at http://localhost:8025. Reset links open the app at `APP_URL`.
 
 In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
@@ -72,9 +76,14 @@ The tests need the servers from `docker compose up -d mysql storage`. Each run c
 | `JWT_SECRET`            | Signs logins. Use a long random value and keep it secret.       |
 | `SMTP_URL`, `MAIL_FROM` | Mail server and sender.                                         |
 | `APP_URL`               | Address that reset links open. Use HTTPS.                       |
+| `API_URL`               | Address of this API for phones and Paymob. Use HTTPS.           |
+| `PAYMENT_PROVIDER`      | `paymob` in production. `mock` is refused there.                |
+| `PAYMOB_*`              | Keys and integration ids from the Paymob dashboard, see below.  |
 | `CORS_ORIGINS`          | Web addresses that may call the API, separated by commas.       |
 | `TRUST_PROXY`           | Number of proxies in front of the API, for correct rate limits. |
 | `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.   |
+
+Paymob needs `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_CARD_INTEGRATION_ID` and `PAYMOB_WALLET_INTEGRATION_ID`. The API gives Paymob its webhook address with each payment, so `API_URL` must be reachable from the internet.
 
 ## Demo accounts
 

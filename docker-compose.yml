@@ -10,6 +10,8 @@ x-api: &api
     JWT_SECRET: dev-only-secret-change-me-in-production
     SMTP_URL: smtp://mail:1025
     APP_URL: http://localhost:8081
+    # The address a phone can reach, such as http://192.168.1.10:3000
+    API_URL: ${API_URL:-http://localhost:3000}
     CORS_ORIGINS: http://localhost:8081
     S3_ENDPOINT: http://storage:9000
     # The address a phone can reach, such as http://192.168.1.10:9000

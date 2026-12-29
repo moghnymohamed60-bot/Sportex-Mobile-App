@@ -10,7 +10,8 @@ export interface BottomSheetProps {
   onClose: () => void;
   /** Read out for the area outside the sheet, which closes it. */
   closeLabel: string;
-  title: string;
+  /** Leave it out when the content has its own heading. */
+  title?: string;
   children?: ReactNode;
 }
 
@@ -30,9 +31,11 @@ export function BottomSheet({ visible, onClose, closeLabel, title, children }: B
         />
         <View style={[styles.sheet, { paddingBottom: Math.max(bottom + 8, 42) }]}>
           <View style={styles.grabber} />
-          <Text variant="sheetTitle" accessibilityRole="header" style={{ marginTop: 6 }}>
-            {title}
-          </Text>
+          {title ? (
+            <Text variant="sheetTitle" accessibilityRole="header" style={{ marginTop: 6 }}>
+              {title}
+            </Text>
+          ) : null}
           {children}
         </View>
       </KeyboardAvoidingView>
