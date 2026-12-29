@@ -133,6 +133,8 @@ GitHub runs all of this for every pull request.
 | `CLAMAV_URL`            | ClamAV virus scanner, such as `tcp://clamav:3310`. Required.                                               |
 | `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.                                              |
 
+The limits on logins and codes are counted in memory, so run one copy of the API, or give the counter a shared store such as Redis first.
+
 Paymob needs `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_CARD_INTEGRATION_ID` and `PAYMOB_WALLET_INTEGRATION_ID`. The API gives Paymob its webhook address with each payment, so `API_URL` must be reachable from the internet.
 
 ## Demo accounts

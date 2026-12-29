@@ -15,8 +15,12 @@ adb shell am set-debug-app --persistent com.android.chrome
 adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
 if ! maestro test --test-output-dir=maestro-results --env PASSWORD="${SEED_PASSWORD:-Sportex#2026}" apps/mobile/maestro; then
-  echo 'What was on the screen at the end:'
-  maestro hierarchy | grep -oE '"(text|accessibilityText|hintText)" : "[^"]+"' || true
-  adb logcat -d -s AndroidRuntime:E ReactNativeJS:V | tail -40
+  echo 'Texts on the screen of each flow that failed:'
+  # Maestro keeps the screen next to the step that failed.
+  grep -rlE '"status" *: *"FAILED"' maestro-results --include='*.json' | while read -r file; do
+    echo "$file"
+    grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' "$file" | sort -u | head -80
+  done
+  adb logcat -d -s AndroidRuntime:E ReactNativeJS:V ReactNative:W PrintManager:V PrintSpooler:V | tail -60
   exit 1
 fi
