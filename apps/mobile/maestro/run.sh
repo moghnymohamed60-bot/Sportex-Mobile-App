@@ -7,6 +7,8 @@ cd "$(dirname "$0")/../../.."
 # In the emulator, localhost is the emulator. This sends these ports to the computer.
 adb reverse tcp:3000 tcp:3000
 adb reverse tcp:9000 tcp:9000
+# A slow emulator can report that its own home screen hangs, on top of the app.
+adb shell settings put global hide_error_dialogs 1
 # Chrome's welcome screens would cover the payment page.
 adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent com.android.chrome

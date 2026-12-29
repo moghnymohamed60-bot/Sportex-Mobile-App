@@ -5,6 +5,10 @@ on:
   pull_request:
 permissions:
   contents: read
+# A newer push to a pull request replaces the run of the older one.
+concurrency:
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -76,9 +80,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: actions/cache@v5
+      - uses: actions/cache/restore@v5
+        id: gradle
         with:
-          path: |
+          path: &gradle |
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
@@ -88,6 +93,12 @@ jobs:
       - run: pnpm --filter @sportex/mobile android:build -PreactNativeArchitectures=x86_64
         env:
           SPORTEX_LOCAL_BUILD: 1
+      # Also kept when a later step fails.
+      - if: steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: *gradle
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
       - run: docker compose up --build --detach --wait api
       - name: Install Maestro
         run: |
