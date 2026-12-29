@@ -23,6 +23,12 @@ export function nextSessions(db: ClubClient, teamIds: string[], now: Date, take:
   return findSessions(db, teamIds, { endsAt: { gt: now }, type: { not: 'REST' } }, take);
 }
 
+export async function sessionById(db: ClubClient, teamId: string, id: string): Promise<Session> {
+  const [session] = await findSessions(db, [teamId], { id });
+  if (!session) throw new Error('The session is gone');
+  return session;
+}
+
 async function findSessions(
   db: ClubClient,
   teamIds: string[],

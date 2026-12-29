@@ -330,6 +330,44 @@ export const matches: {
 ];
 export const hayaAssists: Record<number, number> = { 6: 3, 7: 4, 8: 3, 9: 5, 10: 4 };
 
+/**
+ * Coach - Player: the average rating, then the round 8 numbers in the order of `lineFields`
+ * and the coach's marks out of five. Points come from `matches`.
+ */
+export const lineFields = ['minutes', 'rebounds', 'assists', 'steals', 'turnovers'] as const;
+export const playerLines: Record<string, [average: number, line: number[], marks: number[]]> = {
+  'Alia Hany': [70, [18, 1, 0, 0, 0], [3, 4, 5]],
+  'Mayar Ashraf': [77, [17, 3, 0, 1, 3], [4, 5, 3]],
+  'Yasmin Nader': [84, [26, 5, 0, 2, 2], [5, 3, 4]],
+  'Yara Fathy': [71, [27, 7, 0, 3, 1], [3, 4, 5]],
+  'Aya Wael': [78, [14, 2, 0, 0, 0], [4, 5, 3]],
+  'Hana Tarek': [85, [15, 4, 0, 1, 3], [5, 3, 4]],
+  'Zeina Mahmoud': [72, [4, 6, 0, 2, 2], [3, 4, 5]],
+  'Karima Samy': [79, [29, 1, 0, 3, 1], [4, 5, 3]],
+  'Sondos Khaled': [86, [13, 3, 0, 0, 0], [5, 3, 4]],
+  'Haya Tanany': [81, [30, 5, 3, 1, 3], [4, 4, 5]],
+  'Malak Amr': [80, [22, 7, 0, 2, 2], [4, 5, 3]],
+  'Mariam Adel': [87, [29, 2, 0, 3, 1], [5, 3, 4]],
+  'Amira Maher': [74, [4, 4, 0, 0, 0], [3, 4, 5]],
+  'Noura Magdy': [81, [19, 6, 0, 1, 3], [4, 5, 3]],
+  'Anoud Hisham': [88, [20, 1, 0, 2, 2], [5, 3, 4]],
+  'Mennah Ehab': [75, [28, 3, 0, 3, 1], [3, 4, 5]],
+  'Tala Osama': [82, [14, 5, 0, 0, 0], [4, 5, 3]],
+  'Farida Gamal': [89, [17, 7, 0, 1, 3], [5, 3, 4]],
+  'Yomna Karim': [76, [24, 2, 0, 2, 2], [3, 4, 5]],
+  'Esraa Sameh': [83, [26, 4, 0, 3, 1], [4, 5, 3]],
+};
+/** Added to a player's average in rounds 5 to 10. They add up to zero. */
+export const ratingSwing: Record<number, number> = { 5: -4, 6: -1, 7: 0, 8: 1, 9: 2, 10: 2 };
+/** One absence each in the first days of December: Coach - Home, "Attendance this week 92%". */
+export const absentInDecember = [
+  'Mayar Ashraf',
+  'Yara Fathy',
+  'Karima Samy',
+  'Noura Magdy',
+  'Farida Gamal',
+];
+
 /** Register - All Sports. `teams` sports have academies 6 to 10 and teams U12 to U20. */
 export const sports: { name: string; category: 'TEAM' | 'INDIVIDUAL'; teams: boolean }[] = [
   ...['Football', 'Basketball', 'Handball', 'Volleyball', 'Water Polo', 'Hockey', 'Cricket'].map(

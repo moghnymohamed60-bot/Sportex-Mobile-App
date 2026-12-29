@@ -10,9 +10,8 @@ import {
 } from '@sportex/shared';
 import type { Actor } from '../auth/access.js';
 import { Clock } from '../common/clock.js';
-import type { Match } from '../generated/prisma/client.js';
-import { computeStandings, type PlayedMatch } from '../matches/standings.js';
-import type { ClubClient } from '../prisma/for-club.js';
+import { leagueOf, leagueTable, PLAYED, type PlayedRow, resultOf } from '../matches/league.js';
+import { COUNTED, percentOf } from './player-numbers.js';
 import { isoDay, MemberContext, pickPlayer, teamRef } from './member-context.js';
 import { nextSessions, sessionsBetween } from './sessions.js';
 
@@ -23,19 +22,6 @@ const SCORERS = 8;
 
 const average = (values: number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-
-type Played = Match & { scoreFor: number; scoreAgainst: number };
-
-const resultOf = (match: Played) => ({
-  id: match.id,
-  opponent: match.opponentName,
-  startsAt: match.startsAt.toISOString(),
-  venue: match.venue,
-  round: match.round,
-  scoreFor: match.scoreFor,
-  scoreAgainst: match.scoreAgainst,
-});
-const PLAYED = { status: 'PLAYED', scoreFor: { not: null }, scoreAgainst: { not: null } } as const;
 
 @Injectable()
 export class TrainingService {
@@ -81,12 +67,11 @@ export class TrainingService {
     const ofPlayer = { playerId: player.id };
     const [attendance, stats, skills, comment, upNext] = await Promise.all([
       db.attendance.findMany({
-        // Sessions missed on the doctor's orders do not count against the player.
-        where: { ...ofPlayer, status: { not: 'EXCUSED_MEDICAL' } },
+        where: { ...ofPlayer, ...COUNTED },
         include: { session: { select: { startsAt: true } } },
       }),
       db.playerStat.findMany({
-        where: { ...ofPlayer, match: { ...PLAYED, startsAt: { lte: now } } },
+        where: { ...ofPlayer, match: PLAYED },
         include: { match: true },
         orderBy: { match: { startsAt: 'desc' } },
       }),
@@ -138,7 +123,7 @@ export class TrainingService {
         attendance: {
           attended,
           total: attendance.length,
-          percent: attendance.length ? Math.round((attended / attendance.length) * 100) : null,
+          percent: percentOf(attended, attendance.length),
           months: [...months]
             .map(([month, count]) => ({ month, ...count }))
             .sort((a, b) => a.month.localeCompare(b.month)),
@@ -171,7 +156,7 @@ export class TrainingService {
           createdAt: comment.createdAt.toISOString(),
         },
         lastGames: stats.slice(0, LAST_GAMES).map(({ match, points, assists }) => ({
-          ...resultOf(match as Played),
+          ...resultOf(match as PlayedRow),
           points,
           assists,
         })),
@@ -185,13 +170,7 @@ export class TrainingService {
     const { db, member, players, teams } = await this.context.load(actor);
     const base = { now: now.toISOString(), teams };
     const player = pickPlayer(players, teamId);
-    const own =
-      player &&
-      (await db.competitionEntry.findFirst({
-        where: { teamId: player.teamId },
-        include: { competition: true },
-        orderBy: { competition: { createdAt: 'desc' } },
-      }));
+    const own = player && (await leagueOf(db, player.teamId));
     if (!own) return { ...base, league: null };
 
     const { competition } = own;
@@ -248,12 +227,12 @@ export class TrainingService {
           round: next.round,
           opponent: next.opponentName,
           opponentEntryId: next.opponentEntryId,
-          lastMeeting: lastMeeting ? resultOf(lastMeeting as Played) : null,
+          lastMeeting: lastMeeting ? resultOf(lastMeeting as PlayedRow) : null,
         },
         results: last.map((match) => {
           const [top] = match.matchScorers.toSorted((a, b) => b.points - a.points);
           return {
-            ...resultOf(match as Played),
+            ...resultOf(match as PlayedRow),
             topScorer: top ? { name: top.player.member.fullName, points: top.points } : null,
           };
         }),
@@ -263,24 +242,4 @@ export class TrainingService {
       },
     };
   }
-}
-
-type Competition = {
-  id: string;
-  pointsWin: number;
-  pointsDraw: number;
-  pointsLoss: number;
-};
-
-async function leagueTable(db: ClubClient, competition: Competition) {
-  const inLeague = { competitionId: competition.id };
-  const [entries, matches] = await Promise.all([
-    db.competitionEntry.findMany({ where: inLeague }),
-    db.match.findMany({ where: { ...inLeague, ...PLAYED } }),
-  ]);
-  const shortNames = new Map(entries.map((entry) => [entry.id, entry.shortName]));
-  return computeStandings(entries, matches as PlayedMatch[], competition).map((row) => ({
-    ...row,
-    shortName: shortNames.get(row.entryId) ?? '',
-  }));
 }

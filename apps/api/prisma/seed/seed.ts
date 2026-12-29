@@ -259,7 +259,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         memberId: member.id,
         doctorId: doctor.id,
         status: 'CLEARED',
-        effectiveAt: zonedToUtc('2026-09-01', '09:00'),
+        effectiveAt: zonedToUtc('2026-12-01', '09:00'),
       },
     });
   }
@@ -273,7 +273,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
   const past: { id: string; month: string }[] = [];
   for (const [month, count] of data.pastSessionsPerMonth) {
     for (let i = 0; i < count; i++) {
-      const date = `${month}-${pad(month === '2026-12' ? i + 1 : i * 2 - (i % 2) + 1)}`;
+      const date = `${month}-${pad(month === '2026-12' ? i + 1 : Math.floor(i * 1.8) + 1)}`;
       const id = randomUUID();
       past.push({ id, month });
       await tx.session.create({
@@ -304,7 +304,12 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       );
     }
     const { attended, total } = attendanceFor(percent, past.length);
-    return past.slice(-total).map((s, i) => row(s.id, i >= total - attended));
+    // Absences come first, apart from one in December for some players.
+    const late = data.absentInDecember.indexOf(name);
+    const early = total - attended - (late < 0 ? 0 : 1);
+    return past
+      .slice(-total)
+      .map((s, i) => row(s.id, i >= early && !(late >= 0 && i === total - 1 - (late % 3))));
   });
   await tx.attendance.createMany({ data: attendance });
 
@@ -395,31 +400,42 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         ...(m.score && { status: 'PLAYED', scoreFor: m.score[0], scoreAgainst: m.score[1] }),
       },
     });
-    const points = m.points ?? (m.hayaRating ? { 'Haya Tanany': 0 } : {});
-    for (const [name, scored] of Object.entries(points)) {
+    // The players' averages are over rounds 5 to 10.
+    if (!m.hayaRating) continue;
+    for (const [name, [average, line, [effort, skill, teamwork]]] of Object.entries(
+      data.playerLines,
+    )) {
       const playerId = player(name).id;
-      if (scored > 0)
-        await tx.matchScorer.create({
-          data: { clubId, matchId: match.id, playerId, points: scored },
-        });
-      const line =
-        m.round === 8 && name === 'Alia Hany'
-          ? {
-              minutes: 18,
-              rebounds: 1,
-              fieldGoalsMade: 3,
-              fieldGoalsTried: 5,
-              threesMade: 2,
-              threesTried: 2,
-            }
-          : m.round === 8 && name === 'Zeina Mahmoud'
-            ? { minutes: 4, rebounds: 6, steals: 2, turnovers: 2, fieldGoalsTried: 4 }
-            : name === 'Haya Tanany'
-              ? { ratingPercent: m.hayaRating, assists: data.hayaAssists[m.round] ?? 0 }
-              : {};
+      const points = m.points?.[name] ?? 0;
+      const isHaya = name === 'Haya Tanany';
+      if (points > 0)
+        await tx.matchScorer.create({ data: { clubId, matchId: match.id, playerId, points } });
       await tx.playerStat.create({
-        data: { clubId, matchId: match.id, playerId, points: scored, ...line },
+        data: {
+          clubId,
+          matchId: match.id,
+          playerId,
+          points,
+          ratingPercent: isHaya ? m.hayaRating : average + (data.ratingSwing[m.round] ?? 0),
+          assists: isHaya ? (data.hayaAssists[m.round] ?? 0) : 0,
+          ...(m.round === 8 && {
+            ...Object.fromEntries(data.lineFields.map((field, i) => [field, line[i]])),
+            ...shotsFor(points),
+          }),
+        },
       });
+      if (m.round === 8)
+        await tx.playerRating.create({
+          data: {
+            clubId,
+            sessionId: session.id,
+            playerId,
+            ratedById: coach.id,
+            effort: effort as number,
+            skill: skill as number,
+            teamwork: teamwork as number,
+          },
+        });
     }
   }
   const hayaPlayerId = player('Haya Tanany').id;
@@ -464,7 +480,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       clubId,
       playerId: zeina.id,
       coachId: coach.id,
-      bodyArea: 'Ankle',
+      bodyArea: 'ANKLE',
       side: 'RIGHT',
       painLevel: 6,
       status: 'IN_REVIEW',
@@ -759,4 +775,20 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       createdAt: zonedToUtc('2026-12-06', '10:20'),
     },
   });
+}
+
+/** Shots that add up to these points: at most two threes, the rest twos and a free throw. */
+function shotsFor(points: number) {
+  const threesMade = Math.min(2, Math.floor(points / 3));
+  const rest = points - threesMade * 3;
+  const freeThrowsMade = rest % 2;
+  const fieldGoalsMade = threesMade + (rest - freeThrowsMade) / 2;
+  return {
+    fieldGoalsMade,
+    fieldGoalsTried: fieldGoalsMade + (points > 0 ? 2 : 4),
+    threesMade,
+    threesTried: threesMade,
+    freeThrowsMade,
+    freeThrowsTried: freeThrowsMade,
+  };
 }

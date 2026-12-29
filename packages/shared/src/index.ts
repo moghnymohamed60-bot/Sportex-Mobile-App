@@ -9,5 +9,6 @@ export * from './membership.js';
 export * from './family.js';
 export * from './visitors.js';
 export * from './trips.js';
+export * from './coach.js';
 export * from './client.js';
 export * from './teams.js';

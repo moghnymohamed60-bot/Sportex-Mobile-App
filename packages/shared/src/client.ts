@@ -55,6 +55,25 @@ import {
   type UploadDocumentInput,
 } from './membership.js';
 import {
+  attendanceSavedSchema,
+  coachAttendanceSchema,
+  coachHomeSchema,
+  coachMatchSchema,
+  coachPlanSchema,
+  coachPlayerSchema,
+  coachPlayersSchema,
+  coachResultsSchema,
+  injuryFormSchema,
+  injurySentSchema,
+  resultSavedSchema,
+  sessionAddedSchema,
+  type CreateSessionInput,
+  type RecordResultInput,
+  type ReportInjuryInput,
+  type SaveAnalyticsInput,
+  type SaveAttendanceInput,
+} from './coach.js';
+import {
   passengerSchema,
   tripBookingSchema,
   tripDetailsSchema,
@@ -332,6 +351,43 @@ export function createApiClient({
     payments: {
       summary: () => request('GET', '/payments/summary', paymentSummarySchema),
       list: (cursor?: string) => request('GET', `/payments${query({ cursor })}`, paymentPageSchema),
+    },
+    coach: {
+      home: (team?: string) => request('GET', `/coach/home${query({ team })}`, coachHomeSchema),
+      plan: (team?: string, day?: string) =>
+        request('GET', `/coach/plan${query({ team, day })}`, coachPlanSchema),
+      addSession: (input: CreateSessionInput) =>
+        request('POST', '/coach/sessions', sessionAddedSchema, input),
+      attendance: (team?: string, session?: string) =>
+        request('GET', `/coach/attendance${query({ team, session })}`, coachAttendanceSchema),
+      saveAttendance: (session: string, input: SaveAttendanceInput) =>
+        request(
+          'PUT',
+          `/coach/sessions/${encodeURIComponent(session)}/attendance`,
+          attendanceSavedSchema,
+          input,
+        ),
+      players: (team?: string) =>
+        request('GET', `/coach/players${query({ team })}`, coachPlayersSchema),
+      player: (id: string) =>
+        request('GET', `/coach/players/${encodeURIComponent(id)}`, coachPlayerSchema),
+      saveAnalytics: (id: string, input: SaveAnalyticsInput) =>
+        request(
+          'PUT',
+          `/coach/players/${encodeURIComponent(id)}/analytics`,
+          coachPlayerSchema,
+          input,
+        ),
+      injuryForm: (id: string) =>
+        request('GET', `/coach/players/${encodeURIComponent(id)}/injury`, injuryFormSchema),
+      reportInjury: (id: string, input: ReportInjuryInput) =>
+        request('POST', `/coach/players/${encodeURIComponent(id)}/injury`, injurySentSchema, input),
+      results: (team?: string) =>
+        request('GET', `/coach/results${query({ team })}`, coachResultsSchema),
+      match: (id: string) =>
+        request('GET', `/coach/matches/${encodeURIComponent(id)}`, coachMatchSchema),
+      recordResult: (id: string, input: RecordResultInput) =>
+        request('PUT', `/coach/matches/${encodeURIComponent(id)}/result`, resultSavedSchema, input),
     },
     pushTokens: {
       add: (input: PushTokenInput) => command('PUT', '/push-tokens', input),
