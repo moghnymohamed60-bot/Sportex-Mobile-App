@@ -1,0 +1,28 @@
+appId: com.sportex.app
+name: book-and-pay
+---
+- runFlow:
+    file: shared/log-in.yaml
+    env:
+      EMAIL: haya.tanany@example.com
+      GREETING: Hi, Haya.*
+- tapOn: Services
+- tapOn: Book a court.*
+- scrollUntilVisible:
+    element: View times for Padel Court 1
+- tapOn: View times for Padel Court 1
+- scrollUntilVisible:
+    element: 6:00 PM.*Available
+- tapOn: 6:00 PM.*Available
+- tapOn: Continue
+- tapOn: Pay EGP 100.*
+# The payment page is a web page over the app.
+- extendedWaitUntil:
+    visible: Card number.*
+    timeout: 60000
+- scrollUntilVisible:
+    element: Pay EGP.*
+- tapOn: Pay EGP.*
+- extendedWaitUntil:
+    visible: Your court is booked
+    timeout: 30000

@@ -1,0 +1,15 @@
+appId: com.sportex.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: Enter your email
+    timeout: 60000
+- tapOn: Enter your email
+- inputText: ${EMAIL}
+- tapOn: Enter your password
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${GREETING}
+    timeout: 30000

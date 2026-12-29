@@ -1,0 +1,10 @@
+# Only the flows in this folder. The ones in shared/ are steps for the others.
+flows:
+  - '*'
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - book-and-pay
+    - invite-visitor
+    - stay-logged-in
+    - coach-attendance

@@ -12,6 +12,8 @@
     },
     "android": {
       "package": "com.sportex.app",
+      "allowBackup": false,
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-foreground.png",
         "backgroundColor": "#101B2D"

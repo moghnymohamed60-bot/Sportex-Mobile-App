@@ -59,3 +59,61 @@ jobs:
       - run: pnpm --filter @sportex/${{ matrix.suite }} e2e
       - if: failure()
         run: docker compose logs --tail 200 api console app
+
+  # The Android app on an emulator, for what a browser can't show: the payment page over the app,
+  # the login kept in the phone's secure storage, and printing.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
+          restore-keys: gradle-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sportex/shared build
+      - run: pnpm --filter @sportex/mobile android:build -PreactNativeArchitectures=x86_64
+        env:
+          SPORTEX_LOCAL_BUILD: 1
+      - run: docker compose up --build --detach --wait api
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+        env:
+          MAESTRO_VERSION: 2.9.0
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: apps/mobile/maestro/run.sh
+      - if: failure()
+        run: docker compose logs --tail 100 api
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: maestro
+          path: maestro-results
