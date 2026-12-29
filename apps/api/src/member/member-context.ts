@@ -9,7 +9,7 @@ const teamInclude = { team: { include: { sport: true } } } as const;
 
 type Player = Prisma.TeamPlayerGetPayload<{ include: typeof teamInclude }>;
 
-export const teamRef = (player: Player): TeamRef => ({
+export const teamRef = (player: Pick<Player, 'teamId' | 'team'>): TeamRef => ({
   id: player.teamId,
   name: `${player.team.sport.name} ${shortTeamName(player.team.name)}`,
   season: player.team.season,

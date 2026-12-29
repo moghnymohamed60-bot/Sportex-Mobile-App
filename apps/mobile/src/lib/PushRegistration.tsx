@@ -1,8 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { api } from '../auth/session';
-import { push } from '../lib/push';
-import { queryClient } from '../lib/query-client';
+import { push } from './push';
+import { queryClient } from './query-client';
 
 export function PushRegistration() {
   useEffect(() => {

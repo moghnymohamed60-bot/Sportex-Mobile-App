@@ -18,7 +18,7 @@ export function joinNames(names: string[], t: TFunction) {
 }
 
 /** Parts of one line, with a dot between them. */
-export const dots = (...parts: (string | null | undefined | false)[]) =>
+export const dots = (...parts: (string | null | undefined | false | 0)[]) =>
   parts.filter(Boolean).join('  •  ');
 
 /** "3rd" */

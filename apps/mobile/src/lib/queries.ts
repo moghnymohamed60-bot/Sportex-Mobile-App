@@ -86,6 +86,50 @@ export const queries = {
     queryFn: ({ pageParam }) => api.payments.list(pageParam),
     ...pages,
   }),
+  coach: {
+    home: (team?: string) =>
+      queryOptions({ queryKey: ['coach', 'home', team], queryFn: () => api.coach.home(team) }),
+    plan: (team?: string, day?: string) =>
+      queryOptions({
+        queryKey: ['coach', 'plan', team, day],
+        queryFn: () => api.coach.plan(team, day),
+      }),
+    attendance: (team?: string, session?: string) =>
+      queryOptions({
+        queryKey: ['coach', 'attendance', team, session],
+        queryFn: () => api.coach.attendance(team, session),
+        staleTime: 0,
+      }),
+    players: (team?: string) =>
+      queryOptions({
+        queryKey: ['coach', 'players', team],
+        queryFn: () => api.coach.players(team),
+      }),
+    // The doctor may clear a player at any moment.
+    player: (id: string) =>
+      queryOptions({
+        queryKey: ['coach', 'player', id],
+        queryFn: () => api.coach.player(id),
+        staleTime: 0,
+      }),
+    injury: (id: string) =>
+      queryOptions({
+        queryKey: ['coach', 'injury', id],
+        queryFn: () => api.coach.injuryForm(id),
+        staleTime: 0,
+      }),
+    results: (team?: string) =>
+      queryOptions({
+        queryKey: ['coach', 'results', team],
+        queryFn: () => api.coach.results(team),
+      }),
+    match: (id: string) =>
+      queryOptions({
+        queryKey: ['coach', 'match', id],
+        queryFn: () => api.coach.match(id),
+        staleTime: 0,
+      }),
+  },
   settings: queryOptions({ queryKey: ['settings'], queryFn: api.settings.get }),
   club: queryOptions({ queryKey: ['club'], queryFn: api.club }),
   announcement: (id: string) =>

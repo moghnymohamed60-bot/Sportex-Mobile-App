@@ -13,6 +13,12 @@ import { BookingsController } from './bookings/bookings.controller.js';
 import { BookingsService } from './bookings/bookings.service.js';
 import { paymobConfig, type Config } from './config.js';
 import { ClamAvScanner, DemoScanner, FileScanner } from './documents/file-scanner.js';
+import { AttendanceService } from './coach/attendance.service.js';
+import { CoachContext } from './coach/coach-context.js';
+import { CoachController } from './coach/coach.controller.js';
+import { PlanService } from './coach/plan.service.js';
+import { PlayersService } from './coach/players.service.js';
+import { ResultsService } from './coach/results.service.js';
 import { EmailService, SmtpEmailService } from './email/email.service.js';
 import { FamilyController } from './family/family.controller.js';
 import { FamilyService } from './family/family.service.js';
@@ -106,6 +112,7 @@ export class AppModule {
         GateController,
         PassPageController,
         TripsController,
+        CoachController,
         // Before the payment routes, so that the demo page is found first.
         ...(paymob ? [] : [DemoPaymentController]),
         PaymentsController,
@@ -148,6 +155,11 @@ export class AppModule {
         SwitchService,
         VisitorsService,
         TripsService,
+        CoachContext,
+        PlanService,
+        AttendanceService,
+        PlayersService,
+        ResultsService,
       ],
     };
   }
