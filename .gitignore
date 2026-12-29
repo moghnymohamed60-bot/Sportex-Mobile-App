@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .env
+# Files and emails of the XAMPP setup
+.local/
 apps/api/src/generated/
 coverage/
 *.log

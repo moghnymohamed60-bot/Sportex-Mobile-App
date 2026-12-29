@@ -89,5 +89,17 @@ it('refuses the development secret, plain HTTP and demo payments in production',
   expect(() => loadConfig({ ...env, PAYMENT_PROVIDER: 'mock' })).toThrow(/PAYMENT_PROVIDER/);
   expect(() => loadConfig({ ...env, PAYMOB_HMAC_SECRET: '' })).toThrow(/PAYMENT_PROVIDER/);
   expect(() => loadConfig({ ...env, CLAMAV_URL: undefined })).toThrow(/CLAMAV_URL/);
+  expect(() => loadConfig({ ...env, MAIL_DIR: 'mail' })).toThrow(/MAIL_DIR/);
+  expect(() => loadConfig({ ...env, STORAGE_DIR: 'files' })).toThrow(/STORAGE_DIR/);
   expect(() => loadConfig({ ...env, DEMO_NOW: '2026-12-05T09:41:00+02:00' })).toThrow(/DEMO_NOW/);
+});
+
+it('needs a mail server and a storage, or a folder for each', () => {
+  const env = { ...testEnv, DATABASE_URL: 'mysql://a:b@db/c' };
+  expect(() => loadConfig({ ...env, SMTP_URL: undefined })).toThrow(/SMTP_URL/);
+  expect(() => loadConfig({ ...env, S3_SECRET_KEY: undefined })).toThrow(/S3_ACCESS_KEY/);
+  const folders = { MAIL_DIR: 'mail', STORAGE_DIR: 'files' };
+  expect(() =>
+    loadConfig({ ...env, ...folders, SMTP_URL: undefined, S3_ACCESS_KEY: undefined }),
+  ).not.toThrow();
 });

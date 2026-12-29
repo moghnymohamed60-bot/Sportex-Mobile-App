@@ -9,5 +9,7 @@ export default defineConfig({
     globalSetup: ['test/global-setup.ts'],
     setupFiles: ['test/database-per-file.ts'],
     maxWorkers: 4,
+    // Long workflows need more than the default 5 seconds on a slow computer.
+    testTimeout: 20_000,
   },
 });

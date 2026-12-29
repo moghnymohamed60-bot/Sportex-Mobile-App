@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { createPrismaClient } from '../src/prisma/client.js';
 
 /**
@@ -7,7 +9,12 @@ import { createPrismaClient } from '../src/prisma/client.js';
  * run and no other.
  */
 export default async function setup() {
-  const server = process.env.TEST_DATABASE_URL ?? 'mysql://root:root@localhost:3306/mysql';
+  // Only this value: the tests must not depend on the other settings in .env.
+  const file = existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')) : {};
+  const server =
+    process.env.TEST_DATABASE_URL ??
+    file.TEST_DATABASE_URL ??
+    'mysql://root:root@localhost:3306/mysql';
   const name = `sportex_test_${Date.now()}_${process.pid}`;
   const url = new URL(server);
   url.pathname = `/${name}`;
@@ -26,7 +33,8 @@ export default async function setup() {
     await admin.$disconnect();
   };
   try {
-    execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
+    // Through a shell, because on Windows pnpm is a script.
+    execSync('pnpm exec prisma migrate deploy', {
       env: { ...process.env, DATABASE_URL: url.href },
       stdio: 'inherit',
     });

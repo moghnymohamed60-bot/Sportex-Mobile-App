@@ -22,7 +22,7 @@ import { CoachController } from './coach/coach.controller.js';
 import { PlanService } from './coach/plan.service.js';
 import { PlayersService } from './coach/players.service.js';
 import { ResultsService } from './coach/results.service.js';
-import { EmailService, SmtpEmailService } from './email/email.service.js';
+import { EmailService, FileEmailService, SmtpEmailService } from './email/email.service.js';
 import { FamilyController } from './family/family.controller.js';
 import { FamilyService } from './family/family.service.js';
 import { HealthController } from './health/health.controller.js';
@@ -55,7 +55,9 @@ import { PaymobProvider } from './payments/paymob.provider.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { RegistrationReviewController, SportsController } from './sports/sports.controller.js';
 import { SportsService } from './sports/sports.service.js';
-import { S3StorageService, StorageService } from './storage/storage.service.js';
+import { createStorage } from './storage/create-storage.js';
+import { FilesController } from './storage/files.controller.js';
+import { StorageService } from './storage/storage.service.js';
 import { CONFIG } from './tokens.js';
 import { TripsController } from './trips/trips.controller.js';
 import { TripsService } from './trips/trips.service.js';
@@ -127,13 +129,18 @@ export class AppModule {
         // Before the payment routes, so that the demo page is found first.
         ...(paymob ? [] : [DemoPaymentController]),
         PaymentsController,
+        ...(config.STORAGE_DIR ? [FilesController] : []),
       ],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_GUARD, useClass: AccessGuard },
-        { provide: EmailService, useClass: SmtpEmailService },
-        { provide: StorageService, useFactory: () => new S3StorageService(config) },
+        {
+          provide: EmailService,
+          useFactory: () =>
+            config.MAIL_DIR ? new FileEmailService(config.MAIL_DIR) : new SmtpEmailService(config),
+        },
+        { provide: StorageService, useFactory: () => createStorage(config) },
         {
           provide: FileScanner,
           useFactory: () =>

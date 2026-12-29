@@ -30,7 +30,9 @@ const schema = z
     PORT: z.coerce.number().int().default(3000),
     DATABASE_URL: z.url({ protocol: /^mysql$/ }),
     JWT_SECRET: z.string().min(32),
-    SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+    /** Development only. Emails become text files in this folder instead of being sent. */
+    MAIL_DIR: z.string().optional(),
     MAIL_FROM: z.string().default('Sportex <no-reply@sportex.local>'),
     /** Where the links in emails open: the web build in development, a universal link in production. */
     APP_URL: z.url().transform((url) => url.replace(/\/$/, '')),
@@ -54,13 +56,15 @@ const schema = z
       .string()
       .default('0')
       .transform((value) => (/^\d+$/.test(value) ? Number(value) : value)),
+    /** Development only. Uploaded files stay in this folder, and no S3 storage is needed. */
+    STORAGE_DIR: z.string().optional(),
     S3_ENDPOINT: z.url().optional(),
     /** The address phones use for the same storage, when it differs from S3_ENDPOINT. */
     S3_PUBLIC_ENDPOINT: z.url().optional(),
     S3_REGION: z.string().default('us-east-1'),
     S3_BUCKET: z.string().default('sportex'),
-    S3_ACCESS_KEY: z.string(),
-    S3_SECRET_KEY: z.string(),
+    S3_ACCESS_KEY: z.string().default(''),
+    S3_SECRET_KEY: z.string().default(''),
     /** The virus scanner for uploaded papers, such as tcp://clamav:3310. */
     CLAMAV_URL: z.url({ protocol: /^tcp$/ }).optional(),
     /** `mock` shows a demo payment page and moves no money. */
@@ -96,6 +100,22 @@ const schema = z
   .refine((env) => env.NODE_ENV !== 'production' || env.CLAMAV_URL, {
     path: ['CLAMAV_URL'],
     message: 'Uploads must be scanned in production',
+  })
+  .refine((env) => env.SMTP_URL || env.MAIL_DIR, {
+    path: ['SMTP_URL'],
+    message: 'Set a mail server, or MAIL_DIR in development',
+  })
+  .refine((env) => env.STORAGE_DIR || (env.S3_ACCESS_KEY && env.S3_SECRET_KEY), {
+    path: ['S3_ACCESS_KEY'],
+    message: 'Set the S3 keys, or STORAGE_DIR in development',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || !env.MAIL_DIR, {
+    path: ['MAIL_DIR'],
+    message: 'Must not be set in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || !env.STORAGE_DIR, {
+    path: ['STORAGE_DIR'],
+    message: 'Must not be set in production',
   })
   .refine((env) => env.PAYMENT_PROVIDER !== 'paymob' || paymobConfig(env) !== null, {
     path: ['PAYMENT_PROVIDER'],

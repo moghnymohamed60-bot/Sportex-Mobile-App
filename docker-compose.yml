@@ -35,7 +35,7 @@ services:
       MYSQL_DATABASE: sportex
       MYSQL_USER: sportex
       MYSQL_PASSWORD: sportex
-    ports: ['127.0.0.1:3306:3306']
+    ports: ['127.0.0.1:${MYSQL_PORT:-3306}:3306']
     volumes: ['mysql:/var/lib/mysql']
     healthcheck:
       # -h127.0.0.1 waits for the real server, not the temporary one used during setup.
@@ -102,7 +102,7 @@ services:
       RUSTFS_SECRET_KEY: sportex-secret
       # Lets the browser version of the app upload photos. Phones don't need it.
       RUSTFS_CORS_ALLOWED_ORIGINS: http://localhost:8081
-    ports: ['127.0.0.1:9000:9000', '127.0.0.1:9001:9001']
+    ports: ['127.0.0.1:9000:9000', '127.0.0.1:${STORAGE_CONSOLE_PORT:-9001}:9001']
     volumes: ['storage:/data']
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:9000/health']

@@ -26,8 +26,8 @@ export abstract class StorageService {
   abstract remove(key: string): Promise<void>;
 }
 
-const UPLOAD_SECONDS = 5 * 60;
-const HOUR = 60 * 60;
+export const UPLOAD_SECONDS = 5 * 60;
+export const HOUR = 60 * 60;
 
 type StorageConfig = Pick<
   Config,

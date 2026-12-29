@@ -23,6 +23,15 @@ This starts MySQL, applies the migrations, creates the demo club and starts the 
 | Emails sent          | http://localhost:8025               |
 | File storage         | http://localhost:9001               |
 
+If another program already uses port 3306 or 9001, such as a MySQL installed on Windows, choose other ports in a file named `.env` next to `docker-compose.yml`:
+
+```sh
+MYSQL_PORT=3308
+STORAGE_CONSOLE_PORT=9002
+```
+
+Then use the same MySQL port in `DATABASE_URL` and `TEST_DATABASE_URL` in `apps/api/.env`.
+
 ## Work on it
 
 You need Node 22.18 or newer and pnpm 10.

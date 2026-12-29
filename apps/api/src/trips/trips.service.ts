@@ -466,9 +466,10 @@ export class TripsService
 
   private async seatsLeft(tx: Tx, trip: TripRow) {
     // A locking read sees bookings that were saved after this transaction began.
+    // MariaDB has no FOR SHARE. MySQL knows this older form as well.
     const [row] = await tx.$queryRaw<{ taken: unknown }[]>`
       SELECT COALESCE(SUM(people), 0) AS taken FROM trip_bookings
-      WHERE trip_id = ${trip.id} AND status IN ('PENDING_PAYMENT', 'CONFIRMED') FOR SHARE`;
+      WHERE trip_id = ${trip.id} AND status IN ('PENDING_PAYMENT', 'CONFIRMED') LOCK IN SHARE MODE`;
     return trip.capacity - Number(row?.taken ?? 0);
   }
 
