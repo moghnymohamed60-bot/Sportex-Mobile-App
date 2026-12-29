@@ -1,4 +1,4 @@
-import { zonedToUtc } from '@sportex/shared';
+import { zonedToUtc, weekStart } from '@sportex/shared';
 import { expect, it } from 'vitest';
 
 it('uses winter and summer time in Cairo', () => {
@@ -8,4 +8,11 @@ it('uses winter and summer time in Cairo', () => {
 
 it('rejects an invalid day', () => {
   expect(() => zonedToUtc('2026-13-05', '10:00')).toThrow(RangeError);
+});
+
+it('starts the club week on Saturday', () => {
+  expect(weekStart('2026-12-05')).toBe('2026-12-05');
+  expect(weekStart('2026-12-11')).toBe('2026-12-05');
+  expect(weekStart('2026-12-12')).toBe('2026-12-12');
+  expect(weekStart('2027-01-01')).toBe('2026-12-26');
 });

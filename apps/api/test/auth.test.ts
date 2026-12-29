@@ -209,3 +209,39 @@ it('declares who may use every route', () => {
   expect(checked).toBeGreaterThan(5);
   expect(open).toEqual([]);
 });
+
+it('asks for an emailed code when two-step verification is on', async () => {
+  const post = caller();
+  const user = await newUser({ twoStep: true });
+  const { email } = user;
+  const first = await post('login', { email, password });
+  expect(first.status).toBe(200);
+  expect(first.body).toEqual({ loginId: expect.any(String), email });
+  const code = emails.findLast((sent) => sent.to === email)?.subject.slice(0, 6) as string;
+  const { loginId } = first.body;
+  const wrong = code === '000000' ? '000001' : '000000';
+  expect((await post('login/code', { loginId, code: wrong })).body.code).toBe('CODE_INVALID');
+  const done = await post('login/code', { loginId, code });
+  expect(loginResponseSchema.parse(done.body).user.id).toBe(user.id);
+  expect((await post('login/code', { loginId, code })).status).toBe(410);
+});
+
+it('changes the password, ends other logins and keeps this one', async () => {
+  const post = caller();
+  const { email } = await newUser();
+  const here = (await post('login', { email, password })).body;
+  const there = (await post('login', { email, password })).body;
+  const change = (currentPassword: string, next: string) =>
+    post('change-password', { currentPassword, password: next }).auth(here.accessToken, {
+      type: 'bearer',
+    });
+  expect((await change('Wrong#123', 'New#12345')).body.code).toBe('PASSWORD_WRONG');
+  expect((await change(password, 'weak')).status).toBe(400);
+  const changed = await change(password, 'New#12345');
+  expect(changed.status).toBe(200);
+  const { refreshToken } = tokensSchema.parse(changed.body);
+  expect((await post('refresh', { refreshToken })).status).toBe(200);
+  expect((await post('refresh', { refreshToken: there.refreshToken })).status).toBe(401);
+  expect((await post('login', { email, password })).status).toBe(401);
+  expect((await post('login', { email, password: 'New#12345' })).status).toBe(200);
+});

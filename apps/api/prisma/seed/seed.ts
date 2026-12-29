@@ -10,6 +10,9 @@ const egp = (amount: number) => amount * 100;
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** Where the seed command stores a story's picture. */
+export const storyImageKey = (name: string) => `demo/${name}.webp`;
+
 /** Fills an empty database with the demo club. Returns false if the demo club already exists. */
 export async function seedDemo(prisma: PrismaClient, password: string): Promise<boolean> {
   if (await prisma.club.findUnique({ where: { slug: data.DEMO_SLUG } })) return false;
@@ -87,8 +90,10 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     gender?: 'FEMALE' | 'MALE';
     type?: 'MAIN' | 'AFFILIATE';
     email?: string;
+    /** False for a member who has not signed up yet. */
+    login?: boolean;
   }) => {
-    const user = m.email ? await addUser(m.email, 'MEMBER') : null;
+    const user = m.email && m.login !== false ? await addUser(m.email, 'MEMBER') : null;
     const type = m.type ?? 'AFFILIATE';
     const member = await tx.member.create({
       data: {
@@ -148,6 +153,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     name: 'Laila Mostafa',
     born: '1998-10-02',
     email: 'laila.mostafa@example.com',
+    login: false,
   });
 
   await tx.familyLink.createMany({
@@ -640,9 +646,30 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     });
   }
 
-  // News and notifications
-  for (const a of data.announcements) {
+  // News, contact details and notifications
+  await tx.setting.create({
+    data: {
+      clubId,
+      key: 'contact',
+      value: { email: 'office@gezira.example', phone: '+20 2 5550 0100' },
+    },
+  });
+  for (const s of data.stories) {
     await tx.announcement.create({
+      data: {
+        clubId,
+        authorId: admin.userId,
+        title: s.title,
+        tag: s.tag,
+        body: s.body,
+        imageKey: storyImageKey(s.image),
+        publishedAt: zonedToUtc(s.published, '10:00'),
+      },
+    });
+  }
+  const news = new Map<string, string>();
+  for (const a of data.announcements) {
+    const { id } = await tx.announcement.create({
       data: {
         clubId,
         authorId: admin.userId,
@@ -653,6 +680,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         publishedAt: zonedToUtc(a.published, '10:00'),
       },
     });
+    news.set(a.title, id);
   }
   const userId = haya.userId as string;
   await tx.notification.createMany({
@@ -675,7 +703,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         type: 'ANNOUNCEMENT',
         title: 'Family Sports Day',
         body: 'Sat 12 Dec at the main field',
-        deepLink: '/home',
+        deepLink: `/news/${news.get('Family Sports Day')}`,
         createdAt: zonedToUtc('2026-12-04', '10:00'),
       },
       {
@@ -713,6 +741,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
       title: 'Your recovery plan is ready',
       body: 'Dr. Nour Hassan sent your diagnosis and plan',
       deepLink: '/recovery',
+      createdAt: zonedToUtc('2026-12-06', '10:20'),
     },
   });
 }

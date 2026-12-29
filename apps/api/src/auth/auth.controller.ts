@@ -1,10 +1,14 @@
 import { Body, Controller, Get, HttpCode, Inject, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
+  loginCodeSchema,
   loginSchema,
   refreshSchema,
   resetPasswordSchema,
+  type ChangePasswordInput,
+  type LoginCodeInput,
   type LoginInput,
   type ResetPasswordInput,
 } from '@sportex/shared';
@@ -24,6 +28,25 @@ export class AuthController {
   @Post('login')
   login(@Body(new ZodPipe(loginSchema)) body: LoginInput) {
     return this.auth.login(body);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: MINUTE } })
+  @HttpCode(200)
+  @Post('login/code')
+  loginCode(@Body(new ZodPipe(loginCodeSchema)) body: LoginCodeInput) {
+    return this.auth.loginCode(body);
+  }
+
+  @AnyRole()
+  @Throttle({ default: { limit: 10, ttl: 15 * MINUTE } })
+  @HttpCode(200)
+  @Post('change-password')
+  changePassword(
+    @CurrentActor() actor: Actor,
+    @Body(new ZodPipe(changePasswordSchema)) body: ChangePasswordInput,
+  ) {
+    return this.auth.changePassword(actor.userId, body);
   }
 
   @Public()

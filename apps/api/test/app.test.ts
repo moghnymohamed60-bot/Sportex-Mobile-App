@@ -73,4 +73,5 @@ it('refuses the development secret and plain HTTP links in production', () => {
   expect(() => loadConfig(env)).not.toThrow();
   expect(() => loadConfig({ ...env, JWT_SECRET: `dev-only-${'x'.repeat(30)}` })).toThrow(/JWT/);
   expect(() => loadConfig({ ...env, APP_URL: 'http://app.test' })).toThrow(/APP_URL/);
+  expect(() => loadConfig({ ...env, DEMO_NOW: '2026-12-05T09:41:00+02:00' })).toThrow(/DEMO_NOW/);
 });

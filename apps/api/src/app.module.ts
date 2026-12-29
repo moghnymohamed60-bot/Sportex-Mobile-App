@@ -5,12 +5,21 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccessGuard } from './auth/access.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
+import { OtpService } from './auth/otp.service.js';
 import { SignupController } from './auth/signup.controller.js';
 import { SignupService } from './auth/signup.service.js';
+import { Clock } from './common/clock.js';
 import type { Config } from './config.js';
 import { EmailService, SmtpEmailService } from './email/email.service.js';
 import { HealthController } from './health/health.controller.js';
+import { AccountService } from './member/account.service.js';
+import { HomeService } from './member/home.service.js';
+import { MemberContext } from './member/member-context.js';
+import { MemberController, NewsController } from './member/member.controller.js';
+import { NewsService } from './member/news.service.js';
+import { TrainingService } from './member/training.service.js';
 import { PrismaService } from './prisma/prisma.service.js';
+import { S3StorageService, StorageService } from './storage/storage.service.js';
 import { CONFIG } from './tokens.js';
 
 function membershipOf(context: ExecutionContext) {
@@ -45,15 +54,29 @@ export class AppModule {
           errorMessage: 'Too many requests. Please wait a moment and try again.',
         }),
       ],
-      controllers: [HealthController, AuthController, SignupController],
+      controllers: [
+        HealthController,
+        AuthController,
+        SignupController,
+        MemberController,
+        NewsController,
+      ],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: EmailService, useClass: SmtpEmailService },
+        { provide: StorageService, useFactory: () => new S3StorageService(config) },
+        Clock,
         PrismaService,
+        OtpService,
         AuthService,
         SignupService,
+        MemberContext,
+        NewsService,
+        HomeService,
+        TrainingService,
+        AccountService,
       ],
     };
   }

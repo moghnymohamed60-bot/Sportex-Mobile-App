@@ -3,8 +3,11 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   shortTeamName,
+  type ChangePasswordInput,
+  type LoginCodeInput,
   type LoginInput,
   type LoginResponse,
+  type LoginResult,
   type ResetPasswordInput,
   type SessionUser,
   type Tokens,
@@ -15,6 +18,7 @@ import type { Config } from '../config.js';
 import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CONFIG } from '../tokens.js';
+import { OtpService } from './otp.service.js';
 
 const MINUTE = 60_000;
 const REFRESH_TTL = 30 * 24 * 60 * MINUTE;
@@ -38,12 +42,13 @@ export class AuthService {
     @Inject(PrismaService) prisma: PrismaService,
     @Inject(JwtService) private readonly jwt: JwtService,
     @Inject(EmailService) private readonly email: EmailService,
+    @Inject(OtpService) private readonly otp: OtpService,
     @Inject(CONFIG) private readonly config: Config,
   ) {
     this.db = prisma.unscoped;
   }
 
-  async login({ email, password }: LoginInput): Promise<LoginResponse> {
+  async login({ email, password }: LoginInput): Promise<LoginResult> {
     const user = await this.db.user.findFirst({
       where: {
         email,
@@ -82,10 +87,67 @@ export class AuthService {
 
     await this.db.user.update({
       where: { id: user.id },
-      data: { failedLogins: 0, lockedUntil: null, lastLoginAt: now },
+      data: { failedLogins: 0, lockedUntil: null },
     });
-    const tokens = await this.issueTokens(user.id, randomUUID());
-    return { ...tokens, user: await this.me(user.id) };
+    if (!user.twoStep) return this.openSession(user.id);
+    const loginId = await this.otp.send(
+      { userId: user.id },
+      {
+        purpose: 'LOGIN',
+        clubId: user.clubId,
+        email: user.email,
+        text: (code) => `Your Sportex login code is ${code}.`,
+      },
+    );
+    return { loginId, email: user.email };
+  }
+
+  async loginCode({ loginId, code }: LoginCodeInput): Promise<LoginResponse> {
+    const otp = await this.otp.check(loginId, 'LOGIN', code);
+    const user = await this.db.user.findFirst({
+      where: {
+        id: otp.userId ?? '',
+        status: 'ACTIVE',
+        deletedAt: null,
+        club: { isActive: true },
+      },
+    });
+    if (!user) throw this.wrongLogin();
+    await this.otp.consume(otp.id);
+    return this.openSession(user.id);
+  }
+
+  /** Ends every other login. The caller gets new tokens and stays logged in. */
+  async changePassword(userId: string, input: ChangePasswordInput): Promise<Tokens> {
+    await this.confirmPassword(userId, input.currentPassword);
+    const passwordHash = await hash(input.password);
+    const now = new Date();
+    await this.db.$transaction([
+      this.db.user.update({ where: { id: userId }, data: { passwordHash } }),
+      this.db.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+      this.db.passwordReset.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: now },
+      }),
+      this.db.otpCode.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: now },
+      }),
+    ]);
+    return this.issueTokens(userId, randomUUID());
+  }
+
+  /** For a person who is logged in and about to do something that needs the password again. */
+  async confirmPassword(userId: string, password: string) {
+    const user = await this.db.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await verify(user.passwordHash, password))) {
+      throw new ApiException('PASSWORD_WRONG', 'That password is not right.', {
+        password: 'That password is not right.',
+      });
+    }
   }
 
   async refresh(refreshToken: string): Promise<Tokens> {
@@ -198,6 +260,10 @@ export class AuthService {
         where: { id: userId },
         data: { passwordHash, failedLogins: 0, lockedUntil: null },
       });
+      await tx.otpCode.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: now },
+      });
       // Ends every other link and every open session.
       await tx.passwordReset.updateMany({
         where: { userId, usedAt: null },
@@ -208,6 +274,12 @@ export class AuthService {
         data: { revokedAt: now },
       });
     });
+  }
+
+  private async openSession(userId: string): Promise<LoginResponse> {
+    await this.db.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
+    const tokens = await this.issueTokens(userId, randomUUID());
+    return { ...tokens, user: await this.me(userId) };
   }
 
   private async issueTokens(userId: string, familyId: string): Promise<Tokens> {

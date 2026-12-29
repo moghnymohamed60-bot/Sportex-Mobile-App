@@ -493,6 +493,31 @@ export const hayaPayments = [
   { day: '2026-12-01', purpose: 'RENEWAL', description: 'Annual membership renewal', egp: 1500 },
 ] as const;
 
+/** Shown with a picture on the Home carousel. The files are in seed/images. */
+export const stories = [
+  {
+    tag: 'Swimming',
+    image: 'swimming',
+    title: 'Summer swimming academy registration is open',
+    published: '2026-11-25',
+    body: 'Registration for the summer swimming academy is open for swimmers aged 6 to 14. Groups train three times a week in the Olympic pool. Places are limited, so register early at the club office.',
+  },
+  {
+    tag: 'Courts',
+    image: 'courts',
+    title: 'Tennis courts reopen after renovation',
+    published: '2026-11-22',
+    body: 'The tennis courts are open again. They have a new clay surface, new nets and better lights for evening play.',
+  },
+  {
+    tag: 'Membership',
+    image: 'membership',
+    title: 'Annual membership renewal reminder',
+    published: '2026-11-20',
+    body: 'Check the end date of your membership in the app and renew before it ends, so your bookings and training are not interrupted.',
+  },
+] as const;
+
 /** 10 Home - News, "Announcements" and "Upcoming events". */
 export const announcements = [
   {

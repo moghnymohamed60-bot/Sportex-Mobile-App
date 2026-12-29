@@ -28,7 +28,7 @@ You need Node 22.18 or newer and pnpm 10.
 ```sh
 pnpm install
 cp apps/api/.env.example apps/api/.env
-docker compose up -d mysql mail
+docker compose up -d mysql mail storage
 pnpm build
 pnpm --filter @sportex/api db:migrate
 pnpm --filter @sportex/api db:seed
@@ -47,6 +47,8 @@ Press `w` for the browser, or scan the code with Expo Go. The app looks for the 
 EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/v1 pnpm --filter @sportex/mobile start
 ```
 
+Pictures come straight from the file storage, so set `S3_PUBLIC_ENDPOINT` to the same computer too, for example `http://192.168.1.10:9000`.
+
 Password reset links and sign-up codes arrive at http://localhost:8025. Reset links open the app at `APP_URL`.
 
 In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
@@ -59,7 +61,7 @@ After changing a file in `packages/ui/assets/icons`, run `pnpm --filter @sportex
 pnpm test
 ```
 
-The tests need the MySQL server from `docker compose up -d mysql`. Each run creates its own database and drops it afterwards.
+The tests need the servers from `docker compose up -d mysql storage`. Each run creates its own database and drops it afterwards.
 
 ## API settings
 
@@ -72,8 +74,11 @@ The tests need the MySQL server from `docker compose up -d mysql`. Each run crea
 | `APP_URL`               | Address that reset links open. Use HTTPS.                       |
 | `CORS_ORIGINS`          | Web addresses that may call the API, separated by commas.       |
 | `TRUST_PROXY`           | Number of proxies in front of the API, for correct rate limits. |
+| `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.   |
 
 ## Demo accounts
+
+The demo club has data for 5 to 11 December 2026. `DEMO_NOW` makes the club screens show that week. Logins, codes and account deletion always use the real time. Remove it to use today's date. It is refused in production.
 
 The password is `Sportex#2026`, or the value of `SEED_PASSWORD`. Doctors, admins and gate staff can log in, but the app sends them to the web console, which is not built yet.
 
