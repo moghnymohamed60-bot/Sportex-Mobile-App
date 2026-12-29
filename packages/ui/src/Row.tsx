@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
-import { colors, fonts, touchTarget } from './tokens';
+import { colors, radius, space, touchTarget } from './tokens';
 
 export interface AvatarProps {
   initials: string;
@@ -40,14 +41,14 @@ export function Avatar({ initials, size = 40, tone = 'tint', ring: line, photoUr
       {photoUrl && broken !== photoUrl ? (
         <Image
           source={{ uri: photoUrl }}
+          contentFit="cover"
           onError={() => setBroken(photoUrl)}
           style={{ width: inner, height: inner, borderRadius: inner / 2 }}
         />
       ) : (
         <Text
-          variant="chip"
+          variant={size > 60 ? 'title' : size > 44 ? 'cardTitle' : size > 36 ? 'row' : 'chip'}
           color={text}
-          style={{ fontSize: size > 60 ? 24 : size > 44 ? 15 : size > 36 ? 13 : 11 }}
         >
           {initials}
         </Text>
@@ -56,13 +57,12 @@ export function Avatar({ initials, size = 40, tone = 'tint', ring: line, photoUr
   );
 }
 
+/** Colour only where it says something: red, amber and green are a state. */
 const tileTones = {
-  blue: { bg: colors.tint, icon: colors.ink },
-  lime: { bg: colors.limeTint, icon: colors.limeDark },
+  neutral: { bg: colors.bg, icon: colors.navy },
   red: { bg: colors.redTint, icon: colors.red },
   amber: { bg: colors.amberTint, icon: colors.amber },
   green: { bg: colors.greenTint, icon: colors.green },
-  grey: { bg: colors.greyTint, icon: colors.navy },
   /** On a blue or navy card. */
   glass: { bg: 'rgba(255, 255, 255, 0.16)', icon: colors.white },
 } as const;
@@ -74,16 +74,16 @@ export interface IconTileProps {
   size?: 40 | 64;
 }
 
-export function IconTile({ name, tone = 'blue', size = 40 }: IconTileProps) {
+export function IconTile({ name, tone = 'neutral', size = 40 }: IconTileProps) {
   return (
     <View
       style={[
         styles.tile,
         { width: size, height: size, backgroundColor: tileTones[tone].bg },
-        size === 64 && { borderRadius: 18 },
+        size === 64 && { borderRadius: radius.lg },
       ]}
     >
-      <Icon name={name} size={size === 64 ? 26 : 20} color={tileTones[tone].icon} />
+      <Icon name={name} size={size === 64 ? 24 : 20} color={tileTones[tone].icon} />
     </View>
   );
 }
@@ -121,7 +121,7 @@ export function ListRow({
     <>
       {leading}
       <View style={styles.fill}>
-        <Text variant="row" color={danger ? 'red' : 'navy'}>
+        <Text variant="label" color={danger ? 'red' : 'navy'}>
           {title}
         </Text>
         {subtitle ? (
@@ -132,11 +132,9 @@ export function ListRow({
       </View>
       {value ? (
         <View style={styles.value}>
-          <Text variant="row" style={{ fontFamily: fonts.bold }}>
-            {value}
-          </Text>
+          <Text variant="row">{value}</Text>
           {valueLabel ? (
-            <Text variant="caption" color="steel" style={{ fontSize: 11 }}>
+            <Text variant="caption" color="steel">
               {valueLabel}
             </Text>
           ) : null}
@@ -170,18 +168,18 @@ export function ListRow({
 const styles = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   tile: {
-    borderRadius: 12,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: space.md,
     minHeight: touchTarget,
-    paddingVertical: 12,
+    paddingVertical: space.md,
   },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   fill: { flex: 1 },
   value: { alignItems: 'flex-end' },
 });

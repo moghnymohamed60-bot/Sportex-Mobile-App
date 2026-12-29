@@ -1,14 +1,15 @@
 import type { CourtTimes } from '@sportex/shared';
-import { ActionBar, Button, Text, colors, fonts, radius, touchTarget } from '@sportex/ui';
+import { ActionBar, Button, Photo, Text, colors, gutter, radius, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useClubTime } from '../../../src/lib/club-time';
+import { photoOf } from '../../../src/lib/photo';
 import { queries } from '../../../src/lib/queries';
-import { dots, money } from '../../../src/lib/text';
-import { CourtPhoto } from '../../../src/member/CourtPhoto';
+import { money } from '../../../src/lib/format';
+import { dots } from '../../../src/lib/text';
 import { QueryView, Screen } from '../../../src/ui/Screen';
 
 type Slot = CourtTimes['days'][number]['slots'][number];
@@ -56,7 +57,6 @@ export default function Times() {
         </View>
         <Button
           title={t('book.continue')}
-          size="card"
           disabled={!hours.length}
           style={{ minWidth: 128 }}
           onPress={() =>
@@ -69,20 +69,18 @@ export default function Times() {
 
   return (
     <Screen title={court?.name ?? t('book.title')} onRefresh={refetch} footer={footer}>
-      <QueryView query={times}>
+      <QueryView query={times} shape="detail">
         {(data) => (
-          <View style={{ gap: 14 }}>
-            <CourtPhoto url={data.court.photoUrl} height={150} />
-            <Text variant="caption" color="steel">
-              {data.court.surface}
-            </Text>
+          <View style={{ gap: space.md }}>
+            <Photo ratio="header" {...photoOf(data.court)} style={{ borderRadius: radius.lg }} />
+            <Text color="steel">{data.court.surface}</Text>
             <Text variant="row">
               {dots(
                 t('book.players', { count: data.court.players }),
                 t('book.perHour', { price: money(data.court.pricePiastres, t) }),
               )}
             </Text>
-            <Text variant="row" accessibilityRole="header">
+            <Text variant="cardTitle" accessibilityRole="header" style={styles.heading}>
               {t('book.day')}
             </Text>
             <ScrollView
@@ -107,7 +105,7 @@ export default function Times() {
             </ScrollView>
             {day ? (
               <>
-                <Text variant="row" accessibilityRole="header">
+                <Text variant="cardTitle" accessibilityRole="header" style={styles.heading}>
                   {t('book.times', { day: club.dayLabel(day.day) })}
                 </Text>
                 {day.slots.some((slot) => slot.free) ? null : (
@@ -188,34 +186,34 @@ function SlotTile(props: { slot: Slot; time: string; selected: boolean; onPress:
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  strip: { flexGrow: 0, marginHorizontal: -24 },
-  stripContent: { gap: 12, paddingHorizontal: 24 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  heading: { paddingTop: space.md },
+  strip: { flexGrow: 0, marginHorizontal: -gutter },
+  stripContent: { gap: space.sm, paddingHorizontal: gutter },
   day: {
-    minWidth: 58,
-    minHeight: touchTarget + 6,
+    minWidth: 60,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
-    borderRadius: 12,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
   on: { backgroundColor: colors.blue, borderColor: colors.blue },
-  slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, rowGap: 10 },
+  slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   slot: {
     // Three in a row, also on a narrow phone.
     flexBasis: '31%',
     maxWidth: '32%',
     flexGrow: 1,
-    minHeight: 82,
+    minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.blue,
+    borderColor: colors.border,
     backgroundColor: colors.white,
   },
   booked: { borderColor: colors.greyTint, backgroundColor: colors.greyTint },

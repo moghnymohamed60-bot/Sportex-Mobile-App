@@ -14,14 +14,14 @@ export interface IconProps {
   color?: string;
 }
 
-/** Decorative. Give the control around it an accessibility label. */
-export function Icon({ name, size, color = colors.steel }: IconProps) {
+/** Decorative, 20 points and the colour of the text beside it. Give the control around it an accessibility label. */
+export function Icon({ name, size = 20, color = colors.steel }: IconProps) {
   const icon = icons[name];
   const flip = I18nManager.isRTL && directional.has(name);
   return (
     <Svg
-      width={size ?? icon.size}
-      height={size ?? icon.size}
+      width={size}
+      height={size}
       viewBox={`0 0 ${icon.size} ${icon.size}`}
       fill="none"
       style={flip ? { transform: [{ scaleX: -1 }] } : undefined}

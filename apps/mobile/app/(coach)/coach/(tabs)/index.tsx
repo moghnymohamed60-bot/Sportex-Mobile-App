@@ -5,7 +5,7 @@ import {
   ConfirmSheet,
   Icon,
   IconTile,
-  Panel,
+  Card,
   Text,
   colors,
   radius,
@@ -45,10 +45,10 @@ export default function CoachHome() {
       <View style={styles.header}>
         <Avatar initials={initials(name)} size={48} tone="blue" />
         <View style={{ flex: 1 }}>
-          <Text variant="heading" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header">
             {name}
           </Text>
-          <Text variant="caption" color="steel" style={{ fontSize: 13 }}>
+          <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
             {dots(t('coach.role'), home.data?.team?.name)}
           </Text>
         </View>
@@ -110,7 +110,6 @@ function NextSession({ data }: { data: Data }) {
         <Text color="mist">{t('coach.home.nothingText')}</Text>
         <Button
           variant="white"
-          size="bar"
           icon="plus"
           title={t('coach.add.title')}
           onPress={() => router.push('/coach/add-session')}
@@ -139,10 +138,10 @@ function NextSession({ data }: { data: Data }) {
       <View style={styles.chip}>
         <Text variant="chip">{dots(t('coach.home.next'), when)}</Text>
       </View>
-      <Text variant="heading" color="white">
+      <Text variant="title" color="white">
         {sessionTitle(session, t)}
       </Text>
-      <Text color="mist" style={{ fontSize: 13 }}>
+      <Text color="mist" style={{ fontSize: 14 }}>
         {dots(club.range(session), session.location)}
       </Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -153,7 +152,7 @@ function NextSession({ data }: { data: Data }) {
             accessibilityLabel={`${label}: ${value}`}
             style={styles.stat}
           >
-            <Text variant="sheetTitle" color={color}>
+            <Text variant="title" color={color}>
               {value}
             </Text>
             <Text variant="caption" color="mist">
@@ -165,7 +164,6 @@ function NextSession({ data }: { data: Data }) {
       {day === data.today ? (
         <Button
           variant="white"
-          size="bar"
           icon="clipboard"
           title={t('coach.home.take')}
           onPress={() =>
@@ -175,7 +173,6 @@ function NextSession({ data }: { data: Data }) {
       ) : (
         <Button
           variant="white"
-          size="bar"
           icon="calendar"
           title={t('coach.home.fullPlan')}
           onPress={() => router.navigate('/coach/plan')}
@@ -272,10 +269,10 @@ function Week({ data: { attendancePercent, nextMatch, league } }: { data: Data }
         onPress: () => router.navigate('/coach/plan'),
       }}
     >
-      <Panel style={{ paddingVertical: 4, paddingHorizontal: 18 }}>
+      <Card style={{ paddingVertical: 4, paddingHorizontal: 18 }}>
         {rows.map(({ label, value, good }, index) => (
           <View key={label} accessible style={[styles.fact, index > 0 && styles.line]}>
-            <Text color="steel" style={{ flex: 1, fontSize: 13 }}>
+            <Text color="steel" style={{ flex: 1, fontSize: 14 }}>
               {label}
             </Text>
             <Text
@@ -287,7 +284,7 @@ function Week({ data: { attendancePercent, nextMatch, league } }: { data: Data }
             </Text>
           </View>
         ))}
-      </Panel>
+      </Card>
     </Section>
   );
 }
@@ -318,7 +315,7 @@ function Attention({ data: { now, onHold, toRecord } }: { data: Data }) {
       ? [
           {
             key: toRecord.id,
-            icon: <IconTile name="trophy" tone="blue" />,
+            icon: <IconTile name="trophy" />,
             title:
               Math.abs(Date.parse(toRecord.startsAt) - Date.parse(now)) < WEEK
                 ? t('coach.home.record', {
@@ -342,7 +339,7 @@ function Attention({ data: { now, onHold, toRecord } }: { data: Data }) {
   ];
   return (
     <Section title={t('coach.home.attention')} size="heading">
-      <Panel style={{ paddingVertical: 6, paddingHorizontal: 18 }}>
+      <Card style={{ paddingVertical: 6, paddingHorizontal: 18 }}>
         {rows.map(({ key, icon, title, details, open }, index) => (
           <Pressable
             key={key}
@@ -367,7 +364,7 @@ function Attention({ data: { now, onHold, toRecord } }: { data: Data }) {
             <Icon name="chevron" size={18} />
           </Pressable>
         ))}
-      </Panel>
+      </Card>
     </Section>
   );
 }
@@ -384,7 +381,7 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     backgroundColor: colors.white,
   },
-  card: { gap: 12, padding: 20, borderRadius: radius.xl, backgroundColor: colors.navy },
+  card: { gap: 12, padding: 20, borderRadius: radius.lg, backgroundColor: colors.navy },
   chip: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,

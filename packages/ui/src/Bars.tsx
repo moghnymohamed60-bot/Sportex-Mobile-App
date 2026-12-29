@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
-import { colors, fonts, gutter, shadows } from './tokens';
+import { colors, gutter, space } from './tokens';
 
 export interface TabItem {
   key: string;
@@ -22,7 +22,7 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps) {
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.tabs, { paddingBottom: Math.max(bottom, 16) }]}
+      style={[styles.tabs, { paddingBottom: Math.max(bottom, space.sm) }]}
     >
       {items.map((item) => {
         const active = item.key === activeKey;
@@ -36,13 +36,12 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps) {
             style={styles.tab}
           >
             <View style={[styles.pill, active && { backgroundColor: colors.tint }]}>
-              <Icon name={item.icon} size={22} color={active ? colors.ink : colors.steel} />
+              <Icon name={item.icon} color={active ? colors.ink : colors.steel} />
             </View>
             <Text
-              variant="caption"
+              variant={active ? 'chip' : 'caption'}
               color={active ? 'ink' : 'steel'}
               numberOfLines={1}
-              style={active && { fontFamily: fonts.semiBold }}
             >
               {item.label}
             </Text>
@@ -57,32 +56,35 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps) {
 export function ActionBar({ children }: { children: ReactNode }) {
   const { bottom } = useSafeAreaInsets();
   return (
-    <View style={[styles.action, { paddingBottom: Math.max(bottom + 6, 16) }]}>{children}</View>
+    <View style={[styles.action, { paddingBottom: Math.max(bottom + space.sm, space.lg) }]}>
+      {children}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
-    paddingTop: 16,
-    paddingHorizontal: 3,
+    paddingTop: space.sm,
+    paddingHorizontal: space.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
     backgroundColor: colors.white,
-    boxShadow: shadows.bar,
   },
-  tab: { flex: 1, height: 64, paddingTop: 2, alignItems: 'center', gap: 4 },
+  tab: { flex: 1, height: 56, alignItems: 'center', gap: space.xs },
   pill: {
-    width: 36,
+    width: 48,
     height: 28,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   action: {
-    gap: 12,
-    paddingTop: 16,
+    gap: space.md,
+    paddingTop: space.lg,
     paddingHorizontal: gutter,
     borderTopWidth: 1,
-    borderTopColor: colors.hairline,
+    borderTopColor: colors.border,
     backgroundColor: colors.white,
   },
 });

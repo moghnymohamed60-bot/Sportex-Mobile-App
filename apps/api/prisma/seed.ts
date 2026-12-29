@@ -20,7 +20,9 @@ for (const image of Object.keys(photos)) {
 const prisma = createPrismaClient(config.DATABASE_URL);
 try {
   const created = await seedDemo(prisma, process.env.SEED_PASSWORD ?? 'Sportex#2026');
-  console.log(created ? 'Demo club created.' : 'Demo club already exists. Nothing changed.');
+  console.log(
+    created ? 'Demo club created.' : 'Demo club already exists. Only missing photos were added.',
+  );
 } finally {
   await prisma.$disconnect();
 }

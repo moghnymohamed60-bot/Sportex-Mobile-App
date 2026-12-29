@@ -6,6 +6,7 @@ import {
   MessageState,
   Text,
   colors,
+  space,
   type IconName,
   type Tone,
 } from '@sportex/ui';
@@ -21,18 +22,18 @@ import { Section, TextLink } from '../../src/ui/Section';
 
 const looks: Record<AppNotification['type'], { name: IconName; tone: Tone }> = {
   RECOVERY_PLAN: { name: 'pulse', tone: 'red' },
-  TRAINING: { name: 'calendar', tone: 'blue' },
-  MATCH: { name: 'ball', tone: 'lime' },
+  TRAINING: { name: 'calendar', tone: 'neutral' },
+  MATCH: { name: 'ball', tone: 'neutral' },
   ANNOUNCEMENT: { name: 'news', tone: 'amber' },
   PAYMENT: { name: 'card', tone: 'green' },
-  BOOKING: { name: 'court', tone: 'blue' },
-  FAMILY: { name: 'users', tone: 'grey' },
-  REGISTRATION: { name: 'basketball', tone: 'lime' },
+  BOOKING: { name: 'court', tone: 'neutral' },
+  FAMILY: { name: 'users', tone: 'neutral' },
+  REGISTRATION: { name: 'basketball', tone: 'neutral' },
   VISITOR: { name: 'qr', tone: 'amber' },
-  MEMBERSHIP: { name: 'card', tone: 'grey' },
-  TRIP: { name: 'bus', tone: 'blue' },
+  MEMBERSHIP: { name: 'card', tone: 'neutral' },
+  TRIP: { name: 'bus', tone: 'neutral' },
   MEDICAL: { name: 'pulse', tone: 'red' },
-  COACH_COMMENT: { name: 'chat', tone: 'blue' },
+  COACH_COMMENT: { name: 'chat', tone: 'neutral' },
 };
 
 export default function Notifications() {
@@ -125,7 +126,7 @@ function Row({ item, now, onPress }: { item: AppNotification; now: string; onPre
       <IconTile {...looks[item.type]} />
       <View style={{ flex: 1 }}>
         <View style={styles.head}>
-          <Text variant="row" style={[{ flex: 1 }, !item.read && { fontFamily: 'Cairo_700Bold' }]}>
+          <Text variant={item.read ? 'label' : 'row'} style={{ flex: 1 }}>
             {item.title}
           </Text>
           <Text variant="caption" color="steel">
@@ -142,7 +143,7 @@ function Row({ item, now, onPress }: { item: AppNotification; now: string; onPre
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 14, paddingVertical: 13 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  row: { flexDirection: 'row', gap: space.md, paddingVertical: space.md },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.blue },
 });

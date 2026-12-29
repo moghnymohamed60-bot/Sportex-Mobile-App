@@ -9,7 +9,7 @@ import { queries } from '../../../src/lib/queries';
 import { dots } from '../../../src/lib/text';
 import { goBack, QueryView, Screen } from '../../../src/ui/Screen';
 
-const large = { fontSize: 15, lineHeight: 23 } as const;
+const large = { fontSize: 14, lineHeight: 23 } as const;
 
 export default function Record() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
@@ -77,7 +77,7 @@ export default function Record() {
                 <Text style={large}>{t('family.noTraining')}</Text>
               )}
             </Card>
-            <Button title={t('family.back')} variant="secondary" size="card" onPress={goBack} />
+            <Button title={t('family.back')} variant="secondary" onPress={goBack} />
           </View>
         )}
       </QueryView>

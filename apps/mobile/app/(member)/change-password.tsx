@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema } from '@sportex/shared';
-import { Button, Panel, SuccessScreen, Text, TextField } from '@sportex/ui';
+import { Button, Card, SuccessScreen, Text, TextField } from '@sportex/ui';
 import { useMutation } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +45,7 @@ export default function ChangePassword() {
   }
   return (
     <Screen title={t('changePassword.title')}>
-      <Panel style={{ gap: 12 }}>
+      <Card style={{ gap: 12 }}>
         {fields.map(({ name, label, error }) => (
           <Controller
             key={name}
@@ -74,8 +74,8 @@ export default function ChangePassword() {
             {errorMessage(change.error, t)}
           </Text>
         ) : null}
-        <Button title={t('reset.save')} size="card" onPress={submit} loading={change.isPending} />
-      </Panel>
+        <Button title={t('reset.save')} onPress={submit} loading={change.isPending} />
+      </Card>
     </Screen>
   );
 }

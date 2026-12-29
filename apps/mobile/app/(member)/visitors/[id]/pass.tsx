@@ -90,7 +90,6 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
         <Button
           title={t('pass.show')}
           variant="secondary"
-          size="card"
           style={styles.button}
           onPress={() => setAtGate(true)}
         />
@@ -99,7 +98,6 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
         <Button
           title={t('pass.share')}
           variant="secondary"
-          size="card"
           style={styles.button}
           loading={share.isPending}
           onPress={() => share.mutate()}
@@ -107,7 +105,6 @@ function Pass({ visitor, pass }: { visitor: Visitor; pass: NonNullable<Visitor['
         <Button
           title={t('pass.pdf')}
           variant="secondary"
-          size="card"
           style={styles.button}
           loading={pdf.isPending}
           onPress={() => pdf.mutate()}

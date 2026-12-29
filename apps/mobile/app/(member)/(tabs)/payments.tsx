@@ -5,10 +5,10 @@ import {
   ListPanel,
   ListRow,
   MessageState,
-  Panel,
+  Card,
   Text,
   colors,
-  fonts,
+  space,
   radius,
   type IconName,
   type Tone,
@@ -19,17 +19,18 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useClubTime } from '../../../src/lib/club-time';
 import { queries } from '../../../src/lib/queries';
-import { dots, money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
+import { dots } from '../../../src/lib/text';
 import { Columns } from '../../../src/ui/Bars';
 import { QueryView, Screen } from '../../../src/ui/Screen';
 import { Section } from '../../../src/ui/Section';
 
 const looks: Record<PaymentPurpose, { name: IconName; tone: Tone }> = {
-  ACADEMY: { name: 'basketball', tone: 'lime' },
-  RENEWAL: { name: 'card', tone: 'blue' },
-  GYM: { name: 'pulse', tone: 'grey' },
-  BOOKING: { name: 'court', tone: 'blue' },
-  TRIP: { name: 'bus', tone: 'grey' },
+  ACADEMY: { name: 'basketball', tone: 'neutral' },
+  RENEWAL: { name: 'card', tone: 'neutral' },
+  GYM: { name: 'pulse', tone: 'neutral' },
+  BOOKING: { name: 'court', tone: 'neutral' },
+  TRIP: { name: 'bus', tone: 'neutral' },
   VISITOR: { name: 'qr', tone: 'amber' },
 };
 /** From the largest share to the smallest. */
@@ -152,7 +153,7 @@ function Summary({ summary: { months, count } }: { summary: PaymentSummary }) {
           <Text variant="caption" color="mist">
             {t('payments.total')}
           </Text>
-          <Text variant="display" color="white" style={{ fontSize: 32 }}>
+          <Text variant="display" color="white">
             {money(total, t)}
           </Text>
         </View>
@@ -178,7 +179,7 @@ function Summary({ summary: { months, count } }: { summary: PaymentSummary }) {
         <Text variant="label" color="mist" style={{ flex: 1 }}>
           {t('payments.soFar', { month: name(current?.month, 'long') })}
         </Text>
-        <Text variant="row" color="lime" style={{ fontFamily: fonts.bold }}>
+        <Text variant="row" color="lime">
           {money(current?.totalPiastres ?? 0, t)}
         </Text>
       </View>
@@ -190,8 +191,8 @@ function Shares({ summary: { purposes } }: { summary: PaymentSummary }) {
   const { t } = useTranslation();
   const total = purposes.reduce((sum, { totalPiastres }) => sum + totalPiastres, 0);
   return (
-    <Panel style={{ gap: 14 }}>
-      <Text variant="cardTitle" accessibilityRole="header" style={styles.heading}>
+    <Card style={{ gap: space.lg }}>
+      <Text variant="cardTitle" accessibilityRole="header">
         {t('payments.where')}
       </Text>
       <View style={styles.shareBar}>
@@ -216,11 +217,13 @@ function Shares({ summary: { purposes } }: { summary: PaymentSummary }) {
             <Text variant="label" color="steel">
               {Math.round((totalPiastres / total) * 100)}%
             </Text>
-            <Text style={styles.amount}>{money(totalPiastres, t)}</Text>
+            <Text variant="row" style={styles.amount}>
+              {money(totalPiastres, t)}
+            </Text>
           </View>
         ))}
       </View>
-    </Panel>
+    </Card>
   );
 }
 
@@ -237,7 +240,7 @@ function History({ items, summary }: { items: Payment[]; summary: PaymentSummary
     const total = summary.months.find((one) => one.month === month)?.totalPiastres;
     const thisYear = month.startsWith(summary.now.slice(0, 4));
     return (
-      <View key={month} style={{ gap: 12 }}>
+      <View key={month} style={{ gap: space.md }}>
         <View style={styles.row}>
           <Text variant="label" color="steel" style={{ flex: 1 }}>
             {club.month(`${month}-01`, 'long')}
@@ -280,20 +283,24 @@ function History({ items, summary }: { items: Payment[]; summary: PaymentSummary
 }
 
 const styles = StyleSheet.create({
-  summary: { gap: 18, padding: 20, borderRadius: radius.xl, backgroundColor: colors.navy },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  summary: {
+    gap: space.lg,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.navy,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   soFar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    minHeight: 52,
-    borderRadius: 12,
+    paddingHorizontal: space.md,
+    minHeight: 48,
+    borderRadius: radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
-  heading: { fontFamily: fonts.bold, fontSize: 18 },
-  shareBar: { flexDirection: 'row', gap: 3, height: 12 },
-  share: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46 },
-  line: { borderTopWidth: 1, borderTopColor: colors.hairline },
-  dot: { width: 10, height: 10, borderRadius: 3 },
-  amount: { minWidth: 80, textAlign: 'right', fontFamily: fonts.bold },
+  shareBar: { flexDirection: 'row', gap: space.xs, height: 12 },
+  share: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
+  line: { borderTopWidth: 1, borderTopColor: colors.border },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  amount: { minWidth: 80, textAlign: 'right' },
 });

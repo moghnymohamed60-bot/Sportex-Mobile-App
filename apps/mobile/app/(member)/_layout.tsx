@@ -1,6 +1,6 @@
-import { colors } from '@sportex/ui';
 import { Stack } from 'expo-router';
 import { PushRegistration } from '../../src/lib/PushRegistration';
+import { stackOptions } from '../../src/ui/stack';
 import { CalendarRefresh } from '../../src/member/calendar-sync';
 
 /** Opening a link to one screen puts the tabs behind it, so Back works. */
@@ -11,7 +11,7 @@ export default function Layout() {
     <>
       <CalendarRefresh />
       <PushRegistration />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <Stack screenOptions={stackOptions} />
     </>
   );
 }

@@ -107,7 +107,6 @@ export default function Attendance() {
               </Text>
             ) : null}
             <Button
-              size="bar"
               title={t('coach.attendance.save')}
               disabled={!full || list.isPlaceholderData}
               loading={save.isPending}
@@ -142,7 +141,6 @@ export default function Attendance() {
               />
               <Button
                 variant="secondary"
-                size="card"
                 title={t(full ? 'coach.attendance.clear' : 'coach.attendance.all')}
                 onPress={() => setAll(full ? null : 'ATTENDED')}
               />

@@ -15,7 +15,7 @@ import {
   FilterChip,
   Icon,
   MessageState,
-  Panel,
+  Card,
   Segments,
   SuccessScreen,
   Text,
@@ -150,7 +150,6 @@ function Form(props: {
           ) : null}
           <Button
             variant="alarm"
-            size="bar"
             title={t('coach.injury.send')}
             disabled={!formState.isValid}
             loading={sending}
@@ -166,11 +165,11 @@ function Form(props: {
             accessibilityLabel={`${t('coach.injury.when')} ${when(picked)}`}
             onPress={() => setChoosing(true)}
           >
-            <Panel style={styles.moment}>
+            <Card style={styles.moment}>
               <Icon name="clock" size={20} color={colors.steel} />
               <Text style={{ flex: 1 }}>{when(picked)}</Text>
               <Icon name="chevron" size={18} />
-            </Panel>
+            </Card>
           </Pressable>
         ) : null}
         <Group label={t('coach.injury.where')}>
@@ -235,7 +234,7 @@ function Form(props: {
           onChangeText={(text) => set('description', text)}
           maxLength={2000}
         />
-        <Panel style={styles.stop}>
+        <Card style={styles.stop}>
           <View style={{ flex: 1 }}>
             <Text variant="row" style={{ fontSize: 14 }}>
               {t('coach.injury.stop')}
@@ -249,8 +248,8 @@ function Form(props: {
             value={!!values.stopTraining}
             onChange={(value) => set('stopTraining', value)}
           />
-        </Panel>
-        <Panel style={{ gap: 10, padding: 16 }}>
+        </Card>
+        <Card style={{ gap: 10, padding: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar initials={initials(doctor.replace(/^Dr\.?\s+/, ''))} tone="lime" />
             <View style={{ flex: 1 }}>
@@ -268,7 +267,7 @@ function Form(props: {
               {t('coach.injury.private')}
             </Text>
           </View>
-        </Panel>
+        </Card>
       </View>
       <PickerSheet
         visible={choosing}

@@ -37,7 +37,6 @@ export function CancelVisit(props: { visitor: Visitor; style?: StyleProp<ViewSty
       <Button
         title={t('visit.cancel')}
         variant="danger"
-        size="card"
         style={style}
         onPress={() => setAsking(true)}
       />

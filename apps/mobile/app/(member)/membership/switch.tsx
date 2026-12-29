@@ -190,7 +190,6 @@ function Form({ state }: { state: MembershipSwitch }) {
         ) : null}
         <Button
           title={t('switch.submit')}
-          size="card"
           disabled={!ready || upload.isPending}
           loading={submit.isPending}
           onPress={() => submit.mutate()}
@@ -210,13 +209,8 @@ function Form({ state }: { state: MembershipSwitch }) {
         <Text variant="caption" color="steel">
           {t('switch.requiredText')}
         </Text>
-        <Button title={t('switch.photo')} size="card" onPress={() => choose('photos')} />
-        <Button
-          title={t('switch.document')}
-          variant="secondary"
-          size="card"
-          onPress={() => choose('files')}
-        />
+        <Button title={t('switch.photo')} onPress={() => choose('photos')} />
+        <Button title={t('switch.document')} variant="secondary" onPress={() => choose('files')} />
       </BottomSheet>
     </View>
   );

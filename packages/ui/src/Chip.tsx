@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
-import { colors, fonts, radius, touchTarget } from './tokens';
+import { colors, radius, space, touchTarget } from './tokens';
 
 const tones = {
   success: { bg: colors.limeTint, text: 'limeDark' },
@@ -47,11 +47,7 @@ export function FilterChip({ label, selected, onPress, shape = 'chip' }: FilterC
           selected && (pill ? styles.pillOn : styles.chipOn),
         ]}
       >
-        <Text
-          variant="chip"
-          color={selected ? 'white' : 'navy'}
-          style={[(pill || box) && { fontFamily: fonts.semiBold }, box && { fontSize: 14 }]}
-        >
+        <Text variant={pill || box ? 'label' : 'chip'} color={selected ? 'white' : 'navy'}>
           {label}
         </Text>
       </View>
@@ -64,27 +60,27 @@ const styles = StyleSheet.create({
   chip: {
     alignSelf: 'flex-start',
     alignItems: 'center',
-    minHeight: 28,
+    minHeight: 24,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
     borderRadius: radius.sm,
     backgroundColor: colors.white,
   },
   box: {
     minHeight: touchTarget,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
   chipOn: { backgroundColor: colors.navy },
   pill: {
     minHeight: touchTarget,
-    minWidth: 92,
+    minWidth: 72,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: space.lg,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,

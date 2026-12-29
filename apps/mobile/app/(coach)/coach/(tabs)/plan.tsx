@@ -1,5 +1,5 @@
 import { addDays, type Session } from '@sportex/shared';
-import { Badge, Button, Icon, Panel, Text, colors, radius } from '@sportex/ui';
+import { Badge, Button, Icon, Card, Text, colors, radius } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -78,14 +78,14 @@ export default function Plan() {
                       <Text
                         variant="caption"
                         color={on ? 'white' : 'steel'}
-                        style={{ fontSize: 11 }}
+                        style={{ fontSize: 12 }}
                       >
                         {club.weekday(day)}
                       </Text>
                       <Text
                         variant="cardTitle"
                         color={on ? 'white' : 'navy'}
-                        style={{ fontFamily: 'Cairo_700Bold' }}
+                        style={{ fontFamily: 'Cairo_600SemiBold' }}
                       >
                         {club.dayNumber(day)}
                       </Text>
@@ -94,7 +94,6 @@ export default function Plan() {
                 })}
               </View>
               <Button
-                size="bar"
                 icon="plus"
                 title={t('coach.plan.add')}
                 onPress={() =>
@@ -115,7 +114,7 @@ export default function Plan() {
                     variant="label"
                     color="steel"
                     accessibilityRole="header"
-                    style={{ fontFamily: 'Cairo_700Bold' }}
+                    style={{ fontFamily: 'Cairo_600SemiBold' }}
                   >
                     {club.dayLabel(day)}
                   </Text>
@@ -160,7 +159,7 @@ function SessionCard(props: { session: Session; players: number; open: boolean }
   const rest = session.type === 'REST';
   const details = dots(session.location, session.summary);
   const card = (
-    <Panel style={{ gap: 6, padding: 16 }}>
+    <Card style={{ gap: 6, padding: 16 }}>
       <View style={styles.top}>
         <Badge label={t(`coach.type.${session.type}`)} tone={tones[session.type]} />
         <Text variant="caption" color="steel" style={{ flex: 1 }}>
@@ -170,15 +169,15 @@ function SessionCard(props: { session: Session; players: number; open: boolean }
           {t('coach.players', { count: players })}
         </Text>
       </View>
-      <Text variant="cardTitle" style={{ fontFamily: 'Cairo_700Bold' }}>
+      <Text variant="cardTitle" style={{ fontFamily: 'Cairo_600SemiBold' }}>
         {title}
       </Text>
       {details ? (
-        <Text variant="caption" color="steel" style={{ fontSize: 13 }}>
+        <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
           {details}
         </Text>
       ) : null}
-    </Panel>
+    </Card>
   );
   if (!open) return card;
   return (

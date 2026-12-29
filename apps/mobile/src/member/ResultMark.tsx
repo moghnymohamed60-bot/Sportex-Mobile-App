@@ -36,7 +36,7 @@ export function ResultMark({
     >
       <Text
         color={looks[how].text}
-        style={{ fontFamily: 'Cairo_700Bold', fontSize: size > 24 ? 14 : 12 }}
+        style={{ fontFamily: 'Cairo_600SemiBold', fontSize: size > 24 ? 14 : 12 }}
       >
         {t(`result.short.${how}`)}
       </Text>

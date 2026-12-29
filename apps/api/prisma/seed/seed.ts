@@ -25,9 +25,38 @@ const image = (name: keyof typeof photos) => ({
   imageHash: photos[name].blurhash,
 });
 
+const slugOf = (sport: string) => sport.toLowerCase().replaceAll(' ', '-');
+const sportPhoto = (sport: string) => photo(`sport-${slugOf(sport)}` as keyof typeof photos);
+
+/** Gives a demo club from before the photos its photos. Everything else stays as it is. */
+async function addPhotos(prisma: PrismaClient, clubId: string) {
+  const old = { clubId, photoHash: null };
+  await prisma.$transaction([
+    ...data.sports.map(({ name }) =>
+      prisma.sport.updateMany({ where: { ...old, name }, data: sportPhoto(name) }),
+    ),
+    ...data.courts.map((c) =>
+      prisma.court.updateMany({ where: { ...old, name: c.name }, data: photo(c.image) }),
+    ),
+    ...data.trips.map((t) =>
+      prisma.trip.updateMany({ where: { ...old, title: t.title }, data: photo(t.image) }),
+    ),
+    ...[...data.stories, ...data.announcements].map((a) =>
+      prisma.announcement.updateMany({
+        where: { clubId, imageHash: null, title: a.title },
+        data: image(a.image),
+      }),
+    ),
+  ]);
+}
+
 /** Fills an empty database with the demo club. Returns false if the demo club already exists. */
 export async function seedDemo(prisma: PrismaClient, password: string): Promise<boolean> {
-  if (await prisma.club.findUnique({ where: { slug: data.DEMO_SLUG } })) return false;
+  const club = await prisma.club.findUnique({ where: { slug: data.DEMO_SLUG } });
+  if (club) {
+    await addPhotos(prisma, club.id);
+    return false;
+  }
   const passwordHash = await hash(password);
   // One transaction, so a failed seed leaves nothing behind.
   await prisma.$transaction((tx) => seed(tx as PrismaClient, passwordHash), { timeout: 120_000 });
@@ -187,14 +216,13 @@ async function seed(tx: PrismaClient, passwordHash: string) {
   // Sports and teams
   let teamId = '';
   for (const s of data.sports) {
-    const slug = s.name.toLowerCase().replaceAll(' ', '-');
     const sport = await tx.sport.create({
       data: {
         clubId,
         name: s.name,
-        slug,
+        slug: slugOf(s.name),
         category: s.category,
-        ...photo(`sport-${slug}` as keyof typeof photos),
+        ...sportPhoto(s.name),
       },
     });
     const base = { clubId, sportId: sport.id, season: data.SEASON };

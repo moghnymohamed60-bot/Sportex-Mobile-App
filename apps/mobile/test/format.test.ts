@@ -1,7 +1,7 @@
 import { createInstance, type TFunction } from 'i18next';
 import { beforeAll, expect, test } from 'vitest';
 import en from '../src/i18n/en.json';
-import { createClubTime, type ClubTime } from '../src/lib/club-clock';
+import { createClubTime, money, type ClubTime } from '../src/lib/format';
 import { initials, joinNames, ordinal, signed } from '../src/lib/text';
 
 let t: TFunction;
@@ -47,6 +47,11 @@ test('how long ago counts club days', () => {
   expect(ago('2026-12-01T10:00:00Z')).toBe('1 Dec');
 });
 
+test('money has the currency first and no empty decimals', () => {
+  expect(money(45_000, t)).toBe('EGP 450');
+  expect(money(240_000, t)).toBe('EGP 2,400');
+});
+
 test('text helpers', () => {
   expect(initials('Haya Tanany')).toBe('HT');
   expect(joinNames(['Ahmed', 'Mona', 'Salma'], t)).toBe('Ahmed, Mona and Salma');
@@ -67,8 +72,8 @@ test('text helpers', () => {
 
 test('booked hours in a row become one range', () => {
   const hour = (at: number) => new Date(Date.UTC(2026, 11, 5, at)).toISOString();
-  expect(cairo.hourRanges([hour(15)])).toBe('5–6 PM');
-  expect(cairo.hourRanges([hour(18), hour(15), hour(16)])).toBe('5–7 PM, 8–9 PM');
-  expect(cairo.hourRanges([hour(9)])).toBe('11 AM–12 PM');
+  expect(cairo.hourRanges([hour(15)])).toBe('5:00 – 6:00 PM');
+  expect(cairo.hourRanges([hour(18), hour(15), hour(16)])).toBe('5:00 – 7:00 PM, 8:00 – 9:00 PM');
+  expect(cairo.hourRanges([hour(9)])).toBe('11:00 AM – 12:00 PM');
   expect(cairo.month('2026-09-01')).toBe('Sep');
 });

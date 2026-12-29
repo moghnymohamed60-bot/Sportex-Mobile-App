@@ -84,7 +84,6 @@ export default function SignupVerify() {
               name="membershipNo"
               render={({ field, fieldState }) => (
                 <TextField
-                  roomy
                   label={t('fields.memberId')}
                   placeholder={t('signup.memberIdPlaceholder')}
                   value={field.value}
@@ -124,7 +123,6 @@ export default function SignupVerify() {
             <Button
               title={t('signup.haveAccount')}
               variant="link"
-              size="link"
               onPress={() => router.dismissTo('/login')}
             />
           </>

@@ -1,6 +1,6 @@
 import type { Recovery, RecoveryPlan } from '@sportex/shared';
 import { nextDone } from '@sportex/shared';
-import { Avatar, Button, Icon, Panel, Text, colors, fonts, touchTarget } from '@sportex/ui';
+import { Avatar, Button, Icon, Card, Text, colors, fonts, touchTarget } from '@sportex/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -63,11 +63,11 @@ export function StatusCard({ data, plan }: { data: Recovery; plan: RecoveryPlan 
       </View>
       <View style={styles.statusRow}>
         <DayRing share={share}>
-          <Text variant="heading" color="white">
+          <Text variant="title" color="white">
             {t('recovery.day', { day })}
           </Text>
           {total ? (
-            <Text variant="caption" color="mist" style={{ fontSize: 11 }}>
+            <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
               {t('recovery.of', { total })}
             </Text>
           ) : null}
@@ -77,7 +77,7 @@ export function StatusCard({ data, plan }: { data: Recovery; plan: RecoveryPlan 
             {weeksLeft === null ? title : t('recovery.headline', { step: title, count: weeksLeft })}
           </Text>
           {back || check ? (
-            <Text variant="caption" color="mist" style={{ fontSize: 13, lineHeight: 19 }}>
+            <Text variant="caption" color="mist" style={{ fontSize: 14, lineHeight: 19 }}>
               {back && check
                 ? t('recovery.returnCheck', { date: back, checkUp: check })
                 : back
@@ -121,7 +121,7 @@ export function TodayCard(props: {
   const { treatment } = plan.sections;
   const done = tasksDone(plan);
   return (
-    <Panel style={{ gap: 18 }}>
+    <Card style={{ gap: 18 }}>
       <View style={styles.between}>
         <Text variant="cardTitle" accessibilityRole="header" style={styles.cardTitle}>
           {t('recovery.today', { date: club.dayLabel(today) })}
@@ -179,7 +179,7 @@ export function TodayCard(props: {
           );
         })}
       </View>
-    </Panel>
+    </Card>
   );
 }
 
@@ -213,7 +213,7 @@ export function Roadmap({ plan, today }: { plan: RecoveryPlan; today: string }) 
               <Text variant="label" color={now ? 'white' : 'navy'}>
                 {item.title}
               </Text>
-              <Text variant="caption" color={now ? 'white' : 'steel'} style={{ fontSize: 11 }}>
+              <Text variant="caption" color={now ? 'white' : 'steel'} style={{ fontSize: 12 }}>
                 {dates(item)}
               </Text>
             </View>
@@ -240,7 +240,7 @@ export function Findings({ plan }: { plan: RecoveryPlan }) {
     ['checked', on(plan.checkedAt)],
   ] as const;
   return (
-    <Panel style={{ gap: 14 }}>
+    <Card style={{ gap: 14 }}>
       <SectionTitle>{t('recovery.found')}</SectionTitle>
       <View style={styles.simple}>
         <Text variant="chip" color="ink">
@@ -267,14 +267,14 @@ export function Findings({ plan }: { plan: RecoveryPlan }) {
           ) : null,
         )}
       </View>
-    </Panel>
+    </Card>
   );
 }
 
 export function Advice({ title, lines, good }: { title: string; lines: string[]; good: boolean }) {
   const color = good ? colors.green : colors.red;
   return (
-    <Panel style={{ gap: 12 }}>
+    <Card style={{ gap: 12 }}>
       <Text variant="cardTitle" color={good ? 'green' : 'red'} accessibilityRole="header">
         {title}
       </Text>
@@ -290,7 +290,7 @@ export function Advice({ title, lines, good }: { title: string; lines: string[];
           <Text style={{ flex: 1 }}>{line}</Text>
         </View>
       ))}
-    </Panel>
+    </Card>
   );
 }
 
@@ -305,13 +305,13 @@ export function CheckUp(props: {
   const club = useClubTime();
   const day = club.dayOf(checkUp.at);
   return (
-    <Panel style={{ gap: 14 }}>
+    <Card style={{ gap: 14 }}>
       <View style={styles.check}>
         <View accessible accessibilityLabel={club.dayLabel(day, 'long')} style={styles.date}>
-          <Text variant="chip" color="ink" style={{ fontSize: 11 }}>
+          <Text variant="chip" color="ink" style={{ fontSize: 12 }}>
             {club.month(day)}
           </Text>
-          <Text variant="sheetTitle" style={{ lineHeight: 26 }}>
+          <Text variant="title" style={{ lineHeight: 26 }}>
             {club.dayNumber(day)}
           </Text>
         </View>
@@ -326,21 +326,15 @@ export function CheckUp(props: {
       </View>
       {checkUp.note ? <Text color="steel">{checkUp.note}</Text> : null}
       <View style={styles.pair}>
+        <Button title={t('recovery.addCalendar')} style={styles.half} onPress={onCalendar} />
         <Button
-          size="card"
-          title={t('recovery.addCalendar')}
-          style={styles.half}
-          onPress={onCalendar}
-        />
-        <Button
-          size="card"
           variant="secondary"
           title={t('recovery.changeTime')}
           style={styles.half}
           onPress={onChange}
         />
       </View>
-    </Panel>
+    </Card>
   );
 }
 
@@ -354,7 +348,7 @@ export function Past({ past }: { past: Recovery['past'] }) {
       {past.map((item) => {
         const opened = club.dayOf(item.openedAt);
         return (
-          <Panel key={item.id} accessible style={styles.past}>
+          <Card key={item.id} accessible style={styles.past}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text variant="row">{item.diagnosis}</Text>
               <Text variant="caption" color="steel">
@@ -369,7 +363,7 @@ export function Past({ past }: { past: Recovery['past'] }) {
                 {t('recovery.pastCleared', { date: club.dayMonth(club.dayOf(item.closedAt)) })}
               </Text>
             </View>
-          </Panel>
+          </Card>
         );
       })}
     </View>
@@ -399,7 +393,7 @@ const styles = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.amber },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   ring: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center' },
-  lead: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 26 },
+  lead: { fontFamily: fonts.semiBold, fontSize: 20, lineHeight: 26 },
   doctor: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -409,7 +403,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardTitle: { fontFamily: fonts.bold, fontSize: 18 },
+  cardTitle: { fontFamily: fonts.semiBold, fontSize: 16 },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden' },
   bar: { height: 8, borderRadius: 4, backgroundColor: colors.blue },
   task: {

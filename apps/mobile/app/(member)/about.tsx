@@ -1,4 +1,4 @@
-import { ListPanel, Logo, Panel, Text } from '@sportex/ui';
+import { ListPanel, Logo, Card, Text } from '@sportex/ui';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -14,12 +14,12 @@ export default function About() {
   ];
   return (
     <Screen title={t('about.title')}>
-      <Panel style={{ alignItems: 'center', gap: 14 }}>
+      <Card style={{ alignItems: 'center', gap: 14 }}>
         <Logo height={42} />
-        <Text color="steel" style={{ textAlign: 'center', fontSize: 15, lineHeight: 23 }}>
+        <Text color="steel" style={{ textAlign: 'center', fontSize: 14, lineHeight: 23 }}>
           {t('about.text')}
         </Text>
-      </Panel>
+      </Card>
       <ListPanel>
         {facts.map(([label, value]) => (
           <View

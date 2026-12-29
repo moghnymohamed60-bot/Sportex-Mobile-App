@@ -12,7 +12,7 @@ import {
   Avatar,
   Button,
   IconTile,
-  Panel,
+  Card,
   StatTile,
   SuccessScreen,
   Text,
@@ -148,7 +148,6 @@ export default function Player() {
               </Text>
             ) : null}
             <Button
-              size="bar"
               title={t('coach.player.save')}
               disabled={!ready}
               loading={save.isPending}
@@ -173,7 +172,7 @@ export default function Player() {
               title={t('coach.player.analytics')}
               note={rated?.match ? t('coach.player.tap') : undefined}
             >
-              <Panel style={{ gap: 16, padding: 18 }}>
+              <Card style={{ gap: 16, padding: 18 }}>
                 {rated ? (
                   <>
                     <View style={styles.match}>
@@ -217,7 +216,7 @@ export default function Player() {
                 ) : (
                   <Text color="steel">{t('coach.player.none')}</Text>
                 )}
-              </Panel>
+              </Card>
             </Section>
             {rated ? (
               <Section
@@ -283,7 +282,7 @@ const percent = (value: number | null) => (value === null ? '–' : `${value}%`)
 function Profile({ player }: { player: CoachPlayer }) {
   const { t } = useTranslation();
   return (
-    <Panel style={{ gap: 16, padding: 18 }}>
+    <Card style={{ gap: 16, padding: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Avatar
           initials={initials(player.name)}
@@ -304,7 +303,7 @@ function Profile({ player }: { player: CoachPlayer }) {
         <StatTile value={percent(player.averageRating)} label={t('coach.player.rating')} />
         <StatTile value={`${player.sessions}`} label={t('coach.player.sessions')} />
       </View>
-    </Panel>
+    </Card>
   );
 }
 
@@ -332,7 +331,7 @@ function Numbers({ rated, draft, onChange }: EditProps) {
         </View>
       ))}
       <View style={styles.divider} />
-      <Text variant="label" accessibilityRole="header" style={{ fontFamily: 'Cairo_700Bold' }}>
+      <Text variant="label" accessibilityRole="header" style={{ fontFamily: 'Cairo_600SemiBold' }}>
         {t('coach.player.shooting')}
       </Text>
       <View style={styles.fields}>
@@ -357,7 +356,7 @@ function Stars({ rated, draft, onChange }: EditProps) {
   const { t } = useTranslation();
   return (
     <View>
-      <Text variant="label" accessibilityRole="header" style={{ fontFamily: 'Cairo_700Bold' }}>
+      <Text variant="label" accessibilityRole="header" style={{ fontFamily: 'Cairo_600SemiBold' }}>
         {t('coach.player.coachRating')}
       </Text>
       {ratings.map((key) => {
@@ -403,9 +402,9 @@ function Health({ player }: { player: CoachPlayer }) {
   const name = firstName(player.name);
   return (
     <Section size="heading" title={t('coach.player.health')}>
-      <Panel style={{ gap: 12, padding: 18 }}>
+      <Card style={{ gap: 12, padding: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconTile name={held ? 'alert' : 'heart'} tone={held ? 'red' : 'lime'} />
+          <IconTile name={held ? 'alert' : 'heart'} tone={held ? 'red' : 'green'} />
           <View style={{ flex: 1 }}>
             <Text variant="row">{t(`coach.status.${status}`)}</Text>
             <Text variant="caption" color="steel">
@@ -424,7 +423,6 @@ function Health({ player }: { player: CoachPlayer }) {
         {held ? null : (
           <Button
             variant="alarmOutline"
-            size="bar"
             icon="alert"
             title={t('coach.player.report')}
             onPress={() =>
@@ -435,7 +433,7 @@ function Health({ player }: { player: CoachPlayer }) {
             }
           />
         )}
-      </Panel>
+      </Card>
     </Section>
   );
 }

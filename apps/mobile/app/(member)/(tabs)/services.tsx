@@ -125,7 +125,7 @@ function BigTile(props: {
     >
       <IconTile name={props.icon} tone="glass" />
       <View>
-        <Text variant="cardTitle" color="white" style={{ fontFamily: fonts.bold }}>
+        <Text variant="cardTitle" color="white" style={{ fontFamily: fonts.semiBold }}>
           {props.title}
         </Text>
         <Text variant="caption" color="white">
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 148,
     padding: 16,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     justifyContent: 'space-between',
   },
 });

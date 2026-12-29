@@ -221,7 +221,7 @@ const stories: Record<string, () => ReactNode> = {
   'tabs-coach': () => <Tabs items={coachTabs} start="home" />,
   'action-bar': () => (
     <ActionBar>
-      <Button title="Save and notify players" size="bar" onPress={noop} />
+      <Button title="Save and notify players" onPress={noop} />
     </ActionBar>
   ),
   back: () => <BackButton label="Back" onPress={noop} />,

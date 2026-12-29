@@ -16,7 +16,6 @@ export function ClubField({ clubs, value, onChange, error }: ClubFieldProps) {
   return (
     <>
       <SelectField
-        roomy
         label={t('fields.club')}
         placeholder={t('signup.clubPlaceholder')}
         value={clubs.find((club) => club.id === value)?.name}

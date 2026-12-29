@@ -31,7 +31,3 @@ export function ordinal(value: number, t: TFunction) {
 }
 
 export const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`.replace('-', '−'));
-
-/** "EGP 1,500" for 150000 piastres. */
-export const money = (piastres: number, t: TFunction) =>
-  t('common.money', { amount: (piastres / 100).toLocaleString('en') });

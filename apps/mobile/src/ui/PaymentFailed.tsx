@@ -27,14 +27,8 @@ export function PaymentFailed(props: {
         <Text color="steel" style={styles.center}>
           {text}
         </Text>
-        <Button title={retry.label} size="card" style={styles.stretch} onPress={retry.onPress} />
-        <Button
-          title={leave.label}
-          variant="link"
-          size="link"
-          style={styles.stretch}
-          onPress={leave.onPress}
-        />
+        <Button title={retry.label} style={styles.stretch} onPress={retry.onPress} />
+        <Button title={leave.label} variant="link" style={styles.stretch} onPress={leave.onPress} />
       </View>
     </BottomSheet>
   );

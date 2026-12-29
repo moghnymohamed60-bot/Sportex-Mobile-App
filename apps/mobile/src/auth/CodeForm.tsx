@@ -41,7 +41,6 @@ export function CodeForm(props: CodeFormProps) {
         </Text>
         <Text>{t('code.body', { email: props.email })}</Text>
         <TextField
-          roomy
           label={t('fields.code')}
           placeholder="000000"
           value={code}
@@ -63,7 +62,6 @@ export function CodeForm(props: CodeFormProps) {
         <Button
           title={t('code.resend')}
           variant="link"
-          size="link"
           loading={props.resending}
           onPress={() => {
             setCode('');

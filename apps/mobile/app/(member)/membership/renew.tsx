@@ -7,7 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useClubTime } from '../../../src/lib/club-time';
 import { queries } from '../../../src/lib/queries';
-import { dots, money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
+import { dots } from '../../../src/lib/text';
 import { mainFirst } from '../../../src/member/family-order';
 import { formatItems } from '../../../src/member/renewal-items';
 import { QueryView, Screen } from '../../../src/ui/Screen';
@@ -82,14 +83,12 @@ function Choose({ data }: { data: RenewalOptions }) {
         <Button
           title={t('renew.all')}
           variant="secondary"
-          size="small"
           style={styles.half}
           onPress={() => setChosen(open.map(({ memberId }) => memberId))}
         />
         <Button
           title={t('renew.clear')}
           variant="secondary"
-          size="small"
           style={styles.half}
           onPress={() => setChosen([])}
         />
@@ -152,7 +151,6 @@ function Choose({ data }: { data: RenewalOptions }) {
         ))}
         <Button
           title={t('renew.continue')}
-          size="card"
           disabled={selected.length === 0}
           onPress={() =>
             router.push({

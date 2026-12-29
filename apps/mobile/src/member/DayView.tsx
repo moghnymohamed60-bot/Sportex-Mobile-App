@@ -1,5 +1,5 @@
 import { addDays, type Schedule, type Session } from '@sportex/shared';
-import { Icon, Panel, Text, colors, radius, touchTarget } from '@sportex/ui';
+import { Icon, Card, Text, colors, radius, touchTarget } from '@sportex/ui';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -26,7 +26,7 @@ export function DayView({ data, day }: { data: Schedule; day: string }) {
       {sessions.some((session) => session.type === 'GYM') ? null : (
         <View style={styles.none}>
           <Icon name="none" />
-          <Text style={{ fontSize: 13 }} color="steel">
+          <Text style={{ fontSize: 14 }} color="steel">
             {t(sessions.length ? 'schedule.noGym' : 'schedule.nothing')}
           </Text>
         </View>
@@ -64,13 +64,13 @@ function PlanCard({ session }: { session: Session }) {
           {t(`session.${session.type}`)}
         </Text>
       </View>
-      <Text variant="heading" color="white" accessibilityRole="header">
+      <Text variant="title" color="white" accessibilityRole="header">
         {sessionTitle(session, t)}
       </Text>
       {session.type === 'REST' ? null : (
         <View style={styles.when}>
           <Icon name="clock" color={colors.white} />
-          <Text color="mist" style={{ fontSize: 13, flex: 1 }}>
+          <Text color="mist" style={{ fontSize: 14, flex: 1 }}>
             {dots(club.range(session), session.location)}
           </Text>
         </View>
@@ -86,7 +86,7 @@ function PlanCard({ session }: { session: Session }) {
                 <Text
                   variant="label"
                   color="lime"
-                  style={{ width: 48, fontFamily: 'Cairo_700Bold' }}
+                  style={{ width: 48, fontFamily: 'Cairo_600SemiBold' }}
                 >
                   {drill.time ? club.wallClock(drill.time) : t('schedule.after')}
                 </Text>
@@ -112,16 +112,16 @@ function GymCard({ session }: { session: Session }) {
   const { t } = useTranslation();
   const club = useClubTime();
   return (
-    <Panel style={{ gap: 6, borderRadius: radius.pill }}>
+    <Card style={{ gap: 6, borderRadius: radius.pill }}>
       <View style={[styles.chip, { backgroundColor: colors.greyTint }]}>
         <Text variant="chip">{t('session.GYM')}</Text>
       </View>
-      <Text variant="sheetTitle" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header">
         {session.title}
       </Text>
       <View style={styles.when}>
         <Icon name="clock" />
-        <Text color="steel" style={{ fontSize: 13, flex: 1 }}>
+        <Text color="steel" style={{ fontSize: 14, flex: 1 }}>
           {dots(club.range(session), session.location)}
         </Text>
       </View>
@@ -137,14 +137,14 @@ function GymCard({ session }: { session: Session }) {
               {drill.name}
             </Text>
             {drill.sets ? (
-              <Text color="steel" style={{ fontSize: 13 }}>
+              <Text color="steel" style={{ fontSize: 14 }}>
                 {drill.sets}
               </Text>
             ) : null}
           </View>
         ))}
       </View>
-    </Panel>
+    </Card>
   );
 }
 

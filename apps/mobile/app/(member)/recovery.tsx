@@ -4,7 +4,7 @@ import {
   FilterChip,
   Icon,
   MessageState,
-  Panel,
+  Card,
   Text,
   colors,
   fonts,
@@ -289,7 +289,6 @@ function Plan(props: {
           <View style={styles.pair}>
             {phone ? (
               <Button
-                size="card"
                 variant="alarm"
                 title={t('recovery.call')}
                 style={styles.half}
@@ -297,7 +296,6 @@ function Plan(props: {
               />
             ) : null}
             <Button
-              size="card"
               variant="alarmOutline"
               title={t('recovery.message', { doctor })}
               style={styles.half}
@@ -307,7 +305,7 @@ function Plan(props: {
         </View>
       ) : null}
       <View onLayout={({ nativeEvent }) => setCard(nativeEvent.layout.y)}>
-        <Panel style={{ gap: 14 }}>
+        <Card style={{ gap: 14 }}>
           <View style={{ gap: 4 }}>
             <SectionTitle>{t('recovery.ask')}</SectionTitle>
             <Text variant="caption" color="steel">
@@ -362,7 +360,7 @@ function Plan(props: {
               {t('recovery.asked', { doctor })}
             </Text>
           ) : null}
-        </Panel>
+        </Card>
       </View>
       {plan.acknowledgedAt ? (
         <Confirmed at={plan.acknowledgedAt} doctor={doctor} reminder={!!checkUp} />
@@ -381,14 +379,12 @@ function Plan(props: {
       <View style={{ gap: 10 }}>
         <View style={styles.pair}>
           <Button
-            size="card"
             variant="secondary"
             title={t('recovery.askDoctor')}
             style={styles.half}
             onPress={() => write()}
           />
           <Button
-            size="card"
             variant="secondary"
             title={t('recovery.pdf')}
             loading={pdf.isPending}
@@ -429,7 +425,7 @@ function Confirmed(props: { at: string; doctor: string; reminder: boolean }) {
   const { t } = useTranslation();
   const moment = useMoment();
   return (
-    <Panel accessible style={styles.confirmed}>
+    <Card accessible style={styles.confirmed}>
       <View style={styles.tick}>
         <Icon name="check" size={20} color={colors.white} />
       </View>
@@ -439,7 +435,7 @@ function Confirmed(props: { at: string; doctor: string; reminder: boolean }) {
           {reminder ? t('recovery.confirmedText') : t('recovery.confirmedNoCheck', { doctor })}
         </Text>
       </View>
-    </Panel>
+    </Card>
   );
 }
 

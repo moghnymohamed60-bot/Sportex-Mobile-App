@@ -12,7 +12,7 @@ import {
   Button,
   ConfirmSheet,
   Icon,
-  Panel,
+  Card,
   SuccessScreen,
   Text,
   TextArea,
@@ -126,7 +126,6 @@ function Form(props: {
             </Text>
           ) : null}
           <Button
-            size="bar"
             title={t('coach.record.save')}
             disabled={!valid}
             loading={saving}
@@ -135,12 +134,12 @@ function Form(props: {
         </ActionBar>
       }
     >
-      <Panel style={{ gap: 14, padding: 18, alignItems: 'center' }}>
+      <Card style={{ gap: 14, padding: 18, alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           {sides.map(({ key, short, name, tone, value, onChange }, index) => (
             <View key={key} style={styles.side}>
               <Avatar initials={short} tone={tone} />
-              <Text variant="caption" color="steel" style={{ fontSize: 13 }}>
+              <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
                 {name}
               </Text>
               <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
@@ -170,9 +169,9 @@ function Form(props: {
             />
           </View>
         ) : null}
-      </Panel>
+      </Card>
       <Section size="heading" title={t('coach.record.scorers')}>
-        <Panel style={{ paddingHorizontal: 18, paddingVertical: 4 }}>
+        <Card style={{ paddingHorizontal: 18, paddingVertical: 4 }}>
           {[...scorers]
             .sort((a, b) => b.points - a.points)
             .map((scorer) => {
@@ -198,7 +197,7 @@ function Form(props: {
                       </Text>
                     )}
                   </View>
-                  <Text variant="row" style={{ fontFamily: 'Cairo_700Bold' }}>
+                  <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
                     {points}
                   </Text>
                 </Pressable>
@@ -215,7 +214,7 @@ function Form(props: {
               {t('coach.record.addScorer')}
             </Text>
           </Pressable>
-        </Panel>
+        </Card>
       </Section>
       <Section size="heading" title={t('coach.record.best')}>
         <Pressable
@@ -223,13 +222,13 @@ function Form(props: {
           accessibilityLabel={`${t('coach.record.best')}, ${nameOf(best)?.name ?? t('coach.record.chooseBest')}`}
           onPress={() => setSheet('best')}
         >
-          <Panel style={styles.best}>
+          <Card style={styles.best}>
             <Icon name="star" size={22} color={colors.amber} />
             <Text variant="row" color={best ? 'navy' : 'steel'} style={{ flex: 1 }}>
               {nameOf(best)?.name ?? t('coach.record.chooseBest')}
             </Text>
             <Icon name="chevron" size={20} />
-          </Panel>
+          </Card>
         </Pressable>
       </Section>
       <Section size="heading" title={t('coach.record.note')}>

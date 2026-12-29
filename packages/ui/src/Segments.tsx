@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
-import { colors, radius } from './tokens';
+import { colors, radius, space } from './tokens';
 
 export interface SegmentsProps<T extends string> {
   /** Read out for the group. */
@@ -26,7 +26,7 @@ export function Segments<T extends string>(props: SegmentsProps<T>) {
             onPress={() => onChange(option.value)}
             style={[styles.option, on && { backgroundColor: colors.navy }]}
           >
-            <Text variant={on ? 'row' : 'body'} color={on ? 'white' : 'steel'} style={styles.text}>
+            <Text variant={on ? 'row' : 'label'} color={on ? 'white' : 'steel'}>
               {option.label}
             </Text>
           </Pressable>
@@ -39,7 +39,7 @@ export function Segments<T extends string>(props: SegmentsProps<T>) {
 const styles = StyleSheet.create({
   group: {
     flexDirection: 'row',
-    padding: 4,
+    padding: space.xs,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -52,5 +52,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.sm,
   },
-  text: { fontSize: 14, lineHeight: undefined },
 });

@@ -1,11 +1,12 @@
 import type { Trip } from '@sportex/shared';
-import { Card, Text, colors, fonts } from '@sportex/ui';
+import { Card, Photo, Text, radius, space } from '@sportex/ui';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useClubTime, type ClubTime } from '../lib/club-time';
-import { money } from '../lib/text';
+import { money } from '../lib/format';
+import { photoOf } from '../lib/photo';
 import { Fact } from '../ui/Fact';
 import { MethodPicker, type PayMethod } from '../ui/MethodPicker';
 
@@ -31,29 +32,12 @@ export const tripLength = ({ startsAt, endsAt }: Dates, club: ClubTime) =>
 export const seatsText = (count: number, t: TFunction) =>
   count === 0 ? t('trips.full') : t(count <= FEW ? 'trips.few' : 'trips.seats', { count });
 
-/** Decorative. The name of the trip is always beside it. */
-export function TripPhoto({
-  url,
-  height,
-  round,
-}: {
-  url: string | null;
-  height: number;
-  round?: number;
-}) {
-  return (
-    <Image
-      source={url ? { uri: url } : undefined}
-      accessible={false}
-      resizeMode="cover"
-      style={{ height, borderRadius: round, backgroundColor: colors.navy }}
-    />
-  );
-}
-
 /** What is booked, what it costs and how it is paid. */
 export function TripSummary(props: {
-  trip: Pick<Trip, 'title' | 'photoUrl' | 'startsAt' | 'endsAt' | 'pricePiastres'>;
+  trip: Pick<
+    Trip,
+    'title' | 'photoUrl' | 'photoAlt' | 'photoHash' | 'startsAt' | 'endsAt' | 'pricePiastres'
+  >;
   count: number;
   method: PayMethod;
   onMethod: (method: PayMethod) => void;
@@ -63,8 +47,8 @@ export function TripSummary(props: {
   const { t } = useTranslation();
   const club = useClubTime();
   return (
-    <Card style={{ gap: 12 }}>
-      <TripPhoto url={trip.photoUrl} height={120} round={12} />
+    <Card style={{ gap: space.md }}>
+      <Photo {...photoOf(trip)} style={{ borderRadius: radius.md }} />
       <View>
         <Text variant="cardTitle" accessibilityRole="header">
           {trip.title}
@@ -81,7 +65,7 @@ export function TripSummary(props: {
       <Fact label={t('tripBook.fee')} value={money(0, t)} />
       <View accessible accessibilityLiveRegion="polite" style={styles.total}>
         <Text variant="row">{t('tripBook.total')}</Text>
-        <Text variant="sheetTitle" color="ink" style={{ fontFamily: fonts.bold }}>
+        <Text variant="title" color="ink">
           {money(trip.pricePiastres * count, t)}
         </Text>
       </View>
@@ -98,5 +82,10 @@ export function TripSummary(props: {
 }
 
 const styles = StyleSheet.create({
-  total: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  total: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
 });

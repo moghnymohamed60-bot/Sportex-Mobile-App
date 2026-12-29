@@ -34,11 +34,11 @@ export default function InvitationRequest() {
       footer={
         data?.status === 'REJECTED' || data?.status === 'EXPIRED' ? (
           <ActionBar>
-            <Button title={t('visit.another')} size="bar" onPress={again} />
+            <Button title={t('visit.another')} onPress={again} />
           </ActionBar>
         ) : data?.status === 'COMPLETED' ? (
           <ActionBar>
-            <Button title={t('visit.back')} size="bar" onPress={toServices} />
+            <Button title={t('visit.back')} onPress={toServices} />
           </ActionBar>
         ) : undefined
       }
@@ -54,7 +54,6 @@ export default function InvitationRequest() {
                 {visitor.pass ? (
                   <Button
                     title={t('visit.view')}
-                    size="card"
                     style={styles.action}
                     onPress={() =>
                       router.push({ pathname: '/visitors/[id]/pass', params: { id: visitor.id } })
@@ -63,7 +62,6 @@ export default function InvitationRequest() {
                 ) : (
                   <Button
                     title={t('visit.check')}
-                    size="card"
                     style={styles.action}
                     loading={query.isRefetching}
                     onPress={() => void query.refetch()}
@@ -86,7 +84,7 @@ function Summary({ visitor }: { visitor: Visitor }) {
       <Text variant="caption" color="steel">
         {t('visit.request', { reference: visitor.reference })}
       </Text>
-      <Text variant="sheetTitle" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header">
         {visitor.name}
       </Text>
       <Badge label={t(`visit.status.${visitor.status}`)} tone={tones[visitor.status]} />
@@ -178,7 +176,7 @@ function Cancelled() {
       trailing={<TextLink label={t('common.done')} onPress={toServices} />}
       footer={
         <ActionBar>
-          <Button title={t('visit.new')} size="bar" onPress={() => router.dismissTo('/visitors')} />
+          <Button title={t('visit.new')} onPress={() => router.dismissTo('/visitors')} />
         </ActionBar>
       }
     >

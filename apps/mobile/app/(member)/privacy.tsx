@@ -21,7 +21,7 @@ export default function Privacy() {
                 {index + 1}
               </Text>
             </View>
-            <Text style={{ flex: 1, fontSize: 15, lineHeight: 23 }}>
+            <Text style={{ flex: 1, fontSize: 14, lineHeight: 23 }}>
               {t(`privacy.points.${point}`)}
             </Text>
           </View>
@@ -44,7 +44,7 @@ export default function Privacy() {
       >
         <Icon name="chat" color={colors.ink} />
         <View style={{ flex: 1 }}>
-          <Text variant="row" style={{ fontFamily: 'Cairo_700Bold' }}>
+          <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
             {t('privacy.question')}
           </Text>
           <Text variant="caption" color="steel">
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 16,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     backgroundColor: colors.tint,
   },
 });

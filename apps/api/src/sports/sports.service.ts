@@ -72,16 +72,16 @@ export class SportsService {
     return {
       sports: await Promise.all(
         sports.map(async (sport) => {
-        const programme = sport.teams.find((team) => team.kind === 'PROGRAMME');
-        const hasTeams = sport.teams.some((team) => team.kind !== 'PROGRAMME');
-        return {
-          ...sportView(sport),
-          ...(await this.storage.photo(sport)),
-          hasTeams,
-          programmeId: hasTeams ? null : (programme?.id ?? null),
-          playsIn: players.find((player) => player.team.sportId === sport.id)?.team.name ?? null,
-        };
-      }),
+          const programme = sport.teams.find((team) => team.kind === 'PROGRAMME');
+          const hasTeams = sport.teams.some((team) => team.kind !== 'PROGRAMME');
+          return {
+            ...sportView(sport),
+            ...(await this.storage.photo(sport)),
+            hasTeams,
+            programmeId: hasTeams ? null : (programme?.id ?? null),
+            playsIn: players.find((player) => player.team.sportId === sport.id)?.team.name ?? null,
+          };
+        }),
       ),
       waiting: waiting.map(view),
     };

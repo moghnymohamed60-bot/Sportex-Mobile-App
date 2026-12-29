@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from './Icon';
 import { Text } from './Text';
-import { colors, radius, touchTarget } from './tokens';
+import { colors, radius, space, touchTarget } from './tokens';
 
 export function BackButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
@@ -10,7 +10,7 @@ export function BackButton({ label, onPress }: { label: string; onPress: () => v
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.back, pressed && { backgroundColor: colors.greyTint }]}
     >
       <Icon name="back" color={colors.navy} />
     </Pressable>
@@ -30,14 +30,10 @@ export function Header({ title, subtitle, back, trailing }: HeaderProps) {
     <View style={styles.header}>
       {back ? <BackButton {...back} /> : null}
       <View style={styles.titles}>
-        <Text variant={back ? 'heading' : 'display'} accessibilityRole="header">
+        <Text variant={back ? 'title' : 'display'} accessibilityRole="header">
           {title}
         </Text>
-        {subtitle ? (
-          <Text variant="caption" color="steel" style={styles.subtitle}>
-            {subtitle}
-          </Text>
-        ) : null}
+        {subtitle ? <Text color="steel">{subtitle}</Text> : null}
       </View>
       {trailing}
     </View>
@@ -51,11 +47,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   titles: { flex: 1 },
-  subtitle: { fontSize: 13 },
 });

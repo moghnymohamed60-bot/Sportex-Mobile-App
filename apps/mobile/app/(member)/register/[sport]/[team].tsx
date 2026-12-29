@@ -77,7 +77,6 @@ function Confirm({
           ) : null}
           <Button
             title={t(blocked ? `register.state.${blocked}.button` : 'register.send')}
-            size="bar"
             disabled={blocked !== null || (agree && !consent)}
             loading={send.isPending}
             onPress={() => send.mutate(person.memberId)}
@@ -107,7 +106,7 @@ function Confirm({
       ) : null}
       <View style={{ gap: 12 }}>
         <Card style={{ gap: 12 }}>
-          <Text variant="sheetTitle" accessibilityRole="header">
+          <Text variant="title" accessibilityRole="header">
             {single ? sport.name : dots(sport.name, team.name)}
           </Text>
           <Text variant="caption" color="ink">

@@ -1,5 +1,5 @@
 import { documentTypes, type MembershipSwitch, type SwitchRequest } from '@sportex/shared';
-import { Badge, Button, Card, Icon, Text, colors } from '@sportex/ui';
+import { Badge, Button, Card, Icon, Text, colors, radius, space } from '@sportex/ui';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -24,11 +24,11 @@ export function SwitchSubmitted(props: {
       onBack={toMembership}
       trailing={<TextLink label={t('common.done')} onPress={toMembership} />}
     >
-      <Card style={{ gap: 14 }}>
+      <Card style={{ gap: space.lg }}>
         <View style={styles.icon}>
-          <Icon name="check" size={40} color={colors.navy} />
+          <Icon name="check" size={32} color={colors.navy} />
         </View>
-        <Text variant="sheetTitle" accessibilityRole="header" style={styles.center}>
+        <Text variant="title" accessibilityRole="header" style={styles.center}>
           {t('switch.sent')}
         </Text>
         <Text color="steel" style={styles.center}>
@@ -57,11 +57,10 @@ export function SwitchSubmitted(props: {
         <Text variant="caption" color="steel" style={styles.center}>
           {t('switch.notice')}
         </Text>
-        <Button title={t('switch.toMembership')} size="card" onPress={toMembership} />
+        <Button title={t('switch.toMembership')} onPress={toMembership} />
         <Button
           title={t('switch.toServices')}
           variant="secondary"
-          size="card"
           onPress={() => router.dismissTo('/services')}
         />
       </Card>
@@ -72,14 +71,14 @@ export function SwitchSubmitted(props: {
 const styles = StyleSheet.create({
   icon: {
     alignSelf: 'center',
-    width: 88,
-    height: 88,
-    borderRadius: 24,
+    width: 80,
+    height: 80,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.lime,
   },
   center: { textAlign: 'center' },
-  box: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.bg },
+  box: { gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.bg },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

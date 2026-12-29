@@ -52,10 +52,9 @@ export default function ForgotPassword() {
           </Text>
         ) : null}
       </View>
-      <Button title={t('reset.send')} size="card" onPress={submit} loading={request.isPending} />
+      <Button title={t('reset.send')} onPress={submit} loading={request.isPending} />
       <Button
         title={t('reset.backToLogin')}
-        size="card"
         variant="secondary"
         onPress={() => router.dismissTo('/login')}
       />

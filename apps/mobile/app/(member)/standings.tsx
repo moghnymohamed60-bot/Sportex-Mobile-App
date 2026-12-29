@@ -1,5 +1,5 @@
 import type { Standings as StandingsData } from '@sportex/shared';
-import { Avatar, ListPanel, MessageState, Panel, Text, colors, radius } from '@sportex/ui';
+import { Avatar, ListPanel, MessageState, Card, Text, colors, radius } from '@sportex/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,7 +99,7 @@ function Position({ league }: { league: League }) {
           <Text color="lime" style={styles.place}>
             {ordinal(own.position, t)}
           </Text>
-          <Text color="mist" style={{ fontSize: 13 }}>
+          <Text color="mist" style={{ fontSize: 14 }}>
             {t('standings.of', { count: last })}
           </Text>
         </View>
@@ -143,7 +143,7 @@ function Position({ league }: { league: League }) {
               })}
               style={[styles.cell, styles[place(entry.position)], entry.own && styles.own]}
             >
-              <Text variant="chip" color={entry.own ? 'navy' : 'white'} style={{ fontSize: 13 }}>
+              <Text variant="chip" color={entry.own ? 'navy' : 'white'} style={{ fontSize: 14 }}>
                 {entry.position}
               </Text>
             </View>
@@ -167,7 +167,7 @@ function Position({ league }: { league: League }) {
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {tiles.map((tile) => (
           <View key={tile.label} accessible style={styles.tile}>
-            <Text variant="row" color="white" style={{ fontFamily: 'Cairo_700Bold' }}>
+            <Text variant="row" color="white" style={{ fontFamily: 'Cairo_600SemiBold' }}>
               {tile.value}
             </Text>
             <Text variant="caption" color="mist">
@@ -199,10 +199,10 @@ function Figure({
 }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text variant="sheetTitle" color={highlight ? 'lime' : 'white'} style={{ fontSize: 19 }}>
+      <Text variant="title" color={highlight ? 'lime' : 'white'} style={{ fontSize: 20 }}>
         {value}
       </Text>
-      <Text variant="caption" color="mist" style={{ fontSize: 11 }}>
+      <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
         {label}
       </Text>
     </View>
@@ -235,11 +235,11 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
       title={t('standings.next')}
       note={nextMatch.round ? t('standings.round', { round: nextMatch.round }) : undefined}
     >
-      <Panel style={{ gap: 16 }}>
+      <Card style={{ gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <TeamSide name={t('standings.ourTeam')} short={own.shortName} own />
           <View style={{ alignItems: 'center' }}>
-            <Text color="steel" style={{ fontSize: 13 }}>
+            <Text color="steel" style={{ fontSize: 14 }}>
               {club.dayLabel(club.dayOf(startsAt))}
             </Text>
             <Text variant="title">{club.time(startsAt)}</Text>
@@ -267,7 +267,7 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
           </View>
         ) : null}
         {rival ? (
-          <Text color="steel" style={{ fontSize: 13 }}>
+          <Text color="steel" style={{ fontSize: 14 }}>
             {t('standings.stake', {
               team: shortTeam(rival.name),
               place: ordinal(rival.position, t),
@@ -276,7 +276,7 @@ function NextMatch({ league: { nextMatch, table, pointsWin } }: { league: League
             })}
           </Text>
         ) : null}
-      </Panel>
+      </Card>
     </Section>
   );
 }
@@ -285,7 +285,11 @@ function TeamSide({ name, short, own = false }: { name: string; short: string; o
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 6 }}>
       <View style={[styles.crest, own && { backgroundColor: colors.blue }]}>
-        <Text variant="label" color={own ? 'white' : 'red'} style={{ fontFamily: 'Cairo_700Bold' }}>
+        <Text
+          variant="label"
+          color={own ? 'white' : 'red'}
+          style={{ fontFamily: 'Cairo_600SemiBold' }}
+        >
           {short}
         </Text>
       </View>
@@ -321,7 +325,7 @@ function Results({ league: { results } }: { league: League }) {
                 <Text variant="row" style={{ flex: 1 }}>
                   {t('session.versus', { opponent: result.opponent })}
                 </Text>
-                <Text variant="row" style={{ fontFamily: 'Cairo_700Bold' }}>
+                <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
                   {`${result.scoreFor}–${result.scoreAgainst}`}
                 </Text>
               </View>
@@ -355,7 +359,7 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
       title={t('standings.scorers')}
       note={t('dashboard.lastGames', { count: results.length })}
     >
-      <Panel style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
+      <Card style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
         {scorers.map((scorer, index) => (
           <View key={scorer.playerId} style={{ gap: 6, paddingVertical: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -381,7 +385,7 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
                 <Text variant="row" style={styles.bold}>
                   {scorer.points}
                 </Text>
-                <Text variant="caption" color="steel" style={{ fontSize: 11 }}>
+                <Text variant="caption" color="steel" style={{ fontSize: 12 }}>
                   {t('dashboard.perGame', { value: (scorer.points / results.length).toFixed(1) })}
                 </Text>
               </View>
@@ -393,14 +397,14 @@ function Scorers({ league: { scorers, results } }: { league: League }) {
             />
           </View>
         ))}
-      </Panel>
+      </Card>
     </Section>
   );
 }
 
 const styles = StyleSheet.create({
   card: { gap: 18, padding: 20, borderRadius: radius.pill, backgroundColor: colors.navy },
-  place: { fontFamily: 'Cairo_700Bold', fontSize: 48, lineHeight: 60 },
+  place: { fontFamily: 'Cairo_600SemiBold', fontSize: 28, lineHeight: 60 },
   chip: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -443,6 +447,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   result: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
-  rank: { width: 20, textAlign: 'center', fontFamily: 'Cairo_700Bold' },
-  bold: { fontFamily: 'Cairo_700Bold' },
+  rank: { width: 20, textAlign: 'center', fontFamily: 'Cairo_600SemiBold' },
+  bold: { fontFamily: 'Cairo_600SemiBold' },
 });

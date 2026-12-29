@@ -37,7 +37,7 @@ test('2. a court is booked and paid once, seen in Payments and cancelled', async
   await haya.tap(/Book a court/);
   await haya.tap(/View times for Padel Court 1/);
   await slot(haya).click();
-  await haya.see('5–6 PM');
+  await haya.see('5:00 – 6:00 PM');
   await haya.tap('Continue');
   await haya.at(/\/book\/checkout$/);
   await haya.tap(/Pay EGP 100/);

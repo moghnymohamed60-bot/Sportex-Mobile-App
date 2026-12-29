@@ -5,16 +5,16 @@ import {
   IconTile,
   ListPanel,
   LogoSymbol,
-  Panel,
+  Card,
   Text,
   VerifiedBadge,
+  PhotoCard,
+  space,
   colors,
   gutter,
   radius,
-  shadows,
   touchTarget,
   type IconName,
-  type Tone,
 } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
@@ -23,6 +23,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../../src/auth/session';
 import { useClubTime } from '../../../src/lib/club-time';
+import { imageOf } from '../../../src/lib/photo';
 import { queries } from '../../../src/lib/queries';
 import { dots, firstName, initials } from '../../../src/lib/text';
 import { Carousel } from '../../../src/member/Carousel';
@@ -30,11 +31,11 @@ import { TodayCard, sessionTitle } from '../../../src/member/sessions';
 import { QueryView, Scroller } from '../../../src/ui/Screen';
 import { Section } from '../../../src/ui/Section';
 
-const quickActions: { key: string; icon: IconName; tone: Tone; href: Href }[] = [
-  { key: 'book', icon: 'calendar', tone: 'blue', href: '/book' },
-  { key: 'join', icon: 'basketball', tone: 'lime', href: '/register' },
-  { key: 'visitor', icon: 'qr', tone: 'amber', href: '/visitors' },
-  { key: 'membership', icon: 'card', tone: 'grey', href: '/membership' },
+const quickActions: { key: string; icon: IconName; href: Href }[] = [
+  { key: 'book', icon: 'calendar', href: '/book' },
+  { key: 'join', icon: 'basketball', href: '/register' },
+  { key: 'visitor', icon: 'qr', href: '/visitors' },
+  { key: 'membership', icon: 'card', href: '/membership' },
 ];
 
 const openNews = (id: string) => router.push({ pathname: '/news/[id]', params: { id } });
@@ -43,8 +44,8 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const home = useQuery(queries.home);
   return (
-    <Scroller onRefresh={home.refetch} top={0} bottom={32}>
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+    <Scroller onRefresh={home.refetch} top={0} bottom={space.xxxl}>
+      <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <TopBar data={home.data} />
         {home.data?.stories.length ? (
           <Carousel stories={home.data.stories} onOpen={openNews} />
@@ -70,15 +71,13 @@ function TopBar({ data }: { data?: HomeData }) {
         <Avatar initials={initials(name)} size={48} tone="solid" photoUrl={data?.photoUrl} />
       </Pressable>
       <View style={{ flex: 1 }}>
-        <Text variant="heading" accessibilityRole="header" numberOfLines={1}>
+        <Text variant="title" accessibilityRole="header" numberOfLines={1}>
           {t('home.greeting', { name: firstName(name) })}
         </Text>
         {data ? (
-          <View style={styles.idChip}>
-            <Text variant="chip" color="limeDark" numberOfLines={1}>
-              {dots(t('home.memberId', { id: data.memberNo }), data.teams[0]?.name)}
-            </Text>
-          </View>
+          <Text variant="caption" color="steel" numberOfLines={1}>
+            {dots(t('home.memberId', { id: data.memberNo }), data.teams[0]?.name)}
+          </Text>
         ) : null}
       </View>
       <Pressable
@@ -89,7 +88,7 @@ function TopBar({ data }: { data?: HomeData }) {
         onPress={() => router.push('/notifications')}
         style={styles.bell}
       >
-        <Icon name="bell" size={22} color={colors.white} />
+        <Icon name="bell" color={colors.navy} />
         {unread ? <View style={styles.unread} /> : null}
       </Pressable>
     </View>
@@ -100,7 +99,7 @@ function QuickActions() {
   const { t } = useTranslation();
   return (
     <View style={styles.quick}>
-      {quickActions.map(({ key, icon, tone, href }) => (
+      {quickActions.map(({ key, icon, href }) => (
         <Pressable
           key={key}
           accessibilityRole="button"
@@ -108,8 +107,8 @@ function QuickActions() {
           onPress={() => router.push(href)}
           style={({ pressed }) => [styles.action, pressed && { opacity: 0.6 }]}
         >
-          <IconTile name={icon} tone={tone} size={64} />
-          <Text variant="caption" numberOfLines={1} style={{ fontFamily: 'Cairo_600SemiBold' }}>
+          <IconTile name={icon} size={64} />
+          <Text variant="chip" numberOfLines={1}>
             {t(`home.quick.${key}`)}
           </Text>
         </Pressable>
@@ -140,9 +139,9 @@ function Body({ data }: { data: HomeData }) {
         {data.latest ? (
           <NewsCard item={data.latest} now={data.now} />
         ) : (
-          <Panel>
+          <Card>
             <Text color="steel">{t('news.empty')}</Text>
-          </Panel>
+          </Card>
         )}
       </Section>
       {data.teams.length ? (
@@ -164,10 +163,10 @@ function Body({ data }: { data: HomeData }) {
             />
           ))}
           {data.sessions.length ? null : (
-            <Panel>
+            <Card>
               <Text>{t('home.noTraining')}</Text>
               {tomorrow ? <Text color="steel">{tomorrow}</Text> : null}
-            </Panel>
+            </Card>
           )}
         </Section>
       ) : null}
@@ -188,43 +187,38 @@ function NewsCard({ item, now }: { item: Announcement; now: string }) {
   const { t } = useTranslation();
   const club = useClubTime();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${t('home.readMore')}: ${item.title}`}
+    <PhotoCard
+      photo={imageOf(item)}
+      label={`${t('home.readMore')}: ${item.title}`}
       onPress={() => openNews(item.id)}
-      style={({ pressed }) => pressed && { opacity: 0.7 }}
     >
-      <Panel style={{ gap: 14 }}>
-        <View style={styles.author}>
-          <View style={styles.clubLogo}>
-            <LogoSymbol on="dark" height={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text variant="row" style={{ fontFamily: 'Cairo_700Bold' }}>
-                {t('news.author')}
-              </Text>
-              <VerifiedBadge />
-            </View>
-            <Text variant="caption" color="steel">
-              {club.ago(item.publishedAt, now)}
-            </Text>
-          </View>
+      <View style={styles.author}>
+        <View style={styles.clubLogo}>
+          <LogoSymbol on="dark" height={20} />
         </View>
-        <Text style={{ fontSize: 15, lineHeight: 23 }} numberOfLines={4}>
-          {item.body}
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            <Text variant="row">{t('news.author')}</Text>
+            <VerifiedBadge />
+          </View>
+          <Text variant="caption" color="steel">
+            {club.ago(item.publishedAt, now)}
+          </Text>
+        </View>
+      </View>
+      <Text numberOfLines={4} style={{ paddingVertical: space.sm }}>
+        {item.body}
+      </Text>
+      <View style={styles.more}>
+        <Text variant="caption" color="steel" style={{ flex: 1 }}>
+          {item.title}
         </Text>
-        <View style={styles.more}>
-          <Text variant="caption" color="steel" style={{ flex: 1 }}>
-            {item.title}
-          </Text>
-          <Text variant="row" color="ink" style={{ fontSize: 14 }}>
-            {t('home.readMore')}
-          </Text>
-          <Icon name="chevron" size={16} color={colors.ink} />
-        </View>
-      </Panel>
-    </Pressable>
+        <Text variant="row" color="ink">
+          {t('home.readMore')}
+        </Text>
+        <Icon name="chevron" color={colors.ink} />
+      </View>
+    </PhotoCard>
   );
 }
 
@@ -241,19 +235,13 @@ function EventRow({ event }: { event: Announcement }) {
       style={({ pressed }) => [styles.event, pressed && { opacity: 0.6 }]}
     >
       <View style={styles.date}>
-        <Text
-          variant="cardTitle"
-          color="ink"
-          style={{ fontFamily: 'Cairo_700Bold', lineHeight: 24 }}
-        >
-          {club.dayNumber(day)}
-        </Text>
-        <Text variant="caption" color="ink" style={{ fontSize: 11, lineHeight: 16 }}>
+        <Text variant="cardTitle">{club.dayNumber(day)}</Text>
+        <Text variant="caption" color="steel">
           {club.month(day)}
         </Text>
       </View>
       <View style={{ flex: 1 }}>
-        <Text variant="row">{event.title}</Text>
+        <Text variant="label">{event.title}</Text>
         <Text variant="caption" color="steel">
           {details}
         </Text>
@@ -267,47 +255,39 @@ const styles = StyleSheet.create({
   top: {
     marginHorizontal: -gutter,
     paddingHorizontal: gutter,
-    paddingBottom: 24,
-    gap: 16,
-    borderBottomStartRadius: 28,
-    borderBottomEndRadius: 28,
+    paddingBottom: space.xl,
+    gap: space.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
     backgroundColor: colors.white,
-    boxShadow: shadows.panel,
   },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  idChip: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 1,
-    borderRadius: radius.sm,
-    backgroundColor: colors.limeTint,
-  },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   bell: {
     width: touchTarget,
     height: touchTarget,
-    borderRadius: 14,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.navy,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
   },
   unread: {
     position: 'absolute',
-    top: 9,
-    end: 10,
+    top: 10,
+    end: 12,
     width: 8,
     height: 8,
     borderRadius: 4,
-    borderWidth: 1,
-    borderColor: colors.navy,
-    backgroundColor: colors.lime,
+    backgroundColor: colors.blue,
   },
   quick: { flexDirection: 'row', justifyContent: 'space-between' },
-  action: { width: 80, alignItems: 'center', gap: 8 },
-  author: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  action: { width: 80, alignItems: 'center', gap: space.sm },
+  author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   clubLogo: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.navy,
@@ -315,18 +295,23 @@ const styles = StyleSheet.create({
   more: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingTop: 14,
+    gap: space.xs,
+    paddingTop: space.md,
     borderTopWidth: 1,
-    borderTopColor: colors.hairline,
+    borderTopColor: colors.border,
   },
-  event: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  event: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.md,
+  },
   date: {
     width: 48,
-    height: 52,
-    borderRadius: 12,
+    height: 48,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.tint,
+    backgroundColor: colors.bg,
   },
 });

@@ -1,9 +1,10 @@
 import { outsideAgeGroup, type SportTeam, type SportTeams } from '@sportex/shared';
-import { MessageState, Text, colors, fonts, radius, shadows } from '@sportex/ui';
+import { MessageState, Photo, Text, colors, radius, shadows, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { photoOf } from '../../../../src/lib/photo';
 import { queries } from '../../../../src/lib/queries';
 import { dots } from '../../../../src/lib/text';
 import { QueryView, Screen } from '../../../../src/ui/Screen';
@@ -21,10 +22,15 @@ export default function Teams() {
       }
       onRefresh={query.refetch}
     >
-      <QueryView query={query}>
+      <QueryView query={query} shape="detail">
         {(data) =>
           data.teams.length ? (
-            kinds.map((kind) => <Group key={kind} kind={kind} data={data} />)
+            <>
+              <Photo ratio="header" {...photoOf(data.sport)} style={{ borderRadius: radius.lg }} />
+              {kinds.map((kind) => (
+                <Group key={kind} kind={kind} data={data} />
+              ))}
+            </>
           ) : (
             <MessageState
               icon="users"
@@ -57,8 +63,8 @@ function Group({ kind, data }: { kind: (typeof kinds)[number]; data: SportTeams 
     PROGRAMME: t('register.programmes'),
   }[kind];
   return (
-    <View style={{ gap: 10, marginBottom: -8 }}>
-      <Text variant="cardTitle" accessibilityRole="header" style={{ fontSize: 16 }}>
+    <View style={{ gap: space.md, paddingTop: space.sm }}>
+      <Text variant="cardTitle" accessibilityRole="header">
         {title}
       </Text>
       <View style={styles.grid}>
@@ -96,13 +102,11 @@ function Tile({ team, data }: { team: SportTeam; data: SportTeams }) {
       style={({ pressed }) => [
         styles.tile,
         yours && { backgroundColor: colors.tint },
-        pressed && { opacity: 0.6 },
+        pressed && { backgroundColor: colors.greyTint, transform: [{ scale: 0.98 }] },
       ]}
     >
-      <Text variant="cardTitle" style={{ fontFamily: fonts.bold }}>
-        {team.name}
-      </Text>
-      <Text variant="caption" color={yours ? 'ink' : 'steel'} style={{ lineHeight: 20 }}>
+      <Text variant="cardTitle">{team.name}</Text>
+      <Text variant="caption" color={yours ? 'ink' : 'steel'}>
         {text}
       </Text>
     </Pressable>
@@ -110,15 +114,15 @@ function Tile({ team, data }: { team: SportTeam; data: SportTeams }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   space: { flexBasis: '45%', flexGrow: 1 },
   tile: {
     flexBasis: '45%',
     flexGrow: 1,
-    gap: 4,
-    minHeight: 82,
+    gap: space.xs,
+    minHeight: 80,
     justifyContent: 'center',
-    padding: 13,
+    padding: space.lg,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,

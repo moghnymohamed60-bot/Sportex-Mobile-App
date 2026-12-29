@@ -1,6 +1,21 @@
 import { addDays, todayIn, type Session } from '@sportex/shared';
 import type { TFunction } from 'i18next';
 
+/** The one place that turns money, days and times into text. */
+
+/** "EGP 1,500" for 150000 piastres. */
+export const money = (piastres: number, t: TFunction) =>
+  t('common.money', { amount: (piastres / 100).toLocaleString('en') });
+
+/** "14 March 2010" for the calendar day 2010-03-14. */
+export const longDate = (day: string, language: string) =>
+  new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+
 type Width = 'short' | 'long';
 
 const MINUTE = 60_000;
@@ -49,6 +64,13 @@ export function createClubTime(timeZone: string, language: string, t: TFunction)
     return `${parts.time} ${parts.period}`;
   };
 
+  /** "10:00 AM – 12:00 PM", or "5:00 – 6:00 PM" when both are in the same half of the day. */
+  const range = ({ startsAt, endsAt }: Pick<Session, 'startsAt' | 'endsAt'>) => {
+    const [from, to] = [timeParts(startsAt), timeParts(endsAt)];
+    const start = from.period === to.period ? from.time : `${from.time} ${from.period}`;
+    return `${start} – ${to.time} ${to.period}`;
+  };
+
   return {
     dayOf,
     weekday,
@@ -67,13 +89,8 @@ export function createClubTime(timeZone: string, language: string, t: TFunction)
       const parts = clock(new Date(`2000-01-01T${hhmm}:00Z`), 'UTC');
       return `${parts.time} ${parts.period}`;
     },
-    /** "10:00 AM – 12:00 PM", or "5:00 – 6:00 PM" when both are in the same half of the day. */
-    range({ startsAt, endsAt }: Pick<Session, 'startsAt' | 'endsAt'>) {
-      const [from, to] = [timeParts(startsAt), timeParts(endsAt)];
-      const start = from.period === to.period ? from.time : `${from.time} ${from.period}`;
-      return `${start} – ${to.time} ${to.period}`;
-    },
-    /** "5–7 PM, 8–9 PM" for the starts of booked hours. Hours in a row become one range. */
+    range,
+    /** "5:00 – 7:00 PM, 8:00 – 9:00 PM" for the starts of booked hours. Hours in a row become one range. */
     hourRanges(hours: string[]) {
       const ranges: { from: number; to: number }[] = [];
       for (const at of hours.map(Date.parse).sort((a, b) => a - b)) {
@@ -81,16 +98,10 @@ export function createClubTime(timeZone: string, language: string, t: TFunction)
         if (last?.to === at) last.to += HOUR;
         else ranges.push({ from: at, to: at + HOUR });
       }
-      const short = (at: number) => {
-        const { time: clockTime, period } = clock(new Date(at), timeZone);
-        return { hour: clockTime.replace(':00', ''), period };
-      };
       return ranges
-        .map((range) => {
-          const [from, to] = [short(range.from), short(range.to)];
-          const start = from.period === to.period ? from.hour : `${from.hour} ${from.period}`;
-          return `${start}–${to.hour} ${to.period}`;
-        })
+        .map(({ from, to }) =>
+          range({ startsAt: new Date(from).toISOString(), endsAt: new Date(to).toISOString() }),
+        )
         .join(', ');
     },
     /** "Just now", "3 h ago", "Yesterday", "2 days ago", then the date. */

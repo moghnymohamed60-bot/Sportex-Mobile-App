@@ -81,7 +81,6 @@ export default function SignupDetails() {
           name="email"
           render={({ field, fieldState }) => (
             <TextField
-              roomy
               label={t('fields.email')}
               placeholder={t('login.email')}
               value={field.value}
@@ -107,7 +106,6 @@ export default function SignupDetails() {
           name="password"
           render={({ field, fieldState }) => (
             <TextField
-              roomy
               label={t('fields.password')}
               placeholder={t('password.placeholder')}
               value={field.value}
@@ -125,7 +123,6 @@ export default function SignupDetails() {
           name="confirm"
           render={({ field, fieldState }) => (
             <TextField
-              roomy
               label={t('password.confirm')}
               placeholder={t('password.confirmPlaceholder')}
               value={field.value}

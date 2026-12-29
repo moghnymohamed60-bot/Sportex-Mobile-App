@@ -21,7 +21,7 @@ import { checkoutPage } from '../../../src/lib/checkout-page';
 import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
 import { queries } from '../../../src/lib/queries';
-import { money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
 import { Fact } from '../../../src/ui/Fact';
 import { MethodPicker, type PayMethod } from '../../../src/ui/MethodPicker';
 import { PaymentFailed } from '../../../src/ui/PaymentFailed';
@@ -199,7 +199,6 @@ function Checkout({
                 ? t('checkout.again')
                 : t('checkout.pay', { price: money(deposit, t) })
             }
-            size="bar"
             loading={busy}
             onPress={() => pay.mutate()}
           />
@@ -214,7 +213,7 @@ function Checkout({
         </View>
       ) : null}
       <Card style={{ gap: 10 }}>
-        <Text variant="sheetTitle" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {court.name}
         </Text>
         {rows.map(([key, value]) => (

@@ -1,5 +1,5 @@
 import type { TripBooking } from '@sportex/shared';
-import { Badge, Button, Card, ConfirmSheet, Text } from '@sportex/ui';
+import { Badge, Button, Card, ConfirmSheet, Photo, Text, radius } from '@sportex/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -8,9 +8,10 @@ import { StyleSheet, View } from 'react-native';
 import { api } from '../../../../src/auth/session';
 import { useClubTime } from '../../../../src/lib/club-time';
 import { errorMessage } from '../../../../src/lib/error-message';
+import { photoOf } from '../../../../src/lib/photo';
 import { queries } from '../../../../src/lib/queries';
-import { money } from '../../../../src/lib/text';
-import { tripDays, TripPhoto } from '../../../../src/member/trips';
+import { money } from '../../../../src/lib/format';
+import { tripDays } from '../../../../src/member/trips';
 import { Fact } from '../../../../src/ui/Fact';
 import { QueryView, Screen } from '../../../../src/ui/Screen';
 
@@ -63,10 +64,10 @@ function Booked({ booking }: { booking: TripBooking }) {
           : null;
   return (
     <Card style={{ gap: 14 }}>
-      <TripPhoto url={trip.photoUrl} height={133} round={12} />
+      <Photo {...photoOf(trip)} style={{ borderRadius: radius.md }} />
       <Badge label={t(`tripBooked.status.${status}`)} tone={tones[status]} />
       <View>
-        <Text variant="sheetTitle" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {trip.title}
         </Text>
         <Text variant="caption" color="steel">
@@ -86,7 +87,6 @@ function Booked({ booking }: { booking: TripBooking }) {
       {status === 'PENDING_PAYMENT' ? (
         <Button
           title={t('tripBooked.finish')}
-          size="card"
           onPress={() => router.push({ pathname: '/trips/checkout', params: { trip: booking.id } })}
         />
       ) : null}
@@ -95,7 +95,6 @@ function Booked({ booking }: { booking: TripBooking }) {
           <Button
             title={t('tripBooked.cancel')}
             variant="danger"
-            size="card"
             style={styles.action}
             onPress={() => setAsking(true)}
           />
@@ -103,7 +102,6 @@ function Booked({ booking }: { booking: TripBooking }) {
         <Button
           title={t('tripBooked.details')}
           variant="secondary"
-          size="card"
           style={styles.action}
           onPress={() =>
             router.dismissTo({ pathname: '/trips/[tripId]', params: { tripId: trip.id } })

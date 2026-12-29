@@ -11,14 +11,9 @@ export default function ResetRequested() {
       <Text color="steel" style={{ lineHeight: 26 }}>
         {t('reset.privacy')}
       </Text>
-      <Button
-        title={t('reset.backToLogin')}
-        size="card"
-        onPress={() => router.dismissTo('/login')}
-      />
+      <Button title={t('reset.backToLogin')} onPress={() => router.dismissTo('/login')} />
       <Button
         title={t('reset.tryAnother')}
-        size="card"
         variant="secondary"
         onPress={() => router.dismissTo('/forgot-password')}
       />

@@ -1,6 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError, loginSchema, type LoginInput, type SessionUser } from '@sportex/shared';
-import { Button, Logo, Text, TextField, colors, fonts, radius, touchTarget } from '@sportex/ui';
+import {
+  Button,
+  Logo,
+  Text,
+  TextField,
+  colors,
+  gutter,
+  radius,
+  space,
+  touchTarget,
+} from '@sportex/ui';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -73,10 +83,10 @@ export default function Login() {
         </Text>
       </View>
       <View style={styles.sheet}>
-        <Text variant="heading" accessibilityRole="header" style={{ lineHeight: 32 }}>
+        <Text variant="title" accessibilityRole="header">
           {t('login.title')}
         </Text>
-        <Text variant="caption" color="steel" style={{ marginBottom: 14 }}>
+        <Text color="steel" style={styles.subtitle}>
           {t('login.subtitle')}
         </Text>
         <Controller
@@ -105,7 +115,7 @@ export default function Login() {
             />
           )}
         />
-        <View style={{ height: 12 }} />
+        <View style={{ height: space.lg }} />
         <Controller
           control={form.control}
           name="password"
@@ -136,23 +146,18 @@ export default function Login() {
           onPress={() => router.push('/forgot-password')}
           style={styles.forgot}
         >
-          <Text variant="caption" color="ink" style={{ fontFamily: fonts.semiBold }}>
+          <Text variant="row" color="ink">
             {t('login.forgot')}
           </Text>
         </Pressable>
         <View style={styles.note} accessibilityLiveRegion="polite">
           {login.isError ? (
-            <Text
-              variant="caption"
-              color="red"
-              accessibilityRole="alert"
-              style={{ fontFamily: fonts.semiBold }}
-            >
+            <Text variant="label" color="red" accessibilityRole="alert">
               {errorMessage(login.error, t)}
             </Text>
           ) : accountType ? (
             <View style={styles.recognised}>
-              <Text variant="caption" color="limeDark" style={{ fontFamily: fonts.semiBold }}>
+              <Text variant="label" color="limeDark">
                 {accountType}
               </Text>
             </View>
@@ -169,17 +174,11 @@ export default function Login() {
           disabled={login.isSuccess}
         />
         <View style={styles.links}>
-          <Button
-            title={t('login.signUp')}
-            variant="link"
-            size="link"
-            onPress={() => router.push('/signup')}
-          />
+          <Button title={t('login.signUp')} variant="link" onPress={() => router.push('/signup')} />
           {staff ? null : (
             <Button
               title={t('login.staff')}
               variant="link"
-              size="link"
               onPress={() => {
                 setStaff(true);
                 form.reset();
@@ -198,24 +197,32 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  hero: { minHeight: 220, paddingTop: 42, paddingHorizontal: 30, alignItems: 'center', gap: 20 },
+  hero: {
+    minHeight: 220,
+    justifyContent: 'center',
+    paddingVertical: space.xxxl,
+    paddingHorizontal: gutter,
+    alignItems: 'center',
+    gap: space.xl,
+  },
   sheet: {
     flexGrow: 1,
-    paddingTop: 28,
-    paddingHorizontal: 30,
-    paddingBottom: 32,
-    borderTopStartRadius: 28,
-    borderTopEndRadius: 28,
+    paddingTop: space.xxl,
+    paddingHorizontal: gutter,
+    paddingBottom: space.xxxl,
+    borderTopStartRadius: radius.sheet,
+    borderTopEndRadius: radius.sheet,
     backgroundColor: colors.white,
   },
+  subtitle: { marginBottom: space.xl },
   forgot: { alignSelf: 'flex-start', minHeight: touchTarget, justifyContent: 'center' },
-  note: { minHeight: 28, marginBottom: 12, justifyContent: 'center' },
+  note: { minHeight: 32, marginBottom: space.md, justifyContent: 'center' },
   recognised: {
-    minHeight: 28,
-    borderRadius: radius.md,
+    minHeight: 32,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.limeTint,
   },
-  links: { flexGrow: 1, minHeight: 120, paddingTop: 9, gap: 7 },
+  links: { flexGrow: 1, minHeight: 120, paddingTop: space.sm, gap: space.xs },
 });

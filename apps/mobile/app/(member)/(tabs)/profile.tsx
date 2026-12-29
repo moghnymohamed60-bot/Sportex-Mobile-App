@@ -5,7 +5,7 @@ import {
   IconTile,
   ListPanel,
   ListRow,
-  Panel,
+  Card,
   Text,
   colors,
   radius,
@@ -66,7 +66,7 @@ export default function Profile() {
                   style={({ pressed }) => [styles.shortcut, pressed && { opacity: 0.6 }]}
                 >
                   <IconTile name={icon} />
-                  <Text style={{ fontFamily: 'Cairo_600SemiBold', fontSize: 13 }}>
+                  <Text style={{ fontFamily: 'Cairo_600SemiBold', fontSize: 14 }}>
                     {t(`profile.${key}`)}
                   </Text>
                 </Pressable>
@@ -97,9 +97,9 @@ export default function Profile() {
                   ))}
                 </ListPanel>
               ) : (
-                <Panel>
+                <Card>
                   <Text color="steel">{t('profile.noFamily')}</Text>
-                </Panel>
+                </Card>
               )}
             </Section>
             <Section size="label" title={t('profile.account')}>
@@ -117,7 +117,7 @@ export default function Profile() {
                   trailing={
                     data.unread ? (
                       <View aria-hidden style={styles.count}>
-                        <Text variant="chip" color="white" style={{ fontSize: 11 }}>
+                        <Text variant="chip" color="white" style={{ fontSize: 12 }}>
                           {data.unread}
                         </Text>
                       </View>
@@ -145,7 +145,7 @@ export default function Profile() {
       {/* Outside the data, so that leaving always works. */}
       <ListPanel>
         <ListRow
-          leading={<IconTile name="logout" tone="grey" />}
+          leading={<IconTile name="logout" />}
           title={t('auth.logOut')}
           onPress={() => void signOut()}
         />
@@ -170,9 +170,9 @@ function Identity({ data }: { data: ProfileData }) {
     { label: t('signup.age'), value: `${data.age}` },
   ];
   return (
-    <Panel style={{ alignItems: 'center', gap: 14 }}>
+    <Card style={{ alignItems: 'center', gap: 14 }}>
       <Avatar initials={initials(data.fullName)} size={80} tone="solid" photoUrl={data.photoUrl} />
-      <Text variant="heading" style={{ textAlign: 'center' }}>
+      <Text variant="title" style={{ textAlign: 'center' }}>
         {data.fullName}
       </Text>
       <View style={styles.type}>
@@ -188,7 +188,7 @@ function Identity({ data }: { data: ProfileData }) {
             accessibilityLabel={`${label}: ${value}`}
             style={[styles.stat, index > 0 && styles.statLine]}
           >
-            <Text variant="row" numberOfLines={1} style={{ fontFamily: 'Cairo_700Bold' }}>
+            <Text variant="row" numberOfLines={1} style={{ fontFamily: 'Cairo_600SemiBold' }}>
               {value}
             </Text>
             <Text variant="caption" color="steel">
@@ -207,7 +207,7 @@ function Identity({ data }: { data: ProfileData }) {
           {t('profile.card')}
         </Text>
       </Pressable>
-    </Panel>
+    </Card>
   );
 }
 

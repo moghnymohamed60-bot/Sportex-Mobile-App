@@ -7,64 +7,55 @@ import {
 } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
-import { colors, fonts, radius, touchTarget } from './tokens';
+import { colors, radius, space } from './tokens';
 
-type Variant =
-  | 'primary'
-  | 'secondary'
-  | 'link'
-  | 'destructive'
-  | 'danger'
+/** Text, background, background while pressed, and outline. */
+const looks = {
+  primary: { text: 'white', bg: 'blue', pressed: 'ink' },
+  secondary: { text: 'navy', bg: 'white', pressed: 'greyTint', line: 'border' },
+  /** Text only. */
+  link: { text: 'ink', pressed: 'tint' },
+  /** Text only, for an action that removes something. */
+  destructive: { text: 'red', pressed: 'redTint' },
+  danger: { text: 'red', bg: 'redTint', pressed: 'redSoft' },
   /** White on red, for a report that must not wait. */
-  | 'alarm'
+  alarm: { text: 'white', bg: 'red', pressed: 'redDark' },
   /** Red outline, for the way to such a report. */
-  | 'alarmOutline'
+  alarmOutline: { text: 'red', bg: 'white', pressed: 'redTint', line: 'red' },
   /** On a navy card. */
-  | 'white';
+  white: { text: 'navy', bg: 'white', pressed: 'greyTint' },
+} as const satisfies Record<
+  string,
+  Record<'text' | 'pressed', keyof typeof colors> &
+    Partial<Record<'bg' | 'line', keyof typeof colors>>
+>;
 
 export interface ButtonProps {
   title: string;
   /** Read out instead of the title, when the title alone is not clear. */
   label?: string;
   onPress: () => void;
-  variant?: Variant;
-  /**
-   * `bar` is the button in an action bar, `card` is the main button of a form card,
-   * `small` sits inside a list card and `link` is a smaller text button.
-   */
-  size?: 'regular' | 'bar' | 'card' | 'small' | 'link';
+  variant?: keyof typeof looks;
   icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-const textColor = {
-  primary: 'white',
-  secondary: 'ink',
-  link: 'ink',
-  destructive: 'red',
-  danger: 'red',
-  alarm: 'white',
-  alarmOutline: 'red',
-  white: 'navy',
-} as const;
-
-const fontSizes = { regular: 16, bar: 16, card: 14, small: 12, link: 14 } as const;
-
 export function Button({
   title,
   label = title,
   onPress,
   variant = 'primary',
-  size = 'regular',
   icon,
   disabled = false,
   loading = false,
   style,
 }: ButtonProps) {
   const inactive = disabled || loading;
-  const color = textColor[variant];
+  const look: { text: keyof typeof colors; bg?: keyof typeof colors; line?: keyof typeof colors } =
+    looks[variant];
+  const color = disabled ? 'steel' : look.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -75,14 +66,13 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variant === 'link' || variant === 'destructive' ? styles.text : styles[size],
-        variant === 'primary' && styles.primary,
-        variant === 'secondary' && styles.secondary,
-        variant === 'danger' && styles.danger,
-        variant === 'alarm' && styles.alarm,
-        variant === 'alarmOutline' && styles.alarmOutline,
-        variant === 'white' && { backgroundColor: colors.white },
-        (pressed || disabled) && styles.dim,
+        look.bg && { backgroundColor: colors[look.bg] },
+        look.line && { borderWidth: 1, borderColor: colors[look.line] },
+        disabled && look.bg && styles.disabled,
+        pressed && {
+          backgroundColor: colors[looks[variant].pressed],
+          transform: [{ scale: 0.98 }],
+        },
         style,
       ]}
     >
@@ -90,15 +80,8 @@ export function Button({
         <ActivityIndicator color={colors[color]} />
       ) : (
         <>
-          {icon ? <Icon name={icon} size={20} color={colors[color]} /> : null}
-          <Text
-            color={color}
-            style={{
-              fontFamily: size === 'bar' ? fonts.bold : fonts.semiBold,
-              fontSize: fontSizes[size],
-              lineHeight: undefined,
-            }}
-          >
+          {icon ? <Icon name={icon} color={colors[color]} /> : null}
+          <Text variant="cardTitle" color={color} style={styles.title}>
             {title}
           </Text>
         </>
@@ -110,21 +93,13 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     flexDirection: 'row',
-    gap: 8,
+    gap: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    minHeight: 48,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
   },
-  regular: { minHeight: 54, borderRadius: radius.lg },
-  bar: { minHeight: 52, borderRadius: radius.md },
-  card: { minHeight: 50, borderRadius: radius.sm },
-  small: { minHeight: 47, borderRadius: 11 },
-  alarm: { backgroundColor: colors.red },
-  alarmOutline: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.red },
-  danger: { backgroundColor: colors.redTint },
-  link: { minHeight: touchTarget },
-  text: { minHeight: touchTarget },
-  primary: { backgroundColor: colors.blue },
-  secondary: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.blue },
-  dim: { opacity: 0.6 },
+  title: { flexShrink: 1, textAlign: 'center' },
+  disabled: { backgroundColor: colors.greyTint, borderColor: colors.greyTint },
 });

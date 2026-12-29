@@ -42,7 +42,6 @@ export function BirthDateField({ value, onChange, error }: BirthDateFieldProps) 
   return (
     <>
       <SelectField
-        roomy
         label={t('fields.birthDate')}
         placeholder={t('signup.datePlaceholder')}
         value={value ? longDate(value) : undefined}

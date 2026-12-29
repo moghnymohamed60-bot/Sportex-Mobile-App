@@ -5,7 +5,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClubTime } from '../../../src/lib/club-time';
 import { queries } from '../../../src/lib/queries';
-import { dots, money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
+import { dots } from '../../../src/lib/text';
 import { tripDays } from '../../../src/member/trips';
 import { QueryView, Screen } from '../../../src/ui/Screen';
 

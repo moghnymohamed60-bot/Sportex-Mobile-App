@@ -98,7 +98,6 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
   const submit = (
     <Button
       title={t('invite.send')}
-      size={ready ? 'bar' : 'card'}
       disabled={!ready}
       loading={send.isPending}
       onPress={() => void handleSubmit((form) => send.mutate(form))()}
@@ -143,7 +142,6 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
                 name="name"
                 render={({ field, fieldState }) => (
                   <TextField
-                    roomy
                     label={t('invite.name')}
                     placeholder={t('invite.namePlaceholder')}
                     value={field.value}
@@ -163,7 +161,6 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
                 name="nameAr"
                 render={({ field, fieldState }) => (
                   <TextField
-                    roomy
                     rtl
                     label={t('invite.nameAr')}
                     placeholder={t('invite.nameArPlaceholder')}
@@ -194,7 +191,6 @@ function Invite(props: { data: VisitorList; start: Details; onRefresh: () => Pro
             name="phone"
             render={({ field, fieldState }) => (
               <TextField
-                roomy
                 label={t('invite.phone')}
                 placeholder={t('invite.phonePlaceholder')}
                 value={field.value}
@@ -301,7 +297,9 @@ function Yours({ items }: { items: VisitorList['items'] }) {
         {items.map((visitor) => (
           <ListRow
             key={visitor.id}
-            leading={<IconTile name="qr" tone={visitor.status === 'APPROVED' ? 'lime' : 'grey'} />}
+            leading={
+              <IconTile name="qr" tone={visitor.status === 'APPROVED' ? 'green' : 'neutral'} />
+            }
             title={visitor.name}
             subtitle={dots(club.dayLabel(visitor.visitDate), t(`visit.status.${visitor.status}`))}
             onPress={() => router.push({ pathname: '/visitors/[id]', params: { id: visitor.id } })}

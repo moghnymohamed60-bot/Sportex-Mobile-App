@@ -2,23 +2,13 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
-import { colors, fonts, radius, touchTarget } from './tokens';
+import { colors, fonts, radius, space, touchTarget } from './tokens';
 
-function Field(props: {
-  label: string;
-  error?: string;
-  gap?: number;
-  labelSize?: number;
-  rtl?: boolean;
-  children: ReactNode;
-}) {
-  const { label, error, gap, labelSize, rtl, children } = props;
+function Field(props: { label: string; error?: string; rtl?: boolean; children: ReactNode }) {
+  const { label, error, rtl, children } = props;
   return (
-    <View style={[styles.field, gap !== undefined && { gap }]}>
-      <Text
-        variant="label"
-        style={[labelSize !== undefined && { fontSize: labelSize }, rtl && styles.rtl]}
-      >
+    <View style={styles.field}>
+      <Text variant="label" style={rtl && styles.rtl}>
         {label}
       </Text>
       {children}
@@ -36,39 +26,22 @@ export interface TextFieldProps extends Omit<ComponentProps<typeof TextInput>, '
   error?: string;
   /** Red border without a message, for when one message covers several fields. */
   invalid?: boolean;
-  /** The sign-up look: a larger label, and a blue border once filled. */
-  roomy?: boolean;
   /** For Arabic text, also while the app is in English. */
   rtl?: boolean;
   /** Adds the show and hide button for a password. */
   reveal?: { show: string; hide: string };
-  /** White instead of grey, for a form without a card around it. */
-  plain?: boolean;
   icon?: IconName;
 }
 
 export function TextField(props: TextFieldProps) {
-  const { label, error, invalid, roomy, rtl, reveal, plain, icon, ref, ...input } = props;
+  const { label, error, invalid, rtl, reveal, icon, ref, ...input } = props;
   const [hidden, setHidden] = useState(true);
   return (
-    <Field
-      label={label}
-      error={error}
-      gap={roomy ? 10 : plain ? undefined : 0}
-      labelSize={roomy ? 14 : plain ? undefined : 12}
-      rtl={rtl}
-    >
-      <View
-        style={[
-          styles.box,
-          plain ? { height: 52 } : styles.soft,
-          roomy && input.value ? styles.filled : null,
-          (error || invalid) && styles.invalid,
-        ]}
-      >
+    <Field label={label} error={error} rtl={rtl}>
+      <View style={[styles.box, styles.single, (error || invalid) && styles.invalid]}>
         {icon ? (
-          <View style={{ paddingStart: 16 }}>
-            <Icon name={icon} size={18} />
+          <View style={{ paddingStart: space.lg }}>
+            <Icon name={icon} />
           </View>
         ) : null}
         <TextInput
@@ -78,12 +51,7 @@ export function TextField(props: TextFieldProps) {
           placeholderTextColor={colors.steel}
           {...input}
           secureTextEntry={reveal ? hidden : input.secureTextEntry}
-          style={[
-            styles.input,
-            plain && { fontSize: 15 },
-            icon && { paddingStart: 0 },
-            rtl && styles.rtl,
-          ]}
+          style={[styles.input, icon && { paddingStart: 0 }, rtl && styles.rtl]}
         />
         {reveal ? (
           <Pressable
@@ -128,33 +96,25 @@ export interface SelectFieldProps {
   icon?: IconName;
   error?: string;
   invalid?: boolean;
-  /** The sign-up look, with the icon at the end. */
-  roomy?: boolean;
   onPress: () => void;
 }
 
 /** Looks like an input and opens a picker or a sheet. */
 export function SelectField(props: SelectFieldProps) {
-  const { label, value, placeholder, icon, error, invalid, roomy, onPress } = props;
+  const { label, value, placeholder, icon, error, invalid, onPress } = props;
   return (
-    <Field label={label} error={error} {...(roomy && { gap: 10, labelSize: 14 })}>
+    <Field label={label} error={error}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[label, value ?? placeholder].filter(Boolean).join(', ')}
         accessibilityHint={error}
         onPress={onPress}
-        style={[
-          styles.box,
-          roomy ? [styles.soft, styles.end] : styles.select,
-          roomy && value ? styles.filled : null,
-          error || invalid ? styles.invalid : null,
-        ]}
+        style={[styles.box, styles.single, styles.select, error || invalid ? styles.invalid : null]}
       >
-        {icon && !roomy ? <Icon name={icon} size={18} /> : null}
         <Text variant="input" color={value ? 'navy' : 'steel'} style={{ flex: 1 }}>
           {value ?? placeholder}
         </Text>
-        {icon && roomy ? <Icon name={icon} size={20} color={colors.steel} /> : null}
+        {icon ? <Icon name={icon} /> : null}
       </Pressable>
     </Field>
   );
@@ -168,7 +128,7 @@ export interface SearchFieldProps {
 
 export function SearchField({ placeholder, value, onChangeText }: SearchFieldProps) {
   return (
-    <View style={[styles.box, styles.search]}>
+    <View style={[styles.box, styles.single, styles.search]}>
       <Icon name="search" />
       <TextInput
         accessibilityLabel={placeholder}
@@ -178,7 +138,7 @@ export function SearchField({ placeholder, value, onChangeText }: SearchFieldPro
         onChangeText={onChangeText}
         autoCorrect={false}
         returnKeyType="search"
-        style={[styles.input, { fontSize: 15, paddingStart: 0 }]}
+        style={[styles.input, { paddingStart: 0 }]}
       />
     </View>
   );
@@ -200,9 +160,7 @@ export function RadioOption({ label, selected, onPress }: RadioOptionProps) {
       style={[styles.radio, selected && styles.radioOn]}
     >
       <View style={[styles.dot, selected && { backgroundColor: colors.navy }]} />
-      <Text variant="caption" style={{ fontFamily: fonts.semiBold }}>
-        {label}
-      </Text>
+      <Text variant="label">{label}</Text>
     </Pressable>
   );
 }
@@ -224,7 +182,7 @@ export function Checkbox({ label, checked, onChange }: CheckboxProps) {
       style={styles.checkRow}
     >
       <CheckMark checked={checked} />
-      <Text variant="caption" style={{ flex: 1, lineHeight: 18 }}>
+      <Text variant="caption" style={{ flex: 1 }}>
         {label}
       </Text>
     </Pressable>
@@ -235,61 +193,59 @@ export function Checkbox({ label, checked, onChange }: CheckboxProps) {
 export function CheckMark({ checked }: { checked: boolean }) {
   return (
     <View style={[styles.check, checked && styles.checkOn]}>
-      {checked ? <Icon name="check" size={18} color={colors.white} /> : null}
+      {checked ? <Icon name="check" color={colors.white} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touchTarget },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touchTarget },
   check: {
-    width: 30,
-    height: 30,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.steel,
     backgroundColor: colors.white,
   },
   checkOn: { borderColor: colors.blue, backgroundColor: colors.blue },
-  field: { gap: 6, alignSelf: 'stretch' },
-  error: { fontFamily: fonts.semiBold },
+  field: { gap: space.sm, alignSelf: 'stretch' },
+  error: { fontFamily: fonts.medium },
   rtl: { writingDirection: 'rtl', textAlign: 'right' },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: space.sm,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.white,
   },
-  soft: { height: 50, backgroundColor: colors.field },
-  end: { paddingHorizontal: 16 },
-  filled: { borderColor: colors.blue },
-  select: { height: 52, paddingHorizontal: 16 },
-  search: { height: 48, paddingStart: 16 },
+  single: { height: 48 },
+  select: { paddingHorizontal: space.lg },
+  search: { paddingStart: space.lg },
   invalid: { borderWidth: 2, borderColor: colors.red },
   input: {
     flex: 1,
     height: '100%',
     minWidth: 0,
     paddingVertical: 0,
-    paddingHorizontal: 16,
-    fontFamily: fonts.medium,
-    fontSize: 14,
+    paddingHorizontal: space.lg,
+    fontFamily: fonts.regular,
+    fontSize: 16,
     color: colors.navy,
     textAlign: 'auto',
   },
   area: {
     alignSelf: 'stretch',
     minHeight: 96,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    lineHeight: 24,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    lineHeight: 26,
     color: colors.navy,
   },
   eye: {
@@ -301,10 +257,10 @@ const styles = StyleSheet.create({
   radio: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    minHeight: 47,
-    paddingHorizontal: 12,
-    borderRadius: 11,
+    gap: space.sm,
+    minHeight: 48,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,

@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { longDate } from '../../../src/lib/dates';
 import { queries } from '../../../src/lib/queries';
-import { money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
 import { QueryView, Screen } from '../../../src/ui/Screen';
 
 export default function Done() {

@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from './Button';
 import { Text } from './Text';
-import { colors, radius, shadows } from './tokens';
+import { colors, gutter, radius, shadows, space } from './tokens';
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -29,10 +29,10 @@ export function BottomSheet({ visible, onClose, closeLabel, title, children }: B
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(bottom + 8, 42) }]}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(bottom + space.sm, space.xxxl) }]}>
           <View style={styles.grabber} />
           {title ? (
-            <Text variant="sheetTitle" accessibilityRole="header" style={{ marginTop: 6 }}>
+            <Text variant="title" accessibilityRole="header">
               {title}
             </Text>
           ) : null}
@@ -68,7 +68,7 @@ export function ConfirmSheet(props: ConfirmSheetProps) {
     >
       <Text color="steel">{props.message}</Text>
       {props.children}
-      <Button title={props.keepLabel} onPress={props.onKeep} style={{ marginTop: 4 }} />
+      <Button title={props.keepLabel} onPress={props.onKeep} />
       <Button
         title={props.confirmLabel}
         variant="destructive"
@@ -85,16 +85,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderTopStartRadius: radius.sheet,
     borderTopEndRadius: radius.sheet,
-    paddingTop: 10,
-    paddingHorizontal: 30,
-    gap: 12,
+    paddingTop: space.md,
+    paddingHorizontal: gutter,
+    gap: space.lg,
     boxShadow: shadows.sheet,
   },
   grabber: {
     alignSelf: 'center',
     width: 36,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: 'rgba(102, 117, 138, 0.35)',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.silver,
   },
 });

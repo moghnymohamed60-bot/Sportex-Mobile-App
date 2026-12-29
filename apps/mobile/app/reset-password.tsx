@@ -46,11 +46,7 @@ export default function ResetPassword() {
     return (
       <AccessCard title={t('reset.expiredTitle')}>
         <Text color="steel">{t('reset.expiredBody')}</Text>
-        <Button
-          title={t('reset.newLink')}
-          size="card"
-          onPress={() => router.replace('/forgot-password')}
-        />
+        <Button title={t('reset.newLink')} onPress={() => router.replace('/forgot-password')} />
       </AccessCard>
     );
   }
@@ -100,7 +96,7 @@ export default function ResetPassword() {
           {errorMessage(reset.error, t)}
         </Text>
       ) : null}
-      <Button title={t('reset.save')} size="card" onPress={submit} loading={reset.isPending} />
+      <Button title={t('reset.save')} onPress={submit} loading={reset.isPending} />
     </AccessCard>
   );
 }

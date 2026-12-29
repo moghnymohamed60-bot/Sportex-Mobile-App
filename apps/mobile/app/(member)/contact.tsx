@@ -1,4 +1,4 @@
-import { Button, MessageState, Panel, Text } from '@sportex/ui';
+import { Button, MessageState, Card, Text } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +20,8 @@ export default function Contact() {
       <QueryView query={club}>
         {({ name, email, phone }) =>
           email || phone ? (
-            <Panel style={{ gap: 12 }}>
-              <Text variant="sheetTitle" accessibilityRole="header">
+            <Card style={{ gap: 12 }}>
+              <Text variant="title" accessibilityRole="header">
                 {name}
               </Text>
               <Text color="steel">{t('contact.text')}</Text>
@@ -50,7 +50,7 @@ export default function Contact() {
                   {t('contact.failed')}
                 </Text>
               ) : null}
-            </Panel>
+            </Card>
           ) : (
             <MessageState icon="chat" title={name} message={t('contact.none')} />
           )

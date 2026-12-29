@@ -5,7 +5,7 @@ import {
   ListPanel,
   ListRow,
   MessageState,
-  Panel,
+  Card,
   Text,
   colors,
   radius,
@@ -115,10 +115,10 @@ function Standing({ league }: { league: LeagueRow }) {
     <View style={styles.card}>
       {facts.map(({ value, label }, index) => (
         <View key={label} accessible style={{ flex: 1 }}>
-          <Text variant="sheetTitle" color={index ? 'white' : 'lime'}>
+          <Text variant="title" color={index ? 'white' : 'lime'}>
             {value}
           </Text>
-          <Text variant="caption" color="mist" style={{ fontSize: 11 }}>
+          <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
             {label}
           </Text>
         </View>
@@ -131,8 +131,8 @@ function MatchCard({ match }: { match: MatchRef }) {
   const { t } = useTranslation();
   const club = useClubTime();
   return (
-    <Panel style={{ gap: 14, padding: 18 }}>
-      <Text variant="caption" color="steel" style={{ fontSize: 13 }}>
+    <Card style={{ gap: 14, padding: 18 }}>
+      <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
         {dots(
           club.dayLabel(club.dayOf(match.startsAt)),
           club.time(match.startsAt),
@@ -154,13 +154,12 @@ function MatchCard({ match }: { match: MatchRef }) {
         <Avatar initials={match.opponentShort} tone="red" />
       </View>
       <Button
-        size="bar"
         icon="trophy"
         title={t('coach.results.record')}
         label={`${t('coach.results.record')}, ${versus(match, t)}`}
         onPress={() => open(match.id)}
       />
-    </Panel>
+    </Card>
   );
 }
 
@@ -170,7 +169,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 20,
     paddingVertical: 22,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     backgroundColor: colors.navy,
   },
   teams: { flexDirection: 'row', alignItems: 'center', gap: 10 },

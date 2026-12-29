@@ -34,7 +34,7 @@ function NumberInput({
       autoFocus={autoFocus}
       placeholder="–"
       placeholderTextColor={colors.steel}
-      style={[styles.input, large && { fontSize: 32 }]}
+      style={[styles.input, large && { fontSize: 28 }]}
     />
   );
 }
@@ -74,7 +74,7 @@ export function ShotField(props: {
 }
 
 const Caption = ({ children }: ComponentProps<typeof Text>) => (
-  <Text variant="caption" color="steel" style={{ fontSize: 13 }} numberOfLines={1}>
+  <Text variant="caption" color="steel" style={{ fontSize: 14 }} numberOfLines={1}>
     {children}
   </Text>
 );
@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingVertical: 0,
     textAlign: 'center',
-    fontFamily: fonts.bold,
-    fontSize: 18,
+    fontFamily: fonts.semiBold,
+    fontSize: 16,
     color: colors.navy,
   },
 });

@@ -12,7 +12,7 @@ import {
   Button,
   FilterChip,
   Icon,
-  Panel,
+  Card,
   Segments,
   SelectField,
   SuccessScreen,
@@ -147,7 +147,6 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
             </Text>
           ) : null}
           <Button
-            size="bar"
             title={notify ? t('coach.add.save') : t('coach.add.saveQuiet')}
             disabled={!formState.isValid}
             loading={save.isPending}
@@ -194,7 +193,6 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
           )
         ) : (
           <TextField
-            plain
             label={t('coach.add.name')}
             placeholder={t('coach.add.namePlaceholder')}
             value={title}
@@ -220,7 +218,6 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
             />
             <View style={{ gap: 4 }}>
               <TextField
-                plain
                 icon="pin"
                 label={t('coach.add.place')}
                 placeholder={t('coach.add.choosePlace')}
@@ -277,11 +274,11 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
             ) : null}
           </View>
         </Group>
-        <Panel style={styles.notify}>
+        <Card style={styles.notify}>
           <Icon name="bell" color={colors.navy} />
           <View style={{ flex: 1 }}>
             <Text variant="row">{t('coach.add.notify')}</Text>
-            <Text variant="caption" color="steel" style={{ fontSize: 13 }}>
+            <Text variant="caption" color="steel" style={{ fontSize: 14 }}>
               {t('coach.add.notifyText')}
             </Text>
           </View>
@@ -290,7 +287,7 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
             value={!!notify}
             onChange={(value) => set('notify', value)}
           />
-        </Panel>
+        </Card>
       </View>
       {sheet === 'day' ? (
         <DaySheet
@@ -333,7 +330,6 @@ function Form({ data, team }: { data: CoachPlan; team: NonNullable<CoachPlan['te
         title={t(rest ? 'coach.add.tips' : 'coach.add.addDrill')}
       >
         <TextField
-          plain
           label={t(rest ? 'coach.add.tips' : 'coach.add.drillName')}
           value={drill}
           onChangeText={setDrill}

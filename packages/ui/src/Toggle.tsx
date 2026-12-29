@@ -16,6 +16,7 @@ export function Toggle({ label, value, onChange, disabled = false }: ToggleProps
       aria-checked={value}
       aria-disabled={disabled}
       disabled={disabled}
+      hitSlop={{ top: 6, bottom: 6 }}
       onPress={() => onChange(!value)}
       style={[styles.track, value && styles.on, disabled && { opacity: 0.6 }]}
     >
@@ -26,10 +27,10 @@ export function Toggle({ label, value, onChange, disabled = false }: ToggleProps
 
 const styles = StyleSheet.create({
   track: {
-    width: 56,
-    height: 44,
-    borderRadius: 15,
-    paddingHorizontal: 3,
+    width: 52,
+    height: 32,
+    borderRadius: 16,
+    paddingHorizontal: 4,
     justifyContent: 'center',
     alignItems: 'flex-start',
     backgroundColor: colors.toggleOff,

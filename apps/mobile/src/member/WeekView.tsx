@@ -1,5 +1,5 @@
 import type { Schedule, Session } from '@sportex/shared';
-import { Panel, Text, colors, radius } from '@sportex/ui';
+import { Card, Text, colors, radius } from '@sportex/ui';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -33,13 +33,13 @@ export function WeekView({ data }: { data: Schedule }) {
               onPress={() => openDay(day)}
               style={[styles.day, on && { backgroundColor: colors.blue }]}
             >
-              <Text variant="caption" color={on ? 'white' : 'steel'} style={{ fontSize: 11 }}>
+              <Text variant="caption" color={on ? 'white' : 'steel'} style={{ fontSize: 12 }}>
                 {club.weekday(day)}
               </Text>
               <Text
                 variant="cardTitle"
                 color={on ? 'white' : 'navy'}
-                style={{ fontFamily: 'Cairo_700Bold' }}
+                style={{ fontFamily: 'Cairo_600SemiBold' }}
               >
                 {club.dayNumber(day)}
               </Text>
@@ -63,7 +63,7 @@ export function WeekView({ data }: { data: Schedule }) {
         {types.map((type) => (
           <View key={type} style={styles.total}>
             <View style={[styles.dot, { backgroundColor: sessionColors[type] }]} />
-            <Text variant="caption" style={{ fontSize: 13 }}>
+            <Text variant="caption" style={{ fontSize: 14 }}>
               {t(`schedule.total.${type}`, {
                 count: sessions.filter((session) => session.type === type).length,
               })}
@@ -80,9 +80,9 @@ export function WeekView({ data }: { data: Schedule }) {
                 {club.weekday(day)}
               </Text>
               <Text
-                variant="sheetTitle"
+                variant="title"
                 color={day === data.today ? 'ink' : 'navy'}
-                style={{ fontSize: 19 }}
+                style={{ fontSize: 20 }}
               >
                 {club.dayNumber(day)}
               </Text>
@@ -124,10 +124,10 @@ function SessionCard({
       onPress={onPress}
       style={({ pressed }) => pressed && { opacity: 0.7 }}
     >
-      <Panel style={styles.card}>
+      <Card style={styles.card}>
         <View style={[styles.stripe, { backgroundColor: sessionColors[session.type] }]} />
         <View style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 12, gap: 2 }}>
-          <Text variant="row" style={{ fontFamily: 'Cairo_700Bold' }}>
+          <Text variant="row" style={{ fontFamily: 'Cairo_600SemiBold' }}>
             {title}
           </Text>
           <Text variant="caption" color="steel">
@@ -139,7 +139,7 @@ function SessionCard({
             </Text>
           ) : null}
         </View>
-      </Panel>
+      </Card>
     </Pressable>
   );
 }

@@ -11,7 +11,8 @@ import { checkoutPage } from '../../../src/lib/checkout-page';
 import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
 import { queries } from '../../../src/lib/queries';
-import { dots, money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
+import { dots } from '../../../src/lib/text';
 import { parseItems } from '../../../src/member/renewal-items';
 import { PaymentFailed } from '../../../src/ui/PaymentFailed';
 import { QueryView, Screen } from '../../../src/ui/Screen';
@@ -177,7 +178,6 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
           ) : null}
           <Button
             title={action}
-            size="bar"
             disabled={lines.length === 0}
             loading={pay.isPending}
             onPress={() => pay.mutate()}
@@ -193,7 +193,7 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
         </View>
       ) : null}
       <Card style={{ gap: 12 }}>
-        <Text variant="sheetTitle" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {t('renew.summary')}
         </Text>
         {lines.map((line) => (
@@ -206,7 +206,7 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
         ))}
         <View accessible style={styles.row}>
           <Text variant="cardTitle">{t('renew.sum')}</Text>
-          <Text variant="cardTitle" color="ink" style={{ fontFamily: fonts.bold }}>
+          <Text variant="cardTitle" color="ink" style={{ fontFamily: fonts.semiBold }}>
             {money(total, t)}
           </Text>
         </View>
@@ -215,7 +215,7 @@ function Checkout(props: { lines: Line[]; paidBy: string; renewal?: Renewal }) {
         </Text>
       </Card>
       <Card style={{ gap: 12, marginTop: -12 }}>
-        <Text variant="sheetTitle" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {t('renew.method')}
         </Text>
         <View accessibilityRole="radiogroup" style={{ gap: 10 }}>

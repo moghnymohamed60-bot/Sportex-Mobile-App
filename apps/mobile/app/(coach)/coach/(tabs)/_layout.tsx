@@ -13,7 +13,7 @@ export default function Layout() {
   const { t } = useTranslation();
   return (
     <Tabs
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, animation: 'fade' }}
       tabBar={({ state, navigateToTab }) => (
         <TabBar
           items={tabs.map(({ key, label, icon }) => ({

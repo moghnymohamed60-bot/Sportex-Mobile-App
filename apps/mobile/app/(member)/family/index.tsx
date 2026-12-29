@@ -36,7 +36,6 @@ export default function Family() {
           <Button
             title={t('family.add')}
             label={t('family.addTitle')}
-            size="bar"
             onPress={() => router.push('/family/add')}
           />
         </ActionBar>
@@ -47,11 +46,7 @@ export default function Family() {
           const you = people.find(({ relation }) => relation === null);
           return (
             <View style={{ gap: 12 }}>
-              <Button
-                title={t('family.renew')}
-                size="card"
-                onPress={() => router.push('/membership/renew')}
-              />
+              <Button title={t('family.renew')} onPress={() => router.push('/membership/renew')} />
               <Text variant="cardTitle" accessibilityRole="header" style={{ fontSize: 16 }}>
                 {t('family.count', { count: people.length })}
               </Text>
@@ -154,7 +149,6 @@ function PersonCard(props: { person: FamilyMember; fixed: boolean; onRemove: () 
             title={t(you ? 'family.dashboard' : 'family.record')}
             label={you ? undefined : t('family.recordOf', { name: person.fullName })}
             variant="secondary"
-            size="card"
             style={{ flex: 1 }}
             onPress={() =>
               you

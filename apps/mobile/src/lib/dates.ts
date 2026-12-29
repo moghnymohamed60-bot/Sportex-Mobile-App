@@ -1,15 +1,8 @@
 import { i18n } from '../i18n';
+import * as format from './format';
 
 /** "14 March 2010" for the calendar day 2010-03-14. */
-export function longDate(day: string): string {
-  const locale = i18n.language === 'en' ? 'en-GB' : i18n.language;
-  return new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${day}T00:00:00Z`));
-}
+export const longDate = (day: string) => format.longDate(day, i18n.language);
 
 /** The calendar day as YYYY-MM-DD, or null when there is no such past day. */
 export function pastDay(day: string, month: string, year: string): string | null {

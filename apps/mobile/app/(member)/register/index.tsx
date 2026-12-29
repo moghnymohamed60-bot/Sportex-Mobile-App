@@ -1,19 +1,19 @@
 import type { Sport, SportList } from '@sportex/shared';
 import {
-  Icon,
   IconTile,
   ListPanel,
   ListRow,
   MessageState,
+  Photo,
   Text,
-  colors,
-  fonts,
   radius,
+  space,
 } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { photoOf } from '../../../src/lib/photo';
 import { queries } from '../../../src/lib/queries';
 import { dots } from '../../../src/lib/text';
 import { SportTile, sportIcon } from '../../../src/member/SportTile';
@@ -43,7 +43,7 @@ export default function Sports() {
       subtitle={count ? dots(t('register.subtitle', { count }), t('register.byAge')) : undefined}
       onRefresh={list.refetch}
     >
-      <QueryView query={list}>
+      <QueryView query={list} shape="photos">
         {({ sports, waiting }) => {
           if (!sports.length) {
             return (
@@ -73,7 +73,7 @@ export default function Sports() {
                     {waiting.map((one) => (
                       <ListRow
                         key={one.id}
-                        leading={<IconTile name={sportIcon(one.sport.slug)} tone="amber" />}
+                        leading={<IconTile name={sportIcon(one.sport.slug)} />}
                         title={dots(one.sport.name, one.team.name)}
                         subtitle={one.member.fullName}
                         onPress={() =>
@@ -115,7 +115,7 @@ export default function Sports() {
                     {others.map((sport) => (
                       <ListRow
                         key={sport.id}
-                        leading={<IconTile name={sportIcon(sport.slug)} />}
+                        leading={<Photo ratio="square" {...photoOf(sport)} style={styles.thumb} />}
                         title={sport.name}
                         subtitle={t(sport.hasTeams ? 'register.both' : 'register.training')}
                         onPress={() => open(sport)}
@@ -140,44 +140,25 @@ function YourSport({ sport }: { sport: Item }) {
       accessibilityRole="button"
       accessibilityLabel={`${t('register.yours')}, ${sport.name}, ${text}`}
       onPress={() => openTeams(sport)}
-      style={({ pressed }) => [styles.yours, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }}
     >
-      <View style={styles.yoursIcon}>
-        <Icon name={sportIcon(sport.slug)} size={24} color={colors.ink} />
-      </View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="caption" color="lime">
+      <Photo {...photoOf(sport)} style={styles.yours}>
+        <Text variant="caption" color="white">
           {t('register.yours')}
         </Text>
-        <Text variant="cardTitle" color="white" style={styles.yoursName}>
+        <Text variant="title" color="white">
           {sport.name}
         </Text>
-        <Text variant="caption" color="mist">
+        <Text variant="caption" color="white">
           {text}
         </Text>
-      </View>
-      <Icon name="chevron" color={colors.white} />
+      </Photo>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  yours: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 18,
-    borderRadius: radius.xl,
-    backgroundColor: colors.navy,
-  },
-  yoursIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.white,
-  },
-  yoursName: { fontFamily: fonts.bold, fontSize: 20 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  yours: { borderRadius: radius.lg },
+  thumb: { width: 48, borderRadius: radius.md },
 });

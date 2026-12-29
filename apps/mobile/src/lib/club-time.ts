@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../auth/session';
-import { createClubTime, type ClubTime } from './club-clock';
+import { createClubTime, type ClubTime } from './format';
 
 export type { ClubTime };
 

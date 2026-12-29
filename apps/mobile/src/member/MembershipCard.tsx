@@ -47,10 +47,10 @@ export function MembershipCard({ membership }: { membership: MembershipOverview 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <View accessible style={{ gap: 4 }}>
-      <Text variant="caption" color="mist" style={{ fontSize: 11 }}>
+      <Text variant="caption" color="mist" style={{ fontSize: 12 }}>
         {label}
       </Text>
-      <Text variant="row" color="white" style={{ fontFamily: fonts.bold, fontSize: 16 }}>
+      <Text variant="row" color="white" style={{ fontFamily: fonts.semiBold, fontSize: 16 }}>
         {value}
       </Text>
     </View>

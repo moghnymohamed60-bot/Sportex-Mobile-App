@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
-import { colors, fonts, radius, touchTarget } from './tokens';
+import { colors, gutter, radius, shadows, space, touchTarget } from './tokens';
 
 interface Action {
   label: string;
@@ -28,7 +28,7 @@ export function SuccessScreen(props: SuccessScreenProps) {
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom + 8, 42) },
+        { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom + space.sm, space.xxxl) },
       ]}
     >
       <View style={styles.top}>
@@ -42,7 +42,7 @@ export function SuccessScreen(props: SuccessScreenProps) {
       </View>
       <View style={styles.message}>
         <View style={styles.icon}>
-          <Icon name="check" color={colors.white} />
+          <Icon name="check" size={32} color={colors.navy} />
         </View>
         <Text variant="title" accessibilityRole="header" style={styles.center}>
           {title}
@@ -55,18 +55,12 @@ export function SuccessScreen(props: SuccessScreenProps) {
       </View>
       {card ? (
         <View style={styles.card}>
-          <Text variant="cardTitle" style={{ fontFamily: fonts.bold }}>
-            {card.title}
-          </Text>
-          {card.details ? (
-            <Text color="steel" style={{ fontSize: 13, lineHeight: 19.5 }}>
-              {card.details}
-            </Text>
-          ) : null}
+          <Text variant="cardTitle">{card.title}</Text>
+          {card.details ? <Text color="steel">{card.details}</Text> : null}
         </View>
       ) : null}
       <View style={styles.spacer} />
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: space.md }}>
         <Button title={primary.label} onPress={primary.onPress} />
         {secondary ? (
           <Button
@@ -81,27 +75,27 @@ export function SuccessScreen(props: SuccessScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingHorizontal: 30 },
+  content: { flexGrow: 1, paddingHorizontal: gutter },
   top: { height: touchTarget, alignItems: 'flex-end' },
   done: { minWidth: 64, height: touchTarget, alignItems: 'flex-end', justifyContent: 'center' },
-  message: { alignItems: 'center', gap: 12, paddingTop: 40, paddingBottom: 28 },
+  message: { alignItems: 'center', gap: space.md, paddingTop: 40, paddingBottom: space.xxl },
   icon: {
     width: 80,
     height: 80,
     borderRadius: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.blue,
+    backgroundColor: colors.lime,
   },
   center: { textAlign: 'center' },
   card: {
-    gap: 6,
-    paddingHorizontal: 20,
-    paddingVertical: 18,
+    gap: space.xs,
+    padding: space.lg,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.border,
+    boxShadow: shadows.card,
     backgroundColor: colors.white,
   },
-  spacer: { flexGrow: 1, minHeight: 24 },
+  spacer: { flexGrow: 1, minHeight: space.xxl },
 });

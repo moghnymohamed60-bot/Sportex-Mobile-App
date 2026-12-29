@@ -12,7 +12,7 @@ import { checkoutPage } from '../../../../src/lib/checkout-page';
 import { useClubTime } from '../../../../src/lib/club-time';
 import { errorMessage } from '../../../../src/lib/error-message';
 import { queries } from '../../../../src/lib/queries';
-import { money } from '../../../../src/lib/text';
+import { money } from '../../../../src/lib/format';
 import { tripDays, TripSummary } from '../../../../src/member/trips';
 import type { PayMethod } from '../../../../src/ui/MethodPicker';
 import { QueryView, Screen } from '../../../../src/ui/Screen';
@@ -111,7 +111,6 @@ function Book({ trip, family }: { trip: TripDetails; family: Person[] }) {
           ) : null}
           <Button
             title={t('tripBook.confirm', { price: money(trip.pricePiastres * chosen.length, t) })}
-            size="bar"
             disabled={chosen.length === 0 || chosen.length > limit}
             loading={book.isPending}
             onPress={() => book.mutate()}
@@ -220,7 +219,6 @@ function AddGuest(props: {
       <View style={styles.guest}>
         <View style={{ flex: 1 }}>
           <TextField
-            roomy
             label={t('tripBook.field')}
             placeholder={t('tripBook.placeholder')}
             value={number}
@@ -239,7 +237,6 @@ function AddGuest(props: {
         </View>
         <Button
           title={t('tripBook.verify')}
-          size="card"
           style={styles.verify}
           disabled={!number.trim()}
           loading={find.isPending}

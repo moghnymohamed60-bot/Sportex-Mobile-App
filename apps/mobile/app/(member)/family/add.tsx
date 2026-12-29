@@ -54,7 +54,7 @@ export default function AddFamily() {
   return (
     <Screen title={t('family.addTitle')}>
       <Card style={{ gap: 12 }}>
-        <Text variant="sheetTitle" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {t('family.verifyTitle')}
         </Text>
         <Controller
@@ -62,7 +62,6 @@ export default function AddFamily() {
           name="number"
           render={({ field, fieldState }) => (
             <TextField
-              roomy
               label={t('family.number')}
               placeholder={t('family.numberPlaceholder')}
               value={field.value}
@@ -140,7 +139,6 @@ export default function AddFamily() {
         {found ? (
           <Button
             title={t('family.addConfirm')}
-            size="card"
             loading={add.isPending}
             onPress={() => {
               if (relation) add.mutate({ ...getValues(), relation });
@@ -150,7 +148,6 @@ export default function AddFamily() {
         ) : (
           <Button
             title={t('family.verify')}
-            size="card"
             loading={verify.isPending}
             onPress={() => void handleSubmit((values) => verify.mutate(values))()}
           />

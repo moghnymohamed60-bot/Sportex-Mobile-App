@@ -1,13 +1,15 @@
 import type { Trip } from '@sportex/shared';
-import { Badge, MessageState, Text, colors, fonts, radius, shadows } from '@sportex/ui';
+import { Badge, MessageState, PhotoCard, Text, space } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useClubTime } from '../../../src/lib/club-time';
+import { photoOf } from '../../../src/lib/photo';
 import { queries } from '../../../src/lib/queries';
-import { dots, money } from '../../../src/lib/text';
-import { seatsText, tripDays, tripLength, TripPhoto } from '../../../src/member/trips';
+import { money } from '../../../src/lib/format';
+import { dots } from '../../../src/lib/text';
+import { seatsText, tripDays, tripLength } from '../../../src/member/trips';
 import { QueryView, Screen } from '../../../src/ui/Screen';
 
 export default function Trips() {
@@ -16,7 +18,7 @@ export default function Trips() {
   const trips = useQuery(queries.trips);
   return (
     <Screen title={t('trips.title')} onRefresh={trips.refetch}>
-      <QueryView query={trips}>
+      <QueryView query={trips} shape="photos">
         {({ items }) => {
           if (!items.length) {
             return (
@@ -25,7 +27,7 @@ export default function Trips() {
           }
           const months = [...new Set(items.map((trip) => club.dayOf(trip.startsAt).slice(0, 7)))];
           return (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: space.lg }}>
               <Text color="steel">
                 {months.length === 1
                   ? t('trips.month', { month: club.month(`${months[0]}-01`, 'long') })
@@ -49,9 +51,9 @@ function TripCard({ trip }: { trip: Trip }) {
   const price = money(trip.pricePiastres, t);
   const seats = seatsText(trip.seatsLeft, t);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[
+    <PhotoCard
+      photo={photoOf(trip)}
+      label={[
         trip.title,
         when,
         `${price} ${t('trips.person')}`,
@@ -61,20 +63,14 @@ function TripCard({ trip }: { trip: Trip }) {
         .filter(Boolean)
         .join(', ')}
       onPress={() => router.push({ pathname: '/trips/[tripId]', params: { tripId: trip.id } })}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
     >
-      <TripPhoto url={trip.photoUrl} height={133} />
-      <Text variant="cardTitle" style={{ fontSize: 16 }}>
-        {trip.title}
-      </Text>
+      <Text variant="cardTitle">{trip.title}</Text>
       <Text variant="caption" color="steel">
         {when}
       </Text>
       <View style={styles.row}>
-        <View>
-          <Text variant="cardTitle" color="ink" style={{ fontFamily: fonts.semiBold }}>
-            {price}
-          </Text>
+        <View style={{ flex: 1 }}>
+          <Text variant="cardTitle">{price}</Text>
           <Text variant="caption" color="steel">
             {t('trips.person')}
           </Text>
@@ -82,19 +78,16 @@ function TripCard({ trip }: { trip: Trip }) {
         <Badge label={seats} tone={trip.seatsLeft ? 'success' : 'danger'} />
         {trip.going ? <Badge label={t('trips.going')} /> : null}
       </View>
-    </Pressable>
+    </PhotoCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: 8,
-    padding: 13,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-    boxShadow: shadows.card,
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: space.sm,
+    paddingTop: space.sm,
   },
-  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16 },
 });

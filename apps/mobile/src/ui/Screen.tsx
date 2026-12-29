@@ -1,5 +1,15 @@
 import { ApiError } from '@sportex/shared';
-import { Header, LoadingState, MessageState, Text, colors, gutter } from '@sportex/ui';
+import {
+  Header,
+  LoadingState,
+  MessageState,
+  Text,
+  colors,
+  gutter,
+  radius,
+  space,
+  type SkeletonShape,
+} from '@sportex/ui';
 import { router } from 'expo-router';
 import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,8 +52,8 @@ export function Screen({
     <Scroller
       ref={scroller}
       onRefresh={onRefresh}
-      top={insets.top + 4}
-      bottom={(footer ? 0 : insets.bottom) + 32}
+      top={insets.top + space.sm}
+      bottom={(footer ? 0 : insets.bottom) + space.xxxl}
     >
       <Header
         title={title}
@@ -108,9 +118,12 @@ interface Query<T> {
 /** The loading, error and offline states of a screen, and its content once there is data. */
 export function QueryView<T>({
   query: { data, error, refetch },
+  shape,
   children,
 }: {
   query: Query<T>;
+  /** What the content looks like, for the grey shapes while it loads. */
+  shape?: SkeletonShape;
   children: (data: T) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -128,7 +141,7 @@ export function QueryView<T>({
       </>
     );
   }
-  if (!error) return <LoadingState label={t('common.loading')} />;
+  if (!error) return <LoadingState label={t('common.loading')} shape={shape} />;
   const code = error instanceof ApiError ? error.code : 'INTERNAL';
   const text =
     code === 'OFFLINE'
@@ -150,11 +163,11 @@ export function QueryView<T>({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.bg },
-  content: { flexGrow: 1, paddingHorizontal: gutter, gap: 24 },
+  content: { flexGrow: 1, paddingHorizontal: gutter, gap: space.lg },
   stale: {
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: radius.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
     backgroundColor: colors.amberTint,
   },
 });

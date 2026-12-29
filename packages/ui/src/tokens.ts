@@ -1,6 +1,7 @@
 export const colors = {
   navy: '#10182D',
   blue: '#176BFF',
+  /** Blue text, and a pressed blue button. */
   ink: '#1257D6',
   lime: '#B7F34A',
   bg: '#F4F7F8',
@@ -10,6 +11,9 @@ export const colors = {
   limeDark: '#3F5F00',
   red: '#B42318',
   redTint: '#FDECEA',
+  /** Pressed red button, and a pressed soft red one. */
+  redDark: '#8E1B12',
+  redSoft: '#FAD9D5',
   border: '#DDE4EA',
   white: '#FFFFFF',
   amber: '#6B4500',
@@ -33,23 +37,28 @@ export const colors = {
 } as const;
 
 export const fonts = {
+  regular: 'Cairo_400Regular',
   medium: 'Cairo_500Medium',
   semiBold: 'Cairo_600SemiBold',
-  bold: 'Cairo_700Bold',
   wordmark: 'SpaceGrotesk_700Bold',
   tagline: 'SpaceGrotesk_500Medium',
 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 16, xl: 20, sheet: 24, pill: 22 } as const;
+/** `md` is for buttons, fields and photos in a card, `lg` for cards. */
+export const radius = { sm: 8, md: 12, lg: 16, sheet: 24, pill: 22 } as const;
+
+/** Every gap and padding is one of these, on a 4 point grid. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
 /** Space between the screen edge and its content. */
-export const gutter = 24;
+export const gutter = space.xl;
 
 export const touchTarget = 44;
 
 export const shadows = {
   card: '0px 2px 8px rgba(16, 24, 45, 0.05)',
-  bar: '0px 3px 6px rgba(16, 24, 45, 0.06)',
-  sheet: '0px -4px 12px rgba(0, 0, 0, 0.12)',
-  panel: '0px 6px 20px rgba(15, 23, 46, 0.06)',
+  sheet: '0px -4px 12px rgba(16, 24, 45, 0.12)',
 } as const;
+
+/** One duration for screens, toasts and fades. Nothing in the app loops. */
+export const motion = { duration: 220 } as const;

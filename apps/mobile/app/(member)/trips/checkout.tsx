@@ -11,7 +11,7 @@ import { checkoutPage } from '../../../src/lib/checkout-page';
 import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
 import { queries } from '../../../src/lib/queries';
-import { money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
 import { tripDays, TripSummary } from '../../../src/member/trips';
 import type { PayMethod } from '../../../src/ui/MethodPicker';
 import { PaymentFailed } from '../../../src/ui/PaymentFailed';
@@ -117,7 +117,6 @@ function Held({ booking }: { booking: TripBooking }) {
                 ? t('checkout.again')
                 : t('tripBook.confirm', { price: money(booking.totalPiastres, t) })
             }
-            size="bar"
             loading={busy}
             onPress={() => pay.mutate()}
           />

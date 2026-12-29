@@ -56,7 +56,6 @@ export default function Status() {
             <View style={styles.actions}>
               <Button
                 title={t('register.toServices')}
-                size="card"
                 style={styles.action}
                 onPress={() => router.dismissTo('/services')}
               />
@@ -64,7 +63,6 @@ export default function Status() {
                 <Button
                   title={t('register.again')}
                   variant="secondary"
-                  size="card"
                   style={styles.action}
                   onPress={() =>
                     router.push({ pathname: '/register/[sport]', params: { sport: sport.id } })
@@ -74,7 +72,6 @@ export default function Status() {
                 <Button
                   title={t('register.notifications')}
                   variant="secondary"
-                  size="card"
                   style={styles.action}
                   onPress={() => router.push('/notifications')}
                 />
@@ -88,7 +85,7 @@ export default function Status() {
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 15, lineHeight: 23 },
+  text: { fontSize: 14, lineHeight: 23 },
   box: {
     gap: 12,
     padding: 14,

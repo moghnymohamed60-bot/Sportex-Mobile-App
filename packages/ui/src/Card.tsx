@@ -1,35 +1,31 @@
 import { Children, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 import { Text } from './Text';
-import { colors, radius, shadows } from './tokens';
+import { colors, radius, shadows, space } from './tokens';
 
+/** The one card of the app. */
 export function Card({ style, ...rest }: ViewProps) {
   return <View {...rest} style={[styles.card, style]} />;
 }
 
-/** The larger, flat card of the member screens. */
-export function Panel({ style, ...rest }: ViewProps) {
-  return <View {...rest} style={[styles.panel, style]} />;
-}
-
-/** Rows in one panel, with a line between them. */
+/** Rows in one card, with a line between them. */
 export function ListPanel({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children);
   return (
-    <Panel style={styles.list}>
+    <Card style={styles.list}>
       {rows.map((row, index) => (
         <View key={index} style={index > 0 && styles.line}>
           {row}
         </View>
       ))}
-    </Panel>
+    </Card>
   );
 }
 
 export function StatTile({ value, label }: { value: string; label: string }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.stat}>
-      <Text variant="sheetTitle">{value}</Text>
+      <Text variant="title">{value}</Text>
       <Text variant="caption" color="steel">
         {label}
       </Text>
@@ -43,23 +39,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: 13,
+    padding: space.lg,
     boxShadow: shadows.card,
   },
-  panel: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radius.xl,
-    padding: 20,
-  },
-  list: { paddingHorizontal: 16, paddingVertical: 4 },
-  line: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  list: { paddingVertical: space.xs },
+  line: { borderTopWidth: 1, borderTopColor: colors.border },
   stat: {
     flex: 1,
     backgroundColor: colors.bg,
     borderRadius: radius.md,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    padding: space.md,
   },
 });

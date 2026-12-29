@@ -1,15 +1,5 @@
 import { addDays, mainMemberAge, type MembershipOverview } from '@sportex/shared';
-import {
-  Button,
-  Icon,
-  IconTile,
-  ListPanel,
-  ListRow,
-  Panel,
-  Text,
-  colors,
-  fonts,
-} from '@sportex/ui';
+import { Button, Icon, IconTile, ListPanel, ListRow, Card, Text, colors, fonts } from '@sportex/ui';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +7,8 @@ import { StyleSheet, View } from 'react-native';
 import { useClubTime } from '../../../src/lib/club-time';
 import { longDate } from '../../../src/lib/dates';
 import { queries } from '../../../src/lib/queries';
-import { dots, firstName, joinNames, money } from '../../../src/lib/text';
+import { money } from '../../../src/lib/format';
+import { dots, firstName, joinNames } from '../../../src/lib/text';
 import { MembershipCard } from '../../../src/member/MembershipCard';
 import { QueryView, Screen } from '../../../src/ui/Screen';
 
@@ -60,14 +51,14 @@ function Content({ data }: { data: MembershipOverview }) {
         {linkedTo ? (
           <View style={styles.linked}>
             <Icon name="users" size={18} color={colors.steel} />
-            <Text variant="caption" color="steel" style={{ flex: 1, fontSize: 13 }}>
+            <Text variant="caption" color="steel" style={{ flex: 1, fontSize: 14 }}>
               {t('membership.linked', { name: linkedTo.fullName, memberNo: linkedTo.memberNo })}
             </Text>
           </View>
         ) : null}
       </View>
       {owed ? (
-        <Panel style={{ gap: 12, backgroundColor: colors.amberTint }}>
+        <Card style={{ gap: 12, backgroundColor: colors.amberTint }}>
           <View style={{ gap: 4 }}>
             <Text variant="row" color="amber">
               {t('membership.owed', { price: money(owed.amountPiastres, t) })}
@@ -79,7 +70,6 @@ function Content({ data }: { data: MembershipOverview }) {
           <Button
             title={t('membership.payNow')}
             variant="secondary"
-            size="card"
             onPress={() =>
               router.push({
                 pathname: '/membership/checkout',
@@ -87,7 +77,7 @@ function Content({ data }: { data: MembershipOverview }) {
               })
             }
           />
-        </Panel>
+        </Card>
       ) : null}
       <Period data={data} />
       <ListPanel>
@@ -112,14 +102,14 @@ function Content({ data }: { data: MembershipOverview }) {
         />
         {data.type === 'AFFILIATE' ? (
           <ListRow
-            leading={<IconTile name="star" tone={data.canSwitch ? 'lime' : 'grey'} />}
+            leading={<IconTile name="star" />}
             title={t('membership.switch')}
             subtitle={switchText}
             onPress={() => router.push('/membership/switch')}
           />
         ) : null}
       </ListPanel>
-      <Panel style={{ gap: 14 }}>
+      <Card style={{ gap: 14 }}>
         <Text variant="cardTitle" accessibilityRole="header">
           {t('membership.details')}
         </Text>
@@ -141,7 +131,7 @@ function Content({ data }: { data: MembershipOverview }) {
             </Text>
           </View>
         ))}
-      </Panel>
+      </Card>
     </>
   );
 }
@@ -150,18 +140,14 @@ function Period({ data: { period, today } }: { data: MembershipOverview }) {
   const { t } = useTranslation();
   const club = useClubTime();
   const renew = (
-    <Button
-      title={t('membership.renew')}
-      size="card"
-      onPress={() => router.push('/membership/renew')}
-    />
+    <Button title={t('membership.renew')} onPress={() => router.push('/membership/renew')} />
   );
   if (!period) {
     return (
-      <Panel style={{ gap: 14 }}>
+      <Card style={{ gap: 14 }}>
         <Text>{t('membership.noPeriod')}</Text>
         {renew}
-      </Panel>
+      </Card>
     );
   }
   const left = daysBetween(today, period.endsOn);
@@ -169,13 +155,13 @@ function Period({ data: { period, today } }: { data: MembershipOverview }) {
   const passed = Math.min(1, Math.max(0, 1 - left / length));
   const ended = left < 0;
   return (
-    <Panel style={{ gap: 12 }}>
+    <Card style={{ gap: 12 }}>
       <View style={[styles.row, { alignItems: 'flex-end' }]}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="caption" color="steel">
             {t(ended ? 'membership.last' : 'membership.period')}
           </Text>
-          <Text variant="row" style={{ fontFamily: fonts.bold }}>
+          <Text variant="row" style={{ fontFamily: fonts.semiBold }}>
             {club.date(period.startsOn)} – {club.date(period.endsOn)}
           </Text>
         </View>
@@ -209,7 +195,7 @@ function Period({ data: { period, today } }: { data: MembershipOverview }) {
           {t('membership.early')}
         </Text>
       )}
-    </Panel>
+    </Card>
   );
 }
 
