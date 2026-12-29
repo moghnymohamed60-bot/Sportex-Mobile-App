@@ -1,4 +1,3 @@
-import { createHmac, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   ageOn,
@@ -10,15 +9,9 @@ import {
 } from '@sportex/shared';
 import { hash } from 'argon2';
 import { ApiException } from '../common/api-exception.js';
-import type { Config } from '../config.js';
-import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CONFIG } from '../tokens.js';
+import { OtpService } from './otp.service.js';
 
-const MINUTE = 60_000;
-const CODE_TTL = 10 * MINUTE;
-const MAX_ATTEMPTS = 5;
-const MAX_CODES_PER_HOUR = 5;
 const ADULT = 18;
 
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
@@ -30,8 +23,7 @@ export class SignupService {
 
   constructor(
     @Inject(PrismaService) prisma: PrismaService,
-    @Inject(EmailService) private readonly email: EmailService,
-    @Inject(CONFIG) private readonly config: Config,
+    @Inject(OtpService) private readonly otp: OtpService,
   ) {
     this.db = prisma.unscoped;
   }
@@ -71,78 +63,32 @@ export class SignupService {
     if (member.userId || (await this.db.user.findUnique({ where: { email } }))) {
       throw this.emailTaken();
     }
-    const now = Date.now();
-    const recent = await this.db.otpCode.count({
-      where: {
-        memberId: member.id,
+    const signupId = await this.otp.send(
+      { memberId: member.id },
+      {
         purpose: 'SIGNUP',
-        createdAt: { gt: new Date(now - 60 * MINUTE) },
-      },
-    });
-    if (recent >= MAX_CODES_PER_HOUR) {
-      throw new ApiException('RATE_LIMITED', 'Too many codes requested. Try again in an hour.');
-    }
-
-    const code = String(randomInt(1_000_000)).padStart(6, '0');
-    // Only the newest code works.
-    await this.db.otpCode.updateMany({
-      where: { memberId: member.id, purpose: 'SIGNUP', consumedAt: null },
-      data: { consumedAt: new Date(now) },
-    });
-    const otp = await this.db.otpCode.create({
-      data: {
         clubId: member.clubId,
-        memberId: member.id,
-        purpose: 'SIGNUP',
         email,
-        codeHash: this.hashCode(code),
-        expiresAt: new Date(now + CODE_TTL),
+        text: (code) => `Your Sportex sign-up code is ${code}.`,
       },
-    });
-    await this.email.send({
-      to: email,
-      subject: `${code} is your Sportex code`,
-      text: [
-        `Your Sportex sign-up code is ${code}. It expires in 10 minutes.`,
-        'Do not share it with anyone. If you did not ask for this, ignore this email.',
-      ].join('\n\n'),
-    });
-    return { signupId: otp.id };
+    );
+    return { signupId };
   }
 
   async complete({ signupId, code, password }: CompleteSignupInput) {
-    const now = new Date();
-    const open = {
-      id: signupId,
-      purpose: 'SIGNUP',
-      consumedAt: null,
-      expiresAt: { gt: now },
-    } as const;
-    // The attempt is counted before the check, so parallel guesses cannot pass the limit.
-    const { count } = await this.db.otpCode.updateMany({
-      where: { ...open, attempts: { lt: MAX_ATTEMPTS } },
-      data: { attempts: { increment: 1 } },
-    });
-    if (count === 0) throw this.expired();
-    const matches = await this.db.otpCode.findFirst({
-      where: { ...open, codeHash: this.hashCode(code) },
-      include: { member: true },
-    });
-    if (!matches)
-      throw new ApiException('CODE_INVALID', 'That code is not right. Check it and try again.');
-
-    const { member, email } = matches;
+    const otp = await this.otp.check(signupId, 'SIGNUP', code);
+    const { email, clubId } = otp;
+    const memberId = otp.memberId as string;
     const passwordHash = await hash(password);
     try {
       await this.db.$transaction(async (tx) => {
-        const used = await tx.otpCode.updateMany({ where: open, data: { consumedAt: now } });
-        if (used.count === 0 || !member) throw this.expired();
+        await this.otp.consume(otp.id, tx);
         const user = await tx.user.create({
-          data: { clubId: member.clubId, email, passwordHash, role: 'MEMBER', status: 'ACTIVE' },
+          data: { clubId, email, passwordHash, role: 'MEMBER', status: 'ACTIVE' },
         });
         // The record may have changed since the code was sent.
         const linked = await tx.member.updateMany({
-          where: { id: member.id, clubId: member.clubId, userId: null, email, deletedAt: null },
+          where: { id: memberId, clubId, userId: null, email, deletedAt: null },
           data: { userId: user.id },
         });
         if (linked.count === 0) throw this.emailTaken();
@@ -180,17 +126,8 @@ export class SignupService {
     return { member, age };
   }
 
-  /** Keyed, because a plain hash of six digits is quick to reverse. */
-  private hashCode(code: string) {
-    return createHmac('sha256', this.config.JWT_SECRET).update(`signup:${code}`).digest('hex');
-  }
-
   private emailTaken() {
     const message = 'Email is already registered. Log in or use another email.';
     return new ApiException('EMAIL_TAKEN', message, { email: message });
-  }
-
-  private expired() {
-    return new ApiException('CODE_EXPIRED', 'This code no longer works. Request a new one.');
   }
 }

@@ -189,3 +189,9 @@ it('counts age in full years', () => {
   expect(ageOn('2026-03-14', '2010-03-14')).toBe(16);
   expect(todayIn('Africa/Cairo', new Date('2026-12-28T22:30:00Z'))).toBe('2026-12-29');
 });
+
+it('leaves the demo member for sign-up without a login', async () => {
+  const laila = await prisma.member.findFirstOrThrow({ where: { membershipNo: '204540' } });
+  expect(laila).toMatchObject({ email: 'laila.mostafa@example.com', userId: null });
+  expect(await prisma.user.count({ where: { email: 'laila.mostafa@example.com' } })).toBe(0);
+});

@@ -279,19 +279,23 @@ model Club {
 
 /// A login. Email is unique across all clubs, so login never has to ask for the club.
 model User {
-  id            String     @id @default(uuid(7)) @db.Char(36)
-  clubId        String     @map("club_id") @db.Char(36)
-  email         String     @unique
-  passwordHash  String     @map("password_hash")
-  role          UserRole
-  status        UserStatus @default(PENDING)
-  failedLogins  Int        @default(0) @map("failed_logins")
-  lockedUntil   DateTime?  @map("locked_until")
-  lastLoginAt   DateTime?  @map("last_login_at")
-  deletionDueAt DateTime?  @map("deletion_due_at") // anonymised after this date
-  createdAt     DateTime   @default(now()) @map("created_at")
-  updatedAt     DateTime   @updatedAt @map("updated_at")
-  deletedAt     DateTime?  @map("deleted_at")
+  id             String     @id @default(uuid(7)) @db.Char(36)
+  clubId         String     @map("club_id") @db.Char(36)
+  email          String     @unique
+  passwordHash   String     @map("password_hash")
+  role           UserRole
+  status         UserStatus @default(PENDING)
+  failedLogins   Int        @default(0) @map("failed_logins")
+  lockedUntil    DateTime?  @map("locked_until")
+  lastLoginAt    DateTime?  @map("last_login_at")
+  deletionDueAt  DateTime?  @map("deletion_due_at") // anonymised after this date
+  twoStep        Boolean    @default(false) @map("two_step") // asks for an emailed code at login
+  notifyTraining Boolean    @default(true) @map("notify_training")
+  notifyNews     Boolean    @default(true) @map("notify_news")
+  notifyPayments Boolean    @default(true) @map("notify_payments")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  deletedAt      DateTime?  @map("deleted_at")
 
   club                     Club                      @relation(fields: [clubId], references: [id], onDelete: Restrict)
   member                   Member?
@@ -311,6 +315,7 @@ model User {
   auditLogs                AuditLog[]
 
   @@index([clubId])
+  @@index([deletionDueAt])
   @@map("users")
 }
 
@@ -1279,6 +1284,7 @@ model Announcement {
   clubId      String    @map("club_id") @db.Char(36)
   authorId    String    @map("author_id") @db.Char(36)
   title       String
+  tag         String?   @db.VarChar(30) // short label on the Home carousel, such as the sport
   body        String    @db.Text
   eventAt     DateTime? @map("event_at")
   eventPlace  String?   @map("event_place")

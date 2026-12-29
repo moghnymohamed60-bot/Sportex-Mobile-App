@@ -16,6 +16,13 @@ jobs:
           MYSQL_ROOT_PASSWORD: root
         ports: ['3306:3306']
         options: --health-cmd "mysqladmin ping -h127.0.0.1 -uroot -proot" --health-interval 5s --health-retries 20
+      storage:
+        image: rustfs/rustfs:1.1.0
+        env:
+          RUSTFS_ACCESS_KEY: sportex
+          RUSTFS_SECRET_KEY: sportex-secret
+        ports: ['9000:9000']
+        options: --health-cmd "curl -fs http://127.0.0.1:9000/health" --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

@@ -45,9 +45,20 @@ export const sessionUserSchema = z.object({
 });
 export const tokensSchema = z.object({ accessToken: z.string(), refreshToken: z.string() });
 export const loginResponseSchema = tokensSchema.extend({ user: sessionUserSchema });
+/** With two-step verification on, the password only leads to a code sent by email. */
+export const loginResultSchema = z.union([
+  loginResponseSchema,
+  z.object({ loginId: z.string(), email: z.string() }),
+]);
+export const loginCodeSchema = z.object({
+  loginId: z.uuid(),
+  code: z.string().regex(/^\d{6}$/),
+});
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type SessionUser = z.infer<typeof sessionUserSchema>;
 export type Tokens = z.infer<typeof tokensSchema>;
+export type LoginResult = z.infer<typeof loginResultSchema>;
+export type LoginCodeInput = z.infer<typeof loginCodeSchema>;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;

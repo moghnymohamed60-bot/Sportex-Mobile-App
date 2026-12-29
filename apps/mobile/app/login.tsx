@@ -9,6 +9,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { usePendingLogin } from '../src/auth/pending-login';
 import { api, useSession } from '../src/auth/session';
 import { errorMessage } from '../src/lib/error-message';
 
@@ -37,9 +38,18 @@ export default function Login() {
   });
   const login = useMutation({
     mutationFn: api.auth.login,
-    onSuccess: (result) => setTimeout(() => void signIn(result), RECOGNISED_MS),
+    onSuccess: (result, input) => {
+      if ('user' in result) {
+        setTimeout(() => void signIn(result), RECOGNISED_MS);
+        return;
+      }
+      usePendingLogin.setState({ pending: { ...input, loginId: result.loginId } });
+      login.reset();
+      router.push('/login-code');
+    },
   });
-  const accountType = useAccountType(login.data?.user);
+  const recognised = login.data && 'user' in login.data ? login.data.user : undefined;
+  const accountType = useAccountType(recognised);
   const refused =
     login.error instanceof ApiError &&
     ['AUTH_INVALID', 'ACCOUNT_LOCKED'].includes(login.error.code);

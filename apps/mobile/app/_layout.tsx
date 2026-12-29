@@ -58,6 +58,7 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ animation: 'none' }} />
             <Stack.Protected guard={status === 'out'} redirectTo={landing}>
               <Stack.Screen name="login" options={{ animation: 'fade' }} />
+              <Stack.Screen name="login-code" />
               <Stack.Screen name="forgot-password" />
               <Stack.Screen name="reset-requested" />
               <Stack.Screen name="signup" />

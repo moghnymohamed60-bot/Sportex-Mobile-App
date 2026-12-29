@@ -1,13 +1,32 @@
 import type { z } from 'zod';
 import {
   loginResponseSchema,
+  loginResultSchema,
   sessionUserSchema,
   tokensSchema,
+  type LoginCodeInput,
   type LoginInput,
   type ResetPasswordInput,
   type Tokens,
 } from './auth.js';
 import { apiErrorSchema, type ErrorCode } from './errors.js';
+import {
+  announcementPageSchema,
+  announcementSchema,
+  clubContactSchema,
+  dashboardSchema,
+  homeSchema,
+  notificationPageSchema,
+  profileSchema,
+  scheduleSchema,
+  servicesSchema,
+  settingsSchema,
+  standingsSchema,
+  uploadTargetSchema,
+  type ChangePasswordInput,
+  type PhotoType,
+  type UpdateSettingsInput,
+} from './member.js';
 import {
   clubListSchema,
   signupMemberSchema,
@@ -106,12 +125,7 @@ export function createApiClient({
     return refreshing;
   }
 
-  async function request<T>(
-    method: string,
-    path: string,
-    schema: z.ZodType<T>,
-    body?: unknown,
-  ): Promise<T> {
+  async function authorised(method: string, path: string, body?: unknown) {
     const used = tokens.get()?.accessToken;
     let response = await raw(method, path, body, used);
     if (response.status === 401 && used) {
@@ -120,8 +134,28 @@ export function createApiClient({
       const next = current && current.accessToken !== used ? current : await refresh();
       if (next) response = await raw(method, path, body, next.accessToken);
     }
-    return read(response, schema);
+    return response;
   }
+
+  async function request<T>(
+    method: string,
+    path: string,
+    schema: z.ZodType<T>,
+    body?: unknown,
+  ): Promise<T> {
+    return read(await authorised(method, path, body), schema);
+  }
+
+  /** For calls that answer with no body. */
+  async function command(method: string, path: string, body?: unknown): Promise<void> {
+    const response = await authorised(method, path, body);
+    if (!response.ok) read(response, sessionUserSchema);
+  }
+
+  const query = (params: Record<string, string | undefined>) => {
+    const entries = Object.entries(params).filter((entry): entry is [string, string] => !!entry[1]);
+    return entries.length ? `?${new URLSearchParams(entries).toString()}` : '';
+  };
 
   async function send204(path: string, body: unknown) {
     const response = await raw('POST', path, body);
@@ -132,12 +166,46 @@ export function createApiClient({
     request,
     auth: {
       login: async (input: LoginInput) =>
-        read(await raw('POST', '/auth/login', input), loginResponseSchema),
+        read(await raw('POST', '/auth/login', input), loginResultSchema),
+      loginCode: async (input: LoginCodeInput) =>
+        read(await raw('POST', '/auth/login/code', input), loginResponseSchema),
+      changePassword: (input: ChangePasswordInput) =>
+        request('POST', '/auth/change-password', tokensSchema, input),
       logout: (refreshToken: string) => send204('/auth/logout', { refreshToken }),
       forgotPassword: (email: string) => send204('/auth/forgot-password', { email }),
       resetPassword: (input: ResetPasswordInput) => send204('/auth/reset-password', input),
       me: () => request('GET', '/auth/me', sessionUserSchema),
     },
+    member: {
+      home: () => request('GET', '/home', homeSchema),
+      services: () => request('GET', '/services', servicesSchema),
+      schedule: (day?: string) => request('GET', `/schedule${query({ day })}`, scheduleSchema),
+      dashboard: (team?: string) => request('GET', `/dashboard${query({ team })}`, dashboardSchema),
+      standings: (team?: string) => request('GET', `/standings${query({ team })}`, standingsSchema),
+      profile: () => request('GET', '/members/me', profileSchema),
+      photoUpload: (contentType: PhotoType) =>
+        request('POST', '/members/me/photo-upload', uploadTargetSchema, { contentType }),
+      setPhoto: (key: string) => command('PUT', '/members/me/photo', { key }),
+      removePhoto: () => command('DELETE', '/members/me/photo'),
+      deleteAccount: (password: string) => command('POST', '/members/me/delete', { password }),
+    },
+    news: {
+      list: (cursor?: string) =>
+        request('GET', `/announcements${query({ cursor })}`, announcementPageSchema),
+      get: (id: string) =>
+        request('GET', `/announcements/${encodeURIComponent(id)}`, announcementSchema),
+    },
+    notifications: {
+      list: (cursor?: string) =>
+        request('GET', `/notifications${query({ cursor })}`, notificationPageSchema),
+      read: (id: string) => command('POST', `/notifications/${encodeURIComponent(id)}/read`),
+      readAll: () => command('POST', '/notifications/read-all'),
+    },
+    settings: {
+      get: () => request('GET', '/settings', settingsSchema),
+      update: (input: UpdateSettingsInput) => request('PATCH', '/settings', settingsSchema, input),
+    },
+    club: () => request('GET', '/club', clubContactSchema),
     signup: {
       clubs: async () => read(await raw('GET', '/signup/clubs'), clubListSchema),
       verify: async (input: MembershipInput) =>

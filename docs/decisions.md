@@ -36,6 +36,14 @@
 - **Rate limits are counted in each API process.** Before running more than one, move them to shared storage.
 - **Phones keep tokens in SecureStore.** The browser build uses session storage and is for development only.
 
+## Member area
+
+- **`DEMO_NOW` moves the club's calendar only.** The seed describes one week. Security always uses the real clock.
+- **Deleting an account.** Login stops at once, and future bookings are cancelled. After 30 days the personal data is erased. Payment and medical records stay without a name, because clubs have to keep them.
+- **Two-step verification sends a code by email**, with the same limits as sign-up codes.
+- **Changing the password logs out every other device.**
+- **Photos and pictures are private files.** Phones get links that work for one hour. An uploaded photo is used only if it is a JPG, PNG or WebP of up to 5 MB.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.

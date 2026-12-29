@@ -1,9 +1,20 @@
+import { readFile } from 'node:fs/promises';
 import { loadConfig } from '../src/config.js';
 import { createPrismaClient } from '../src/prisma/client.js';
-import { seedDemo } from './seed/seed.js';
+import { S3StorageService } from '../src/storage/storage.service.js';
+import { stories } from './seed/data.js';
+import { seedDemo, storyImageKey } from './seed/seed.js';
 
 const config = loadConfig();
 if (config.NODE_ENV === 'production') throw new Error('The demo seed must not run in production.');
+
+const storage = new S3StorageService(config);
+await storage.createBucket();
+for (const { image } of stories) {
+  // The command runs in apps/api, also after the build moved this file to dist.
+  const file = await readFile(`prisma/seed/images/${image}.webp`);
+  await storage.put(storyImageKey(image), file, 'image/webp');
+}
 
 const prisma = createPrismaClient(config.DATABASE_URL);
 try {

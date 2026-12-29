@@ -77,7 +77,8 @@
     "submit": "Log in",
     "staff": "Club staff? Log in with your staff email",
     "copyright": "© 2026 Sportex",
-    "signUp": "Don’t have an account?  Sign up"
+    "signUp": "Don’t have an account?  Sign up",
+    "codeStep": "Two-step verification"
   },
   "reset": {
     "eyebrow": "Member access",
@@ -123,7 +124,9 @@
     "EMAIL_NOT_ON_RECORD": "This is not the email your club has on file. Ask the club to update it.",
     "GUARDIAN_CONSENT_REQUIRED": "A parent or guardian needs to give consent at the club before you can sign up.",
     "CODE_INVALID": "That code is not right. Check it and try again.",
-    "CODE_EXPIRED": "This code no longer works. Request a new one."
+    "CODE_EXPIRED": "This code no longer works. Request a new one.",
+    "PASSWORD_WRONG": "That password is not right. Please try again.",
+    "FILE_INVALID": "Use a JPG, PNG or WebP photo of up to 5 MB."
   },
   "signup": {
     "title": "Create your account",
@@ -147,15 +150,17 @@
     "age": "Age",
     "memberType": "Member type (automatic)",
     "create": "Create account",
-    "codeTitle": "Check your email",
     "codeStep": "Step 2 of 2  •  Confirm your email",
-    "codeBody": "Enter the 6-digit code we sent to {{email}}. It expires in 10 minutes.",
-    "codeRequired": "Enter the 6 digits from the email.",
     "confirm": "Confirm email",
-    "resend": "Send a new code",
-    "resent": "We sent a new code.",
     "doneTitle": "Account created",
     "doneBody": "You can now log in with your email and password",
     "toLogin": "Go to log in"
+  },
+  "code": {
+    "title": "Check your email",
+    "body": "Enter the 6-digit code we sent to {{email}}. It expires in 10 minutes.",
+    "required": "Enter the 6 digits from the email.",
+    "resend": "Send a new code",
+    "resent": "We sent a new code."
   }
 }
