@@ -136,6 +136,14 @@
 - **A password is changed through the reset email.** The console has no settings page.
 - **The demo club starts with three visitor requests for today**, so the gate can be tried at once.
 
+## Privacy and tests
+
+- **"Download my data" is an addition to Figma**, in the privacy policy. Law 151/2020 lets people ask for their data. The PDF has everything the club keeps about the member and their children under 18, so it asks for the password first. It is limited to 5 copies in 15 minutes and logged as a medical read.
+- **It leaves out recovery plans that the doctor has not sent yet.**
+- **Android does not back up the app's data**, because a backup could hold somebody's details outside the phone.
+- **The app runs in a browser with `docker compose up`** so that everything can be tried without a phone. Face ID, calendar sync and push messages need the phone app.
+- **The 10 workflows are tested in a browser**, because most need the app and the console at once. The Android tests cover what a browser can't show.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.
