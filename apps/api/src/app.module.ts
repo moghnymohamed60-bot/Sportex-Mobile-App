@@ -12,7 +12,10 @@ import { Clock } from './common/clock.js';
 import { BookingsController } from './bookings/bookings.controller.js';
 import { BookingsService } from './bookings/bookings.service.js';
 import { paymobConfig, type Config } from './config.js';
+import { ClamAvScanner, DemoScanner, FileScanner } from './documents/file-scanner.js';
 import { EmailService, SmtpEmailService } from './email/email.service.js';
+import { FamilyController } from './family/family.controller.js';
+import { FamilyService } from './family/family.service.js';
 import { HealthController } from './health/health.controller.js';
 import { AccountService } from './member/account.service.js';
 import { HomeService } from './member/home.service.js';
@@ -20,6 +23,12 @@ import { MemberContext } from './member/member-context.js';
 import { MemberController, NewsController } from './member/member.controller.js';
 import { NewsService } from './member/news.service.js';
 import { TrainingService } from './member/training.service.js';
+import {
+  MembershipAdminController,
+  MembershipController,
+} from './membership/membership.controller.js';
+import { MembershipService } from './membership/membership.service.js';
+import { SwitchService } from './membership/switch.service.js';
 import { NotifierService } from './notifications/notifier.service.js';
 import { PushTokenController } from './notifications/push-token.controller.js';
 import { ExpoPushService, PushService } from './notifications/push.service.js';
@@ -30,12 +39,16 @@ import { PaymentsController } from './payments/payments.controller.js';
 import { PaymentsService } from './payments/payments.service.js';
 import { PaymobProvider } from './payments/paymob.provider.js';
 import { PrismaService } from './prisma/prisma.service.js';
+import { RegistrationReviewController, SportsController } from './sports/sports.controller.js';
+import { SportsService } from './sports/sports.service.js';
 import { S3StorageService, StorageService } from './storage/storage.service.js';
 import { CONFIG } from './tokens.js';
 
 function membershipOf(context: ExecutionContext) {
   const { body } = context.switchToHttp().getRequest<{ body?: Record<string, unknown> }>();
-  return body?.membershipNo && `${body.clubId}:${String(body.membershipNo).trim()}`;
+  // `number` is what the family search calls it. That search is for people who are logged in.
+  const number = body?.membershipNo ?? body?.number;
+  return number && `${body?.clubId ?? 'family'}:${String(number).trim()}`;
 }
 
 @Module({})
@@ -74,6 +87,11 @@ export class AppModule {
         NewsController,
         PushTokenController,
         BookingsController,
+        SportsController,
+        RegistrationReviewController,
+        FamilyController,
+        MembershipController,
+        MembershipAdminController,
         // Before the payment routes, so that the demo page is found first.
         ...(paymob ? [] : [DemoPaymentController]),
         PaymentsController,
@@ -84,6 +102,11 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: EmailService, useClass: SmtpEmailService },
         { provide: StorageService, useFactory: () => new S3StorageService(config) },
+        {
+          provide: FileScanner,
+          useFactory: () =>
+            config.CLAMAV_URL ? new ClamAvScanner(config.CLAMAV_URL) : new DemoScanner(),
+        },
         { provide: PushService, useClass: ExpoPushService },
         {
           provide: PaymentProvider,
@@ -105,6 +128,10 @@ export class AppModule {
         NotifierService,
         PaymentsService,
         BookingsService,
+        SportsService,
+        FamilyService,
+        MembershipService,
+        SwitchService,
       ],
     };
   }

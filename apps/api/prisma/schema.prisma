@@ -237,6 +237,7 @@ model Club {
   otpCodes                 OtpCode[]
   membershipPlans          MembershipPlan[]
   memberships              Membership[]
+  renewals                 Renewal[]
   membershipSwitchRequests MembershipSwitchRequest[]
   documents                Document[]
   sports                   Sport[]
@@ -347,6 +348,7 @@ model Member {
   linkedFrom               FamilyLink[]              @relation("FamilyMember")
   otpCodes                 OtpCode[]
   memberships              Membership[]
+  renewals                 Renewal[]
   membershipSwitchRequests MembershipSwitchRequest[]
   documents                Document[]
   teamRegistrations        TeamRegistration[]
@@ -493,18 +495,40 @@ model Membership {
   startsOn  DateTime         @map("starts_on") @db.Date
   endsOn    DateTime         @map("ends_on") @db.Date
   status    MembershipStatus
+  renewalId String?          @map("renewal_id") @db.Char(36)
   createdAt DateTime         @default(now()) @map("created_at")
   updatedAt DateTime         @updatedAt @map("updated_at")
 
-  club     Club           @relation(fields: [clubId], references: [id], onDelete: Restrict)
-  member   Member         @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  plan     MembershipPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
-  payments Payment[]
+  club    Club           @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  member  Member         @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  plan    MembershipPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  renewal Renewal?       @relation(fields: [renewalId], references: [id], onDelete: Restrict)
 
   @@index([clubId])
   @@index([planId])
+  @@index([renewalId])
   @@index([memberId, status, endsOn])
   @@map("memberships")
+}
+
+/// One order for the memberships of one or more people. It counts once a payment succeeds.
+model Renewal {
+  id             String    @id @default(uuid(7)) @db.Char(36)
+  clubId         String    @map("club_id") @db.Char(36)
+  memberId       String    @map("member_id") @db.Char(36) // who pays
+  amountPiastres Int       @map("amount_piastres")
+  completedAt    DateTime? @map("completed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  club        Club         @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  member      Member       @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  memberships Membership[]
+  payments    Payment[]
+
+  @@index([clubId])
+  @@index([memberId])
+  @@map("renewals")
 }
 
 model MembershipSwitchRequest {
@@ -1252,7 +1276,7 @@ model Payment {
   clubId         String         @map("club_id") @db.Char(36)
   memberId       String         @map("member_id") @db.Char(36)
   bookingId      String?        @map("booking_id") @db.Char(36)
-  membershipId   String?        @map("membership_id") @db.Char(36)
+  renewalId      String?        @map("renewal_id") @db.Char(36)
   tripBookingId  String?        @map("trip_booking_id") @db.Char(36)
   purpose        PaymentPurpose
   description    String
@@ -1273,14 +1297,14 @@ model Payment {
   club        Club         @relation(fields: [clubId], references: [id], onDelete: Restrict)
   member      Member       @relation(fields: [memberId], references: [id], onDelete: Restrict)
   booking     Booking?     @relation(fields: [bookingId], references: [id], onDelete: Restrict)
-  membership  Membership?  @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  renewal     Renewal?     @relation(fields: [renewalId], references: [id], onDelete: Restrict)
   tripBooking TripBooking? @relation(fields: [tripBookingId], references: [id], onDelete: Restrict)
   refunds     Refund[]
 
   @@unique([clubId, idempotencyKey])
   @@unique([provider, providerRef])
   @@index([bookingId])
-  @@index([membershipId])
+  @@index([renewalId])
   @@index([tripBookingId])
   @@index([memberId, paidAt])
   @@map("payments")

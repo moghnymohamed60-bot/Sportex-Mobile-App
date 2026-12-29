@@ -13,7 +13,7 @@ import { Clock } from '../common/clock.js';
 import type { Match } from '../generated/prisma/client.js';
 import { computeStandings, type PlayedMatch } from '../matches/standings.js';
 import type { ClubClient } from '../prisma/for-club.js';
-import { MemberContext, pickPlayer, teamRef } from './member-context.js';
+import { isoDay, MemberContext, pickPlayer, teamRef } from './member-context.js';
 import { nextSessions, sessionsBetween } from './sessions.js';
 
 const RATED_MATCHES = 6;
@@ -21,7 +21,6 @@ const LAST_GAMES = 5;
 const UP_NEXT = 3;
 const SCORERS = 8;
 
-const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 const average = (values: number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 

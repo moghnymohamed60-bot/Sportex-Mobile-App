@@ -21,6 +21,7 @@ export abstract class StorageService {
   abstract uploadTarget(key: string, contentType: string, maxBytes: number): Promise<UploadTarget>;
   /** Null when nothing was uploaded under this key. */
   abstract find(key: string): Promise<StoredFile | null>;
+  abstract read(key: string): Promise<Uint8Array>;
   abstract url(key: string): Promise<string>;
   abstract remove(key: string): Promise<void>;
 }
@@ -80,6 +81,14 @@ export class S3StorageService extends StorageService {
       if ((error as { name?: string }).name === 'NotFound') return null;
       throw error;
     }
+  }
+
+  async read(key: string) {
+    const { Body } = await this.client.send(
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+    if (!Body) throw new Error(`The file ${key} is empty`);
+    return Body.transformToByteArray();
   }
 
   url(key: string) {

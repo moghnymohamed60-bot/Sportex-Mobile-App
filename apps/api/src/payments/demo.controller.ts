@@ -6,7 +6,7 @@ import type { Config } from '../config.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CONFIG } from '../tokens.js';
 import { demoCards, MockPaymentProvider } from './mock.provider.js';
-import { PaymentsService } from './payments.service.js';
+import { PaymentsService, returnQuery } from './payments.service.js';
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 
@@ -89,7 +89,7 @@ button.plain{background:none;color:#1257d6}
     }
     const back = new URLSearchParams({
       to: query.to === 'web' ? 'web' : 'app',
-      booking: payment.bookingId ?? '',
+      ...returnQuery(payment),
     });
     response.redirect(303, `${this.config.API_URL}/api/v1/payments/return?${back}`);
   }

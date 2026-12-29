@@ -21,6 +21,13 @@ import {
 } from './booking.js';
 import { apiErrorSchema, type ErrorCode } from './errors.js';
 import {
+  familyRecordSchema,
+  familySchema,
+  foundFamilySchema,
+  type AddFamilyInput,
+  type FindFamilyInput,
+} from './family.js';
+import {
   announcementPageSchema,
   announcementSchema,
   clubContactSchema,
@@ -38,6 +45,16 @@ import {
   type UpdateSettingsInput,
 } from './member.js';
 import {
+  documentUploadSchema,
+  membershipOverviewSchema,
+  membershipSwitchSchema,
+  renewalOptionsSchema,
+  renewalSchema,
+  type CreateRenewalInput,
+  type PayRenewalInput,
+  type UploadDocumentInput,
+} from './membership.js';
+import {
   clubListSchema,
   signupMemberSchema,
   signupStartedSchema,
@@ -45,6 +62,13 @@ import {
   type MembershipInput,
   type StartSignupInput,
 } from './signup.js';
+import {
+  joinOptionsSchema,
+  registrationSchema,
+  sportListSchema,
+  sportTeamsSchema,
+  type CreateRegistrationInput,
+} from './sports.js';
 
 export class ApiError extends Error {
   constructor(
@@ -223,6 +247,49 @@ export function createApiClient({
         request('POST', `/bookings/${encodeURIComponent(id)}/cancel`, bookingSchema),
       join: (id: string) => command('PUT', `/bookings/${encodeURIComponent(id)}/players/me`),
       leave: (id: string) => command('DELETE', `/bookings/${encodeURIComponent(id)}/players/me`),
+    },
+    sports: {
+      list: () => request('GET', '/sports', sportListSchema),
+      teams: (id: string) =>
+        request('GET', `/sports/${encodeURIComponent(id)}/teams`, sportTeamsSchema),
+      joinOptions: (teamId: string) =>
+        request('GET', `/teams/${encodeURIComponent(teamId)}/join`, joinOptionsSchema),
+    },
+    registrations: {
+      create: (input: CreateRegistrationInput) =>
+        request('POST', '/registrations', registrationSchema, input),
+      get: (id: string) =>
+        request('GET', `/registrations/${encodeURIComponent(id)}`, registrationSchema),
+    },
+    membership: {
+      overview: () => request('GET', '/membership', membershipOverviewSchema),
+      switch: () => request('GET', '/membership/switch', membershipSwitchSchema),
+      submitSwitch: () => request('POST', '/membership/switch', membershipSwitchSchema),
+      startUpload: (input: UploadDocumentInput) =>
+        request('POST', '/membership/switch/documents', documentUploadSchema, input),
+      /** Checks and scans the file that was just sent to the storage. */
+      finishUpload: (id: string) =>
+        request(
+          'POST',
+          `/membership/switch/documents/${encodeURIComponent(id)}/uploaded`,
+          membershipSwitchSchema,
+        ),
+    },
+    renewals: {
+      options: () => request('GET', '/renewals/options', renewalOptionsSchema),
+      create: (input: CreateRenewalInput, key: string) =>
+        request('POST', '/renewals', renewalSchema, input, key),
+      get: (id: string) => request('GET', `/renewals/${encodeURIComponent(id)}`, renewalSchema),
+      pay: (id: string, input: PayRenewalInput, key: string) =>
+        request('POST', `/renewals/${encodeURIComponent(id)}/pay`, renewalSchema, input, key),
+    },
+    family: {
+      list: () => request('GET', '/family', familySchema),
+      find: (input: FindFamilyInput) => request('POST', '/family/find', foundFamilySchema, input),
+      add: (input: AddFamilyInput) => request('POST', '/family', familySchema, input),
+      remove: (id: string) => command('DELETE', `/family/${encodeURIComponent(id)}`),
+      record: (id: string) =>
+        request('GET', `/family/${encodeURIComponent(id)}`, familyRecordSchema),
     },
     payments: {
       summary: () => request('GET', '/payments/summary', paymentSummarySchema),

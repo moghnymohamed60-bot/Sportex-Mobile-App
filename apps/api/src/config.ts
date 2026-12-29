@@ -50,6 +50,8 @@ const schema = z
     S3_BUCKET: z.string().default('sportex'),
     S3_ACCESS_KEY: z.string(),
     S3_SECRET_KEY: z.string(),
+    /** The virus scanner for uploaded papers, such as tcp://clamav:3310. */
+    CLAMAV_URL: z.url({ protocol: /^tcp$/ }).optional(),
     /** `mock` shows a demo payment page and moves no money. */
     PAYMENT_PROVIDER: z.enum(['mock', 'paymob']).default('mock'),
     PAYMOB_SECRET_KEY: z.string().optional(),
@@ -75,6 +77,10 @@ const schema = z
   .refine((env) => env.NODE_ENV !== 'production' || env.PAYMENT_PROVIDER !== 'mock', {
     path: ['PAYMENT_PROVIDER'],
     message: 'The demo provider confirms bookings without money',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.CLAMAV_URL, {
+    path: ['CLAMAV_URL'],
+    message: 'Uploads must be scanned in production',
   })
   .refine((env) => env.PAYMENT_PROVIDER !== 'paymob' || paymobConfig(env) !== null, {
     path: ['PAYMENT_PROVIDER'],

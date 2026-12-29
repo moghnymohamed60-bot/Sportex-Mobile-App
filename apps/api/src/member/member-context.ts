@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { shortTeamName, type TeamRef } from '@sportex/shared';
 import type { Actor } from '../auth/access.js';
 import { ApiException } from '../common/api-exception.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { FamilyRelation, Member, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const teamInclude = { team: { include: { sport: true } } } as const;
@@ -14,6 +14,9 @@ export const teamRef = (player: Player): TeamRef => ({
   name: `${player.team.sport.name} ${shortTeamName(player.team.name)}`,
   season: player.team.season,
 });
+
+/** The calendar day of a date column. */
+export const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
 /** Finds the member behind a login, and the teams they play in now. */
 @Injectable()
@@ -33,6 +36,29 @@ export class MemberContext {
       orderBy: [{ joinedOn: 'asc' }, { id: 'asc' }],
     });
     return { db, club, member, players, teams: players.map(teamRef) };
+  }
+
+  /** The member first, then the family linked to them. These are the people they may act for. */
+  async circle(actor: Actor) {
+    const { db, club, member } = await this.load(actor);
+    const links = await db.familyLink.findMany({
+      where: { ownerId: member.id, member: { deletedAt: null } },
+      include: { member: true },
+      orderBy: { id: 'asc' },
+    });
+    const people: { member: Member; relation: FamilyRelation | null }[] = [
+      { member, relation: null },
+      ...links.map((link) => ({ member: link.member, relation: link.relation })),
+    ];
+    return { db, club, member, people };
+  }
+
+  /** Who a payment page is for. */
+  async customer(actor: Actor) {
+    const user = await this.prisma
+      .forClub(actor.clubId)
+      .user.findUniqueOrThrow({ where: { id: actor.userId }, include: { member: true } });
+    return { fullName: user.member?.fullName ?? '', email: user.email };
   }
 }
 

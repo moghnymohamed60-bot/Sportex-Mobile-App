@@ -42,12 +42,19 @@ export default function Payments() {
   const club = useClubTime();
   const summary = useQuery(queries.paymentSummary);
   const list = useInfiniteQuery(queries.payments);
-  const refetch = () => Promise.all([summary.refetch(), list.refetch()]);
+  const membership = useQuery(queries.membership);
+  const refetch = () => Promise.all([summary.refetch(), list.refetch(), membership.refetch()]);
   const { data } = summary;
   const [first, last] = [data?.months[0]?.month, data?.months.at(-1)?.month];
   const both = {
-    data: data && list.data && { summary: data, pages: list.data.pages },
-    error: summary.error ?? list.error,
+    data: data &&
+      list.data &&
+      membership.data && {
+        summary: data,
+        pages: list.data.pages,
+        owed: membership.data.owed,
+      },
+    error: summary.error ?? list.error ?? membership.error,
     refetch,
   };
   return (
@@ -65,9 +72,9 @@ export default function Payments() {
       onRefresh={refetch}
     >
       <QueryView query={both}>
-        {({ summary: figures, pages }) => {
+        {({ summary: figures, pages, owed }) => {
           const items = pages.flatMap((page) => page.items);
-          if (!items.length && !figures.due.length) {
+          if (!items.length && !figures.due.length && !owed) {
             return (
               <MessageState
                 icon="card"
@@ -79,9 +86,18 @@ export default function Payments() {
           return (
             <>
               <Summary summary={figures} />
-              {figures.due.length ? (
+              {figures.due.length || owed ? (
                 <Section title={t('payments.due')}>
                   <ListPanel>
+                    {owed ? (
+                      <ListRow
+                        leading={<IconTile name="card" />}
+                        title={t('payments.renewal')}
+                        subtitle={t('payments.purpose.RENEWAL')}
+                        value={money(owed.amountPiastres, t)}
+                        onPress={() => router.push('/membership')}
+                      />
+                    ) : null}
                     {figures.due.map((due) => (
                       <ListRow
                         key={due.bookingId}

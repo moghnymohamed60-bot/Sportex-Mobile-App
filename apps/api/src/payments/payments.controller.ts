@@ -70,8 +70,12 @@ export class PaymentsController {
   @Public()
   @Get('return')
   return(@Query() query: Record<string, unknown>, @Res() response: Response) {
-    const booking = typeof query.booking === 'string' ? query.booking : '';
     const base = query.to === 'web' ? `${this.config.APP_URL}/` : 'sportex://';
-    response.redirect(303, `${base}book/checkout?${new URLSearchParams({ booking })}`);
+    const [name, page] =
+      typeof query.renewal === 'string'
+        ? (['renewal', 'membership/checkout'] as const)
+        : (['booking', 'book/checkout'] as const);
+    const id = typeof query[name] === 'string' ? query[name] : '';
+    response.redirect(303, `${base}${page}?${new URLSearchParams({ [name]: id })}`);
   }
 }

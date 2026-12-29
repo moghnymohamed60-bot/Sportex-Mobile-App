@@ -23,6 +23,7 @@ import { AuthService } from '../auth/auth.service.js';
 import { BookingsService } from '../bookings/bookings.service.js';
 import { ApiException } from '../common/api-exception.js';
 import { Clock } from '../common/clock.js';
+import { SwitchService } from '../membership/switch.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { MemberContext } from './member-context.js';
@@ -51,6 +52,7 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
     @Inject(NewsService) private readonly news: NewsService,
     @Inject(StorageService) private readonly storage: StorageService,
     @Inject(BookingsService) private readonly bookings: BookingsService,
+    @Inject(SwitchService) private readonly switches: SwitchService,
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(Clock) private readonly clock: Clock,
   ) {}
@@ -165,6 +167,12 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
         data: { revokedAt: now },
       });
       await tx.pushToken.deleteMany({ where: { userId } });
+      const waiting = { member: { userId }, status: 'PENDING' as const };
+      await tx.teamRegistration.updateMany({ where: waiting, data: { status: 'CANCELLED' } });
+      await tx.membershipSwitchRequest.updateMany({
+        where: waiting,
+        data: { status: 'CANCELLED' },
+      });
       await tx.auditLog.create({
         data: {
           clubId,
@@ -188,6 +196,7 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
     });
     for (const { id, member } of due) {
       if (member?.photoKey) await this.storage.remove(member.photoKey);
+      if (member) await this.switches.removeDocuments(member.id);
       await this.prisma.unscoped.$transaction(async (tx) => {
         if (member) {
           const ofMember = { memberId: member.id };
@@ -205,6 +214,11 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
           });
           await tx.bookingPlayer.deleteMany({ where: ofMember });
           await tx.otpCode.deleteMany({ where: ofMember });
+          await tx.teamRegistration.updateMany({ where: ofMember, data: { reviewNote: null } });
+          await tx.membershipSwitchRequest.updateMany({
+            where: ofMember,
+            data: { reviewNote: null },
+          });
           await tx.member.update({
             where: { id: member.id },
             data: {

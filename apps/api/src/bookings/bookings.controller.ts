@@ -1,16 +1,4 @@
-import {
-  Body,
-  Controller,
-  createParamDecorator,
-  Delete,
-  type ExecutionContext,
-  Get,
-  HttpCode,
-  Inject,
-  Param,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
   createBookingSchema,
@@ -18,18 +6,12 @@ import {
   type CreateBookingInput,
   type PayBookingInput,
 } from '@sportex/shared';
-import type { Request } from 'express';
-import { z } from 'zod';
 import { type Actor, CurrentActor, Roles } from '../auth/access.js';
+import { IdempotencyKey } from '../common/idempotency-key.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { BookingsService } from './bookings.service.js';
 
 const MINUTE = 60_000;
-/** The same key always gives the same booking, so a lost answer can be asked for again. */
-const HeaderKey = createParamDecorator((_data: unknown, context: ExecutionContext) =>
-  context.switchToHttp().getRequest<Request>().header('idempotency-key'),
-);
-const Key = () => HeaderKey(new ZodPipe(z.uuid()));
 
 @Roles('MEMBER')
 @Controller()
@@ -51,7 +33,7 @@ export class BookingsController {
   create(
     @CurrentActor() actor: Actor,
     @Body(new ZodPipe(createBookingSchema)) body: CreateBookingInput,
-    @Key() key: string,
+    @IdempotencyKey() key: string,
   ) {
     return this.bookings.create(actor, body, key);
   }
@@ -67,7 +49,7 @@ export class BookingsController {
     @CurrentActor() actor: Actor,
     @Param('id') id: string,
     @Body(new ZodPipe(payBookingSchema)) body: PayBookingInput,
-    @Key() key: string,
+    @IdempotencyKey() key: string,
   ) {
     return this.bookings.pay(actor, id, body, key);
   }
