@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { api } from '../auth/session';
 import { queries } from '../lib/queries';
+import { sendFile } from '../lib/upload';
 
 const allowed = (type: string | undefined): type is PhotoType =>
   photoTypes.includes(type as PhotoType);
@@ -21,16 +22,9 @@ async function choosePhoto() {
   if (!allowed(type) || (asset.fileSize ?? 0) > maxPhotoBytes) {
     throw new ApiError('FILE_INVALID', 'Not an allowed photo.');
   }
-  const { url, fields, key } = await api.member.photoUpload(type);
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) form.append(name, value);
-  // Phones upload from a file address, browsers from the file itself.
-  form.append('file', asset.file ?? ({ uri: asset.uri, name: 'photo', type } as unknown as Blob));
-  const answer = await fetch(url, { method: 'POST', body: form }).catch(() => {
-    throw new ApiError('OFFLINE', 'No connection.');
-  });
-  if (!answer.ok) throw new ApiError('FILE_INVALID', 'The upload was refused.');
-  await api.member.setPhoto(key);
+  const target = await api.member.photoUpload(type);
+  await sendFile(target, { uri: asset.uri, name: 'photo', type, file: asset.file });
+  await api.member.setPhoto(target.key);
   return true;
 }
 

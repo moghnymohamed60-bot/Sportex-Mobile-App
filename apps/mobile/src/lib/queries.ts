@@ -41,6 +41,29 @@ export const queries = {
     }),
   booking: (id: string) =>
     queryOptions({ queryKey: ['booking', id], queryFn: () => api.bookings.get(id) }),
+  sports: queryOptions({ queryKey: ['sports'], queryFn: api.sports.list }),
+  sportTeams: (id: string) =>
+    queryOptions({ queryKey: ['sports', id], queryFn: () => api.sports.teams(id) }),
+  joinOptions: (teamId: string) =>
+    queryOptions({
+      queryKey: ['join', teamId],
+      queryFn: () => api.sports.joinOptions(teamId),
+      // The last place may have gone.
+      staleTime: 0,
+    }),
+  registration: (id: string) =>
+    queryOptions({ queryKey: ['registration', id], queryFn: () => api.registrations.get(id) }),
+  membership: queryOptions({ queryKey: ['membership'], queryFn: api.membership.overview }),
+  membershipSwitch: queryOptions({
+    queryKey: ['membership', 'switch'],
+    queryFn: api.membership.switch,
+  }),
+  renewalOptions: queryOptions({ queryKey: ['renewals'], queryFn: api.renewals.options }),
+  renewal: (id: string) =>
+    queryOptions({ queryKey: ['renewals', id], queryFn: () => api.renewals.get(id) }),
+  family: queryOptions({ queryKey: ['family'], queryFn: api.family.list }),
+  familyRecord: (id: string) =>
+    queryOptions({ queryKey: ['family', id], queryFn: () => api.family.record(id) }),
   paymentSummary: queryOptions({
     queryKey: ['payments', 'summary'],
     queryFn: api.payments.summary,

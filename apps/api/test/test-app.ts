@@ -31,6 +31,11 @@ export class FakeStorage extends StorageService {
   async find(key: string) {
     return this.files.get(key) ?? null;
   }
+  /** The content, for tests in which it matters. */
+  readonly contents = new Map<string, Uint8Array>();
+  async read(key: string) {
+    return this.contents.get(key) ?? new Uint8Array();
+  }
   async url(key: string) {
     return `https://files.test/${key}`;
   }

@@ -57,6 +57,14 @@ export class NotifierService {
     }
   }
 
+  /** Tells everybody who runs the club that something waits for them. */
+  async sendToAdmins(notice: Omit<Notice, 'userId'>): Promise<void> {
+    const admins = await this.prisma
+      .forClub(notice.clubId)
+      .user.findMany({ where: { role: 'ADMIN', deletedAt: null }, select: { id: true } });
+    for (const { id } of admins) await this.send({ ...notice, userId: id });
+  }
+
   async addToken(actor: Actor, { token, platform }: PushTokenInput) {
     // A phone belongs to whoever logged in last, also when that was at another club.
     const owner = { clubId: actor.clubId, userId: actor.userId, platform };

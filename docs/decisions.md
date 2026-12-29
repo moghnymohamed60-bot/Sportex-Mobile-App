@@ -68,6 +68,25 @@
 - **"To pay at the club" on Payments is an addition.** The brief asks for upcoming dues and Figma does not draw them.
 - **Total spent takes refunds off.**
 
+## Joining a sport, membership and family
+
+- **The person who joins is chosen on the confirm screen.** The brief lets a member register a family member and Figma has no picker. It shows only when there is a family.
+- **A request for another age group is allowed**, with Figma's notice. A team for the other gender is not.
+- **A player under 18 needs a parent's consent.** A parent in the family gives it while sending the request. The date is kept on the member.
+- **Places are counted again when the club approves**, so a team never goes over its limit.
+- **Requests that wait for the club show on Join a sport.** Without this, the status page could be reached only from a notification.
+- **The headings show how many sports there are.** Figma's "Ages 6–20" is fixed text that no data supports.
+- **Renewing chooses people and a plan.** The brief says plan, Figma says people. The plan length shows only when the club sells more than one.
+- **The new period starts the day after the paid one ends.** A person can be renewed one period ahead. A second payment for the same period goes back.
+- **"Pay at the club" renews nothing yet.** The membership counts once the desk records the money. Until then My membership and Payments show the amount, and it can still be paid in the app.
+- **A family member is found by number and birth date together**, with a limit on tries. The answer never says which one was wrong.
+- **Adding a family member asks for the relation.** Figma skips it, but the family list shows it. Only relations that fit the ages are offered.
+- **An affiliate can't remove the main member**, as in Figma.
+- **Main membership starts at age 21.** The brief says "over 21" and the Figma screen says "from age 21".
+- **Papers are checked before an admin can open them.** The API reads the first bytes to see that the file is really a JPG, PNG, WebP or PDF, then sends it to ClamAV. Development works without ClamAV; production refuses to start without it.
+- **The submitted page reads "8 of 8"** and its lime square has a check mark, as the brief asks.
+- **Buttons use the full width of their card.** Figma's stop at different widths.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.

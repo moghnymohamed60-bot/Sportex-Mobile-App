@@ -4,5 +4,8 @@ export * from './auth.js';
 export * from './signup.js';
 export * from './member.js';
 export * from './booking.js';
+export * from './sports.js';
+export * from './membership.js';
+export * from './family.js';
 export * from './client.js';
 export * from './teams.js';

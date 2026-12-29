@@ -78,6 +78,13 @@ services:
     image: axllent/mailpit:v1.35.1
     ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
 
+  # Scans uploaded papers for viruses. It needs about 3 GB of memory, so it starts only when asked:
+  # docker compose --profile scan up -d clamav, with CLAMAV_URL=tcp://localhost:3310 for the API.
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ['scan']
+    ports: ['127.0.0.1:3310:3310']
+
 volumes:
   mysql:
   storage:

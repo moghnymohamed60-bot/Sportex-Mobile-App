@@ -161,7 +161,52 @@ export function RadioOption({ label, selected, onPress }: RadioOptionProps) {
   );
 }
 
+export interface CheckboxProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/** A sentence that the person agrees with. */
+export function Checkbox({ label, checked, onChange }: CheckboxProps) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      aria-checked={checked}
+      onPress={() => onChange(!checked)}
+      style={styles.checkRow}
+    >
+      <CheckMark checked={checked} />
+      <Text variant="caption" style={{ flex: 1, lineHeight: 18 }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Only the square, for rows that are a checkbox as a whole. */
+export function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <View style={[styles.check, checked && styles.checkOn]}>
+      {checked ? <Icon name="check" size={18} color={colors.white} /> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touchTarget },
+  check: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: colors.steel,
+    backgroundColor: colors.white,
+  },
+  checkOn: { borderColor: colors.blue, backgroundColor: colors.blue },
   field: { gap: 6, alignSelf: 'stretch' },
   error: { fontFamily: fonts.semiBold },
   box: {

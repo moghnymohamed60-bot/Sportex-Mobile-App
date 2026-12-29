@@ -1,15 +1,12 @@
 import type { Booking, Court } from '@sportex/shared';
 import {
   ActionBar,
-  BottomSheet,
   Button,
   Card,
-  Icon,
   MessageState,
   Text,
   Toggle,
   colors,
-  fonts,
   radius,
   touchTarget,
 } from '@sportex/ui';
@@ -25,6 +22,8 @@ import { useClubTime } from '../../../src/lib/club-time';
 import { errorMessage } from '../../../src/lib/error-message';
 import { queries } from '../../../src/lib/queries';
 import { money } from '../../../src/lib/text';
+import { Fact } from '../../../src/ui/Fact';
+import { PaymentFailed } from '../../../src/ui/PaymentFailed';
 import { goBack, QueryView, Screen } from '../../../src/ui/Screen';
 
 type Method = 'CARD' | 'WALLET';
@@ -220,14 +219,7 @@ function Checkout({
           {court.name}
         </Text>
         {rows.map(([key, value]) => (
-          <View key={key} style={styles.row}>
-            <Text variant="caption" color="steel">
-              {t(`checkout.${key}`)}
-            </Text>
-            <Text variant="caption" style={styles.value}>
-              {value}
-            </Text>
-          </View>
+          <Fact key={key} label={t(`checkout.${key}`)} value={value ?? ''} />
         ))}
       </Card>
       <Card style={{ gap: 12, marginTop: -12 }}>
@@ -301,36 +293,13 @@ function Checkout({
           {t('checkout.cancelFree')}
         </Text>
       </Card>
-      <BottomSheet
+      <PaymentFailed
         visible={failure !== null && !busy}
-        closeLabel={t(`checkout.${reason}.leave`)}
-        onClose={() => cancel.mutate()}
-      >
-        <View style={styles.failure} accessibilityRole="alert">
-          <View style={styles.failureIcon}>
-            <Icon name="info" size={24} color={colors.red} />
-          </View>
-          <Text variant="cardTitle" accessibilityRole="header" style={styles.center}>
-            {t(`checkout.${reason}.title`)}
-          </Text>
-          <Text color="steel" style={styles.center}>
-            {t(`checkout.${reason}.text`)}
-          </Text>
-          <Button
-            title={t(`checkout.${reason}.retry`)}
-            size="card"
-            style={styles.stretch}
-            onPress={() => pay.mutate()}
-          />
-          <Button
-            title={t(`checkout.${reason}.leave`)}
-            variant="link"
-            size="link"
-            style={styles.stretch}
-            onPress={() => cancel.mutate()}
-          />
-        </View>
-      </BottomSheet>
+        title={t(`checkout.${reason}.title`)}
+        text={t(`checkout.${reason}.text`)}
+        retry={{ label: t(`checkout.${reason}.retry`), onPress: () => pay.mutate() }}
+        leave={{ label: t(`checkout.${reason}.leave`), onPress: () => cancel.mutate() }}
+      />
     </Screen>
   );
 }
@@ -357,7 +326,6 @@ function Step(props: { label: string; sign: string; disabled: boolean; onPress: 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  value: { flexShrink: 1, textAlign: 'right', fontFamily: fonts.semiBold },
   deposit: {
     gap: 8,
     padding: 12,
@@ -399,15 +367,4 @@ const styles = StyleSheet.create({
   },
   count: { minWidth: 24, textAlign: 'center' },
   waiting: { borderRadius: 12, padding: 14, backgroundColor: colors.amberTint },
-  failure: { alignItems: 'center', gap: 12 },
-  failureIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.redTint,
-  },
-  center: { textAlign: 'center' },
-  stretch: { alignSelf: 'stretch' },
 });

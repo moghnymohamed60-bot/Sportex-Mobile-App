@@ -4,6 +4,6 @@ import { openAuthSessionAsync } from 'expo-web-browser';
 export const checkoutPage = {
   returnTo: 'app',
   open: async (url: string) => {
-    await openAuthSessionAsync(url, 'sportex://book/checkout');
+    await openAuthSessionAsync(url, 'sportex://');
   },
 } as const;

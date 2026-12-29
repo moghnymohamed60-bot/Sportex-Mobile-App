@@ -32,7 +32,7 @@ import {
 } from '../generated/prisma/client.js';
 import { MemberContext } from '../member/member-context.js';
 import { NotifierService } from '../notifications/notifier.service.js';
-import { type PaidHandler, PaymentsService } from '../payments/payments.service.js';
+import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service.js';
 import { isTaken } from '../prisma/is-taken.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
@@ -440,11 +440,7 @@ export class BookingsService
   }
 
   private async open(actor: Actor, payment: Payment, returnTo: 'app' | 'web') {
-    const user = await this.prisma
-      .forClub(actor.clubId)
-      .user.findUniqueOrThrow({ where: { id: actor.userId }, include: { member: true } });
-    const customer = { fullName: user.member?.fullName ?? '', email: user.email };
-    await this.payments.open(payment, customer, returnTo, { booking: payment.bookingId as string });
+    await this.payments.open(payment, await this.context.customer(actor), returnTo);
   }
 
   /** The hours each day is open, without the ones that have passed. */
@@ -510,7 +506,6 @@ export class BookingsService
       booking.payments.find(({ status }) => status === 'SUCCEEDED') ??
       booking.payments[0];
     const refund = booking.payments.flatMap(({ refunds }) => refunds)[0];
-    const waiting = booking.status === 'PENDING_PAYMENT' && payment?.status === 'PENDING';
     return {
       id: booking.id,
       now: this.clock.now().toISOString(),
@@ -522,14 +517,7 @@ export class BookingsService
       bookedBy: { fullName: booking.member.fullName, memberNo: booking.member.membershipNo },
       openSpots: booking.openSpots,
       joined: booking.players.map((player) => player.member.fullName),
-      payment: payment
-        ? {
-            status: payment.status,
-            method: payment.method,
-            failure: failureOf(payment.failureCode),
-            checkoutUrl: waiting ? payment.checkoutUrl : null,
-          }
-        : null,
+      payment: payment ? attemptView(payment, booking.status === 'PENDING_PAYMENT') : null,
       canCancel: this.canCancel(booking),
       refundPiastres: this.refundable(booking),
       refund: refund ? { amountPiastres: refund.amountPiastres, status: refund.status } : null,
@@ -551,10 +539,5 @@ export class BookingsService
     return `${booking.court.name}, ${of('weekday')} ${of('day')} ${of('month')}`;
   }
 }
-
-const failureOf = (code: string | null) => {
-  if (!code) return null;
-  return code === 'CARD_INVALID' ? code : 'PAYMENT_FAILED';
-};
 
 const notFound = () => new ApiException('NOT_FOUND', 'This booking does not exist.');

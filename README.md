@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 5 of 10 (booking and payments) is done. Accounts, the member screens, court booking and Payments work. Joining a sport, membership, visitor passes, trips, the coach screens and the web console are not built yet.
+Status: phase 6 of 10 (joining a sport, membership and family) is done. Accounts, the member screens, court booking, Payments, sport registration, renewals, the change to main membership and the family screens work. Visitor passes, trips, the coach screens and the web console are not built yet. Until the console exists, a club admin answers requests through the API (`/admin/...` in the API documentation).
 
 ## Run it
 
@@ -53,6 +53,8 @@ Payment pages open in the phone's browser, so set `API_URL` in `apps/api/.env` t
 
 Push messages need an EAS project id in `apps/mobile/app.json` (`extra.eas.projectId`). Without it, messages still arrive in the app's own list.
 
+Uploaded papers are checked for viruses when a scanner is set. To try it, run `docker compose --profile scan up -d clamav` and set `CLAMAV_URL=tcp://localhost:3310` in `apps/api/.env`. Without a scanner, development checks the file type only.
+
 Password reset links and sign-up codes arrive at http://localhost:8025. Reset links open the app at `APP_URL`.
 
 In development, `/gallery/<name>` shows one shared component at a time, for example `/gallery/success-button`. The names are in `apps/mobile/src/gallery/Gallery.tsx`.
@@ -81,6 +83,7 @@ The tests need the servers from `docker compose up -d mysql storage`. Each run c
 | `PAYMOB_*`              | Keys and integration ids from the Paymob dashboard, see below.  |
 | `CORS_ORIGINS`          | Web addresses that may call the API, separated by commas.       |
 | `TRUST_PROXY`           | Number of proxies in front of the API, for correct rate limits. |
+| `CLAMAV_URL`            | ClamAV virus scanner, such as `tcp://clamav:3310`. Required.    |
 | `S3_*`                  | File storage. `S3_PUBLIC_ENDPOINT` is the address phones use.   |
 
 Paymob needs `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_CARD_INTEGRATION_ID` and `PAYMOB_WALLET_INTEGRATION_ID`. The API gives Paymob its webhook address with each payment, so `API_URL` must be reachable from the internet.

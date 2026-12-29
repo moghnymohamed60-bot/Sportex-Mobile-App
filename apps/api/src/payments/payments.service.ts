@@ -12,6 +12,7 @@ import {
   todayIn,
   zonedToUtc,
   type PageQuery,
+  type PaymentAttempt,
   type PaymentPage,
   type PaymentSummary,
 } from '@sportex/shared';
@@ -35,10 +36,28 @@ export interface PaidHandler {
   afterPaid?(payment: Payment, accepted: boolean): Promise<void>;
 }
 
+/** Where the app goes after the payment page, and what it needs to know there. */
+export const returnQuery = (payment: Payment): Record<string, string> =>
+  payment.renewalId ? { renewal: payment.renewalId } : { booking: payment.bookingId ?? '' };
+
+/** `waiting` means that what it pays for is not paid yet, so the payment page is still useful. */
+export const attemptView = (payment: Payment, waiting: boolean): PaymentAttempt => ({
+  status: payment.status,
+  method: payment.method,
+  failure: !payment.failureCode
+    ? null
+    : payment.failureCode === 'CARD_INVALID'
+      ? 'CARD_INVALID'
+      : 'PAYMENT_FAILED',
+  checkoutUrl: waiting && payment.status === 'PENDING' ? payment.checkoutUrl : null,
+});
+
 const MONTHS = 4;
 const MINUTE = 60_000;
 /** Long enough that two attempts for one refund never overlap. */
 const REFUND_RETRY = 5 * MINUTE;
+
+class Unusable extends Error {}
 
 @Injectable()
 export class PaymentsService implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -76,10 +95,9 @@ export class PaymentsService implements OnApplicationBootstrap, OnApplicationShu
     payment: Payment,
     customer: PaymentRequest['customer'],
     returnTo: 'app' | 'web',
-    returnQuery: Record<string, string>,
   ): Promise<void> {
     const api = `${this.config.API_URL}/api/v1/payments`;
-    const query = new URLSearchParams({ to: returnTo, ...returnQuery });
+    const query = new URLSearchParams({ to: returnTo, ...returnQuery(payment) });
     try {
       const { checkoutUrl, order } = await this.provider.start({
         reference: payment.id,
@@ -127,6 +145,20 @@ export class PaymentsService implements OnApplicationBootstrap, OnApplicationShu
       });
       return;
     }
+    if ((await this.confirm(payment, result.providerRef)) === false) {
+      await this.refundDue(payment.id);
+    }
+  }
+
+  /** Records money that was paid at the club's desk. `false` means that it can't be used. */
+  async received(payment: Payment): Promise<boolean> {
+    if (payment.method !== 'AT_CLUB') throw new Error('Only desk payments are recorded by hand');
+    return (await this.confirm(payment, null)) !== false;
+  }
+
+  /** Null when the payment had been confirmed before. */
+  private async confirm(payment: Payment, providerRef: string | null): Promise<boolean | null> {
+    const atDesk = payment.method === 'AT_CLUB';
     const handler = this.handlers.get(payment.purpose);
     if (!handler) throw new Error(`Nothing handles ${payment.purpose} payments`);
     const save = () =>
@@ -136,23 +168,31 @@ export class PaymentsService implements OnApplicationBootstrap, OnApplicationShu
           data: {
             status: 'SUCCEEDED',
             failureCode: null,
-            providerRef: result.providerRef,
+            providerRef,
             paidAt: this.clock.now(),
           },
         });
         if (count === 0) return null;
         const used = await handler.paid(tx, payment);
-        if (!used) await this.addRefund(tx, payment, 'Paid too late');
+        if (!used) {
+          // At the desk nothing is taken. The rollback leaves the payment open.
+          if (atDesk) throw new Unusable();
+          await this.addRefund(tx, payment, 'Paid too late');
+        }
         return used;
       });
     // When somebody takes the same hour at this moment, the second look sees it.
-    const accepted = await save().catch((error: unknown) => {
-      if (isTaken(error)) return save();
+    try {
+      const accepted = await save().catch((error: unknown) => {
+        if (isTaken(error)) return save();
+        throw error;
+      });
+      if (accepted !== null) await handler.afterPaid?.(payment, accepted);
+      return accepted;
+    } catch (error) {
+      if (error instanceof Unusable) return false;
       throw error;
-    });
-    if (accepted === null) return;
-    await handler.afterPaid?.(payment, accepted);
-    if (!accepted) await this.refundDue(payment.id);
+    }
   }
 
   /** Records that a payment goes back. Call `refundDue` once the transaction is saved. */

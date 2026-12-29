@@ -643,10 +643,21 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         status: 'SUCCEEDED',
         paidAt: zonedToUtc(p.day, '12:00'),
         ...(p.description === 'Padel court booking' && { bookingId: hayaBooking.id }),
-        ...(p.purpose === 'RENEWAL' && { membershipId: haya.membershipId }),
       },
     });
   }
+
+  const renewal = await tx.payment.findFirstOrThrow({ where: { clubId, purpose: 'RENEWAL' } });
+  const { id: renewalId } = await tx.renewal.create({
+    data: {
+      clubId,
+      memberId: haya.id,
+      amountPiastres: renewal.amountPiastres,
+      completedAt: renewal.paidAt,
+    },
+  });
+  await tx.payment.update({ where: { id: renewal.id }, data: { renewalId } });
+  await tx.membership.update({ where: { id: haya.membershipId }, data: { renewalId } });
 
   // News, contact details and notifications
   await tx.setting.create({

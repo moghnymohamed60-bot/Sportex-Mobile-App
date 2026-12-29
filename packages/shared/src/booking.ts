@@ -53,18 +53,27 @@ export const courtTimesSchema = z.object({
 });
 
 /** Where the payment page sends the person back to. */
-const returnTo = z.enum(['app', 'web']);
+export const returnToSchema = z.enum(['app', 'web']);
 
 export const createBookingSchema = z.object({
   courtId: z.string().min(1).max(36),
   hours: z.array(z.iso.datetime()).min(1).max(12),
   method: z.enum(paymentMethods),
   openSpots: z.number().int().min(0).max(30).default(0),
-  returnTo: returnTo.default('app'),
+  returnTo: returnToSchema.default('app'),
 });
 export const payBookingSchema = z.object({
   method: z.enum(paymentMethods),
-  returnTo: returnTo.default('app'),
+  returnTo: returnToSchema.default('app'),
+});
+
+/** One try to pay. */
+export const paymentAttemptSchema = z.object({
+  status: z.enum(paymentStatuses),
+  method: z.enum([...paymentMethods, 'AT_CLUB']),
+  failure: z.enum(['CARD_INVALID', 'PAYMENT_FAILED']).nullable(),
+  /** The provider's page, while the payment is open. */
+  checkoutUrl: z.string().nullable(),
 });
 
 export const bookingSchema = z.object({
@@ -80,15 +89,7 @@ export const bookingSchema = z.object({
   openSpots: z.number(),
   joined: z.array(z.string()),
   /** The newest attempt. */
-  payment: z
-    .object({
-      status: z.enum(paymentStatuses),
-      method: z.enum([...paymentMethods, 'AT_CLUB']),
-      failure: z.enum(['CARD_INVALID', 'PAYMENT_FAILED']).nullable(),
-      /** The provider's page, while the payment is open. */
-      checkoutUrl: z.string().nullable(),
-    })
-    .nullable(),
+  payment: paymentAttemptSchema.nullable(),
   canCancel: z.boolean(),
   /** What cancelling now would give back. */
   refundPiastres: z.number(),
@@ -150,6 +151,7 @@ export type CourtList = z.infer<typeof courtListSchema>;
 export type CourtTimes = z.infer<typeof courtTimesSchema>;
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export type PayBookingInput = z.infer<typeof payBookingSchema>;
+export type PaymentAttempt = z.infer<typeof paymentAttemptSchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type Payment = z.infer<typeof paymentSchema>;
 export type PaymentPage = z.infer<typeof paymentPageSchema>;

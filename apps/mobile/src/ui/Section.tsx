@@ -76,8 +76,10 @@ const styles = StyleSheet.create({
   link: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: 4,
     minHeight: touchTarget,
+    minWidth: touchTarget,
     marginVertical: -8,
   },
 });
