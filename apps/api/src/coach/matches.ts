@@ -3,14 +3,26 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { leagueOf, leagueTable } from '../matches/league.js';
 import type { ClubClient } from '../prisma/for-club.js';
 
-export const withOpponent = { opponentEntry: { select: { shortName: true } } } as const;
+export const withOpponent = {
+  opponentEntry: { select: { shortName: true } },
+  team: {
+    select: {
+      name: true,
+      competitionEntries: { select: { shortName: true, competitionId: true } },
+    },
+  },
+} as const;
 type MatchRow = Prisma.MatchGetPayload<{ include: typeof withOpponent }>;
+
+const short = (name: string) => name.slice(0, 2).toLocaleUpperCase('en');
 
 export const matchRef = (match: MatchRow): MatchRef => ({
   id: match.id,
   opponent: match.opponentName,
-  opponentShort:
-    match.opponentEntry?.shortName ?? match.opponentName.slice(0, 2).toLocaleUpperCase('en'),
+  opponentShort: match.opponentEntry?.shortName ?? short(match.opponentName),
+  teamShort:
+    match.team.competitionEntries.find((entry) => entry.competitionId === match.competitionId)
+      ?.shortName ?? short(match.team.name),
   startsAt: match.startsAt.toISOString(),
   location: match.location,
   venue: match.venue,

@@ -178,7 +178,7 @@ export class PlayersService {
           scoreFor: match.scoreFor as number,
           scoreAgainst: match.scoreAgainst as number,
         },
-        stats: match.playerStats[0] ? statsOf(match.playerStats[0]) : null,
+        stats: enteredStats(match.playerStats[0]),
         rating: ratingIn(match.sessionId as string),
       })),
       ...began.map((session) => ({
@@ -405,6 +405,12 @@ export class PlayersService {
       status: input.stopTraining ? 'MEDICAL_HOLD' : 'CLEARED',
     };
   }
+}
+
+/** A match that was only rated also has a row, with nothing but zeros. */
+function enteredStats(row: Parameters<typeof statsOf>[0] | undefined) {
+  const stats = row && statsOf(row);
+  return stats && Object.values(stats).some((value) => value > 0) ? stats : null;
 }
 
 const doctorsOf = (db: ClubClient) =>

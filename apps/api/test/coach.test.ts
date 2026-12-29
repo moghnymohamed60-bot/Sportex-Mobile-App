@@ -138,7 +138,7 @@ describe('coach home', () => {
       players: 20,
       nextSession: { title: 'Technical training', location: 'Indoor Hall 1' },
       attendancePercent: 92,
-      nextMatch: { opponent: 'Ahly U16', opponentShort: 'AH', round: 11 },
+      nextMatch: { opponent: 'Ahly U16', opponentShort: 'AH', teamShort: 'SC', round: 11 },
       league: { position: 3, of: 8, won: 7, lost: 3, points: 14, difference: 64 },
     });
     expect((await playerNamed('Alia Hany')).attendancePercent).toBe(97);

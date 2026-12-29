@@ -102,6 +102,22 @@
 - **Guests appear as "Omar K."**, so that nobody can look up full names by trying numbers.
 - **Reference numbers** are `VIS-<year><month>-<number>` and `TRP-<month><day>-<number>`, counted per club.
 
+## Coach area
+
+- **A coach learns two things about a player's health**: Cleared or Medical hold, and since when. The report that the coach sends is never sent back, and a player on hold has no "Report an injury" button.
+- **A report without "Stop training until cleared"** reaches the doctor and leaves the player cleared.
+- **"Usually replies within 1 hour" is left out**, because the club has not promised it.
+- **Attendance on Home covers the last 7 days.** Figma calls it "this week", but on the first day of a week that would be empty.
+- **Attendance can be taken from the day of the session on**, and saved once every player is marked. Whoever is on medical hold when the session starts is excused. Absent players are told once, also when the list is corrected.
+- **A session can't overlap another one of the team.** Added on a rest day, it replaces the rest.
+- **A match needs an opponent from the league and home or away.** It gets the next round number and its own page under Results.
+- **A rating belongs to a match or to a session of today that has begun.** "Change" lists the last five matches and those sessions.
+- **The points of a player and the scorers of the match are one number.** Changing one changes the other, and together they can't pass the team's score.
+- **A new comment replaces the last one on the player's dashboard.** The coach still sees the earlier one.
+- **A result can be recorded before the match**, as in Figma, after a question. Tapping a result corrects it, and the players get a notice that starts with "Corrected".
+- **Pain levels take two rows and the rating dots are further apart** than in Figma, so that each is 44 points wide.
+- **Log out asks first.** In Figma it is one tap, next to the name.
+
 ## How the data works
 
 - **Clubs.** Every club-owned table has `club_id`. Feature code uses `PrismaService.forClub(clubId)`, which adds the club to every query. Prisma does not pass nested reads and writes through it, so load a row with the club client before using its id.

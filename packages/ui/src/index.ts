@@ -15,3 +15,4 @@ export * from './SuccessScreen';
 export * from './Text';
 export * from './Toggle';
 export * from './tokens';
+export * from './Segments';

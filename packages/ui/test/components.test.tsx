@@ -10,6 +10,7 @@ import {
   ListRow,
   MessageState,
   QrCode,
+  Segments,
   SuccessScreen,
   TabBar,
   TextField,
@@ -153,4 +154,23 @@ test('a scanner can read the drawn QR code', async () => {
   }
   expect(jsQR(pixels, width, width)?.data).toBe(code);
   expect(picture).toBeOnTheScreen();
+});
+
+test('segments show the chosen option and report another one', async () => {
+  const onChange = jest.fn();
+  await show(
+    <Segments
+      label="Side"
+      options={[
+        { value: 'LEFT', label: 'Left' },
+        { value: 'RIGHT', label: 'Right' },
+      ]}
+      value="LEFT"
+      onChange={onChange}
+    />,
+  );
+  expect(screen.getByRole('radio', { name: 'Left' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'Right' })).not.toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Right' }));
+  expect(onChange).toHaveBeenCalledWith('RIGHT');
 });

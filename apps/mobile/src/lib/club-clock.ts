@@ -62,6 +62,11 @@ export function createClubTime(timeZone: string, language: string, t: TFunction)
     time,
     /** "6:15" for the wall-clock time 18:15. */
     wallClock: (hhmm: string) => clock(new Date(`2000-01-01T${hhmm}:00Z`), 'UTC').time,
+    /** "5:00 PM" for the wall-clock time 17:00. */
+    wallTime: (hhmm: string) => {
+      const parts = clock(new Date(`2000-01-01T${hhmm}:00Z`), 'UTC');
+      return `${parts.time} ${parts.period}`;
+    },
     /** "10:00 AM – 12:00 PM", or "5:00 – 6:00 PM" when both are in the same half of the day. */
     range({ startsAt, endsAt }: Pick<Session, 'startsAt' | 'endsAt'>) {
       const [from, to] = [timeParts(startsAt), timeParts(endsAt)];

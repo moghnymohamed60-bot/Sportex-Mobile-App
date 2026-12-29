@@ -42,21 +42,35 @@ export interface TextFieldProps extends Omit<ComponentProps<typeof TextInput>, '
   rtl?: boolean;
   /** Adds the show and hide button for a password. */
   reveal?: { show: string; hide: string };
+  /** White instead of grey, for a form without a card around it. */
+  plain?: boolean;
+  icon?: IconName;
 }
 
 export function TextField(props: TextFieldProps) {
-  const { label, error, invalid, roomy, rtl, reveal, ref, ...input } = props;
+  const { label, error, invalid, roomy, rtl, reveal, plain, icon, ref, ...input } = props;
   const [hidden, setHidden] = useState(true);
   return (
-    <Field label={label} error={error} gap={roomy ? 10 : 0} labelSize={roomy ? 14 : 12} rtl={rtl}>
+    <Field
+      label={label}
+      error={error}
+      gap={roomy ? 10 : plain ? undefined : 0}
+      labelSize={roomy ? 14 : plain ? undefined : 12}
+      rtl={rtl}
+    >
       <View
         style={[
           styles.box,
-          styles.soft,
+          plain ? { height: 52 } : styles.soft,
           roomy && input.value ? styles.filled : null,
           (error || invalid) && styles.invalid,
         ]}
       >
+        {icon ? (
+          <View style={{ paddingStart: 16 }}>
+            <Icon name={icon} size={18} />
+          </View>
+        ) : null}
         <TextInput
           ref={ref}
           accessibilityLabel={label}
@@ -64,7 +78,12 @@ export function TextField(props: TextFieldProps) {
           placeholderTextColor={colors.steel}
           {...input}
           secureTextEntry={reveal ? hidden : input.secureTextEntry}
-          style={[styles.input, rtl && styles.rtl]}
+          style={[
+            styles.input,
+            plain && { fontSize: 15 },
+            icon && { paddingStart: 0 },
+            rtl && styles.rtl,
+          ]}
         />
         {reveal ? (
           <Pressable
@@ -79,6 +98,27 @@ export function TextField(props: TextFieldProps) {
       </View>
     </Field>
   );
+}
+
+export interface TextAreaProps extends Omit<ComponentProps<typeof TextInput>, 'style'> {
+  label: string;
+  /** Only read out, when a heading above already says it. */
+  hideLabel?: boolean;
+}
+
+/** Several lines of text. It grows with them. */
+export function TextArea({ label, hideLabel, ...input }: TextAreaProps) {
+  const box = (
+    <TextInput
+      accessibilityLabel={label}
+      placeholderTextColor={colors.steel}
+      multiline
+      textAlignVertical="top"
+      {...input}
+      style={[styles.box, styles.area]}
+    />
+  );
+  return hideLabel ? box : <Field label={label}>{box}</Field>;
 }
 
 export interface SelectFieldProps {
@@ -241,6 +281,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.navy,
     textAlign: 'auto',
+  },
+  area: {
+    alignSelf: 'stretch',
+    minHeight: 96,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    lineHeight: 24,
+    color: colors.navy,
   },
   eye: {
     width: touchTarget,

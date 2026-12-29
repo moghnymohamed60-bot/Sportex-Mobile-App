@@ -9,6 +9,7 @@ const tones = {
   danger: { bg: colors.redTint, text: 'red' },
   info: { bg: colors.tint, text: 'ink' },
   plain: { bg: colors.white, text: 'navy' },
+  grey: { bg: colors.greyTint, text: 'navy' },
 } as const;
 
 export function Badge({ label, tone = 'info' }: { label: string; tone?: keyof typeof tones }) {
@@ -25,30 +26,31 @@ export interface FilterChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
-  /** `pill` is the larger blue filter on the booking screens. */
-  shape?: 'chip' | 'pill';
+  /** `pill` is the larger blue filter on the booking screens, `box` an answer in a form. */
+  shape?: 'chip' | 'pill' | 'box';
 }
 
 export function FilterChip({ label, selected, onPress, shape = 'chip' }: FilterChipProps) {
   const pill = shape === 'pill';
+  const box = shape === 'box';
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={box ? 'radio' : 'button'}
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      {...(box ? { 'aria-checked': selected } : { accessibilityState: { selected } })}
       onPress={onPress}
       style={styles.target}
     >
       <View
         style={[
-          pill ? styles.pill : [styles.chip, { minWidth: touchTarget }],
+          pill ? styles.pill : [styles.chip, { minWidth: touchTarget }, box && styles.box],
           selected && (pill ? styles.pillOn : styles.chipOn),
         ]}
       >
         <Text
           variant="chip"
           color={selected ? 'white' : 'navy'}
-          style={pill && { fontFamily: fonts.semiBold }}
+          style={[(pill || box) && { fontFamily: fonts.semiBold }, box && { fontSize: 14 }]}
         >
           {label}
         </Text>
@@ -68,6 +70,13 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: radius.sm,
     backgroundColor: colors.white,
+  },
+  box: {
+    minHeight: touchTarget,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   chipOn: { backgroundColor: colors.navy },
   pill: {

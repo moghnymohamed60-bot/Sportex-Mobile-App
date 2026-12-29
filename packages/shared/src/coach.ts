@@ -32,7 +32,9 @@ const leagueRowSchema = z.object({
 const matchBase = z.object({
   id: z.string(),
   opponent: z.string(),
+  /** The letters on the badge of each side. */
   opponentShort: z.string(),
+  teamShort: z.string(),
   startsAt: instant,
   location: z.string().nullable(),
   venue,

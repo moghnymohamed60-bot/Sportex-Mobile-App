@@ -2,7 +2,7 @@
 
 Sports club and academy management for Egyptian clubs. One system serves many clubs. **Your club. One loop.**
 
-Status: phase 7 of 10 (visitor passes and trips) is done. Accounts, the member screens, court booking, Payments, sport registration, renewals, the change to main membership, the family screens, visitor passes and trips work. The coach screens and the web console are not built yet. Until the console exists, a club admin answers requests, and the gate checks passes, through the API (`/admin/...` and `/gate/...` in the API documentation).
+Status: phase 8 of 10 (coach area) is done. The member app and the coach app work: training plan, attendance, players, match analytics, injury reports and match results. The web console is next. Until it exists, a doctor can't read reports in a screen, a club admin answers requests, and the gate checks passes, through the API (`/admin/...` and `/gate/...` in the API documentation).
 
 ## Run it
 

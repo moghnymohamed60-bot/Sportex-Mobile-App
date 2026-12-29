@@ -418,10 +418,19 @@ async function seed(tx: PrismaClient, passwordHash: string) {
           points,
           ratingPercent: isHaya ? m.hayaRating : average + (data.ratingSwing[m.round] ?? 0),
           assists: isHaya ? (data.hayaAssists[m.round] ?? 0) : 0,
-          ...(m.round === 8 && {
-            ...Object.fromEntries(data.lineFields.map((field, i) => [field, line[i]])),
-            ...shotsFor(points),
-          }),
+          // Round 8 is as in the design. The other rounds move a little around it.
+          ...Object.fromEntries(
+            data.lineFields
+              .map((field, i): [string, number] => [
+                field,
+                m.round === 8
+                  ? (line[i] ?? 0)
+                  : Math.max(0, (line[i] ?? 0) + (((m.round + i) % 3) - 1)),
+              ])
+              // The design gives the assists of this player for each round.
+              .filter(([field]) => !(isHaya && field === 'assists' && m.round !== 8)),
+          ),
+          ...shotsFor(points),
         },
       });
       if (m.round === 8)

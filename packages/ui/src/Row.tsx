@@ -8,7 +8,9 @@ export interface AvatarProps {
   initials: string;
   size?: number;
   /** `solid` is white on blue with a lime ring, for the member's own picture. */
-  tone?: 'tint' | 'solid' | 'blue' | 'white';
+  tone?: 'tint' | 'solid' | 'blue' | 'white' | 'lime' | 'red';
+  /** A coloured line around it. `solid` has a lime one. */
+  ring?: keyof typeof colors;
   photoUrl?: string | null;
 }
 
@@ -17,11 +19,13 @@ const avatarTones = {
   solid: { bg: colors.blue, text: 'white' },
   white: { bg: colors.white, text: 'ink' },
   blue: { bg: colors.blue, text: 'white' },
+  lime: { bg: colors.limeTint, text: 'limeDark' },
+  red: { bg: colors.redTint, text: 'red' },
 } as const;
 
-export function Avatar({ initials, size = 40, tone = 'tint', photoUrl }: AvatarProps) {
+export function Avatar({ initials, size = 40, tone = 'tint', ring: line, photoUrl }: AvatarProps) {
   const [broken, setBroken] = useState<string>();
-  const ring = tone === 'solid' ? (size > 60 ? 3 : 2) : 0;
+  const ring = tone === 'solid' || line ? (size > 60 ? 3 : 2) : 0;
   const inner = size - ring * 2;
   const { bg, text } = avatarTones[tone];
   return (
@@ -31,7 +35,7 @@ export function Avatar({ initials, size = 40, tone = 'tint', photoUrl }: AvatarP
       style={[
         styles.avatar,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
-        ring > 0 && { borderWidth: ring, borderColor: colors.lime },
+        ring > 0 && { borderWidth: ring, borderColor: colors[line ?? 'lime'] },
       ]}
     >
       {photoUrl && broken !== photoUrl ? (
@@ -136,7 +140,7 @@ export function ListRow({
           ) : null}
         </View>
       ) : null}
-      {trailing}
+      {trailing ? <View>{trailing}</View> : null}
       {onPress && !danger ? <Icon name="chevron" /> : null}
     </>
   );
