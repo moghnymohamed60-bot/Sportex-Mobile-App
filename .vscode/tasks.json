@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Sportex (XAMPP)",
+      "type": "shell",
+      "command": "pnpm xampp",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Show Sportex phone",
+      "command": "${input:phone}",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "phone",
+      "type": "command",
+      "command": "simpleBrowser.show",
+      "args": ["http://localhost:8081/phone"]
+    }
+  ]
+}

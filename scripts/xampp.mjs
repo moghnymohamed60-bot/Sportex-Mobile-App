@@ -106,7 +106,8 @@ start(
   },
 );
 
-// The browser version of the app, with the same rules as apps/mobile/nginx.conf.
+// The browser version of the app, with the rules of apps/mobile/nginx.conf. Only here may a
+// frame show it, for /phone in a tab of the code editor. Nobody else can reach this address.
 const types = {
   '.css': 'text/css',
   '.html': 'text/html; charset=utf-8',
@@ -131,9 +132,10 @@ createServer((request, response) => {
   const isFile = (file) =>
     file.startsWith(web + path.sep) &&
     (statSync(file, { throwIfNoEntry: false })?.isFile() ?? false);
-  let file = path.join(web, name);
+  let file =
+    name === '/phone' ? path.join(import.meta.dirname, 'phone.html') : path.join(web, name);
   const lasting = /^\/(_expo\/static|assets)\//.test(name);
-  if (!isFile(file)) {
+  if (name !== '/phone' && !isFile(file)) {
     if (lasting) {
       response.writeHead(404).end();
       return;
@@ -145,7 +147,6 @@ createServer((request, response) => {
     'Content-Type': types[path.extname(file)] ?? 'application/octet-stream',
     'Cache-Control': lasting ? 'max-age=31536000' : 'no-cache',
     'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
   });
   createReadStream(file).pipe(response);
@@ -162,6 +163,7 @@ console.log(`
 Sportex is running.
 
   Member and coach app   http://localhost:8081
+  The app in a phone     http://localhost:8081/phone
   Staff console          http://localhost:3001
   API documentation      http://localhost:${apiPort}/api/docs
   Emails                 ${path.resolve(api, env.MAIL_DIR)}

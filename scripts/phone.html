@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sportex phone</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: #e6ebf0;
+        font:
+          600 14px system-ui,
+          sans-serif;
+      }
+      #phone {
+        box-sizing: border-box;
+        width: 414px;
+        height: 900px;
+        padding: 12px;
+        border-radius: 56px;
+        background: #10182d;
+        box-shadow: 0 20px 50px #10182d55;
+      }
+      #screen {
+        height: 100%;
+        border-radius: 44px;
+        overflow: hidden;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+      }
+      #bar {
+        height: 40px;
+        flex: none;
+        display: grid;
+        grid-template-columns: 1fr 110px 1fr;
+        align-items: center;
+        text-align: center;
+        color: #10182d;
+      }
+      #camera {
+        height: 26px;
+        border-radius: 13px;
+        background: #10182d;
+      }
+      button {
+        justify-self: center;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: #1257d6;
+        cursor: pointer;
+      }
+      iframe {
+        flex: 1;
+        width: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="phone">
+      <div id="screen">
+        <div id="bar">
+          <span id="time"></span>
+          <span id="camera"></span>
+          <button type="button">Restart</button>
+        </div>
+        <iframe src="/" title="Sportex app"></iframe>
+      </div>
+    </div>
+    <script>
+      const phone = document.getElementById('phone');
+      const fit = () => {
+        const scale = Math.min(1, (innerHeight - 24) / 900, (innerWidth - 24) / 414);
+        phone.style.zoom = scale;
+      };
+      addEventListener('resize', fit);
+      fit();
+      const clock = () => {
+        document.getElementById('time').textContent = new Date().toLocaleTimeString('en-GB', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      };
+      setInterval(clock, 5000);
+      clock();
+      document.querySelector('button').onclick = () => {
+        document.querySelector('iframe').src = '/';
+      };
+    </script>
+  </body>
+</html>

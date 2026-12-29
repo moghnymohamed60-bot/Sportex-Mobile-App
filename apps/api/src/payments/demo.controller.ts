@@ -38,6 +38,8 @@ export class DemoPaymentController {
     const hint = wallet
       ? 'Any Egyptian mobile number is approved. 01000000000 is declined.'
       : `The filled-in card is approved. ${demoCards.declined.replace(/(.{4})(?=.)/g, '$1 ')} is declined.`;
+    // The phone frame of `pnpm xampp` shows this page too. A real payment page is never here.
+    response.removeHeader('X-Frame-Options');
     response
       .setHeader(
         'Content-Security-Policy',

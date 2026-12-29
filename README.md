@@ -21,11 +21,14 @@ The first start writes `apps/api/.env`, builds everything, creates the database 
 | What                 | Where                                                   |
 | -------------------- | ------------------------------------------------------- |
 | Member and coach app | http://localhost:8081                                   |
+| The app in a phone   | http://localhost:8081/phone                             |
 | Staff console        | http://localhost:3001                                   |
 | API documentation    | http://localhost:3000/api/docs                          |
 | Database             | http://localhost/phpmyadmin, while Apache runs in XAMPP |
 | Emails sent          | text files in `apps/api/.local/mail`                    |
 | Uploaded files       | `apps/api/.local/files`                                 |
+
+To see the app in a phone frame inside VS Code or Antigravity, press Ctrl+Shift+B, or run `Simple Browser: Show` with http://localhost:8081/phone.
 
 Sign-up codes and password reset links are in the email files. If the root user of your MySQL has a password, write it in `DATABASE_URL` and `TEST_DATABASE_URL` in `apps/api/.env`.
 
