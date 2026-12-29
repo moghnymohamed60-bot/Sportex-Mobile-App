@@ -34,6 +34,11 @@ const schema = z
     MAIL_FROM: z.string().default('Sportex <no-reply@sportex.local>'),
     /** Where the links in emails open: the web build in development, a universal link in production. */
     APP_URL: z.url().transform((url) => url.replace(/\/$/, '')),
+    /** The web console, which doctors, admins and gate staff use. */
+    CONSOLE_URL: z
+      .url()
+      .default('http://localhost:3001')
+      .transform((url) => url.replace(/\/$/, '')),
     /** This API as phones and the payment provider reach it. */
     API_URL: z.url().transform((url) => url.replace(/\/$/, '')),
     /** Browser origins that may call the API, separated by commas. */
@@ -41,8 +46,14 @@ const schema = z
       .string()
       .default('')
       .transform((value) => value.split(',').filter(Boolean)),
-    /** How many proxies stand in front of the API. Rate limits need the caller's real address. */
-    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    /**
+     * Rate limits need the caller's real address. Either how many proxies stand in front of the
+     * API, or whose word counts, such as `uniquelocal` for everything on a private network.
+     */
+    TRUST_PROXY: z
+      .string()
+      .default('0')
+      .transform((value) => (/^\d+$/.test(value) ? Number(value) : value)),
     S3_ENDPOINT: z.url().optional(),
     /** The address phones use for the same storage, when it differs from S3_ENDPOINT. */
     S3_PUBLIC_ENDPOINT: z.url().optional(),
@@ -68,6 +79,10 @@ const schema = z
   })
   .refine((env) => env.NODE_ENV !== 'production' || !env.APP_URL.startsWith('http:'), {
     path: ['APP_URL'],
+    message: 'Must use HTTPS in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || !env.CONSOLE_URL.startsWith('http:'), {
+    path: ['CONSOLE_URL'],
     message: 'Must use HTTPS in production',
   })
   .refine((env) => env.NODE_ENV !== 'production' || !env.API_URL.startsWith('http:'), {

@@ -220,6 +220,7 @@ export class SportsService {
         type: 'REGISTRATION',
         title: 'New registration request',
         body,
+        deepLink: '/admin/players',
       });
     }
     return view(registration);

@@ -16,6 +16,7 @@ export const testEnv = {
   JWT_SECRET: 'test-secret-that-is-long-enough-to-pass',
   SMTP_URL: 'smtp://localhost:1',
   APP_URL: 'https://app.test',
+  CONSOLE_URL: 'https://console.test',
   API_URL: 'https://api.test',
   // Lets a test choose its address with X-Forwarded-For, so rate limits do not mix.
   TRUST_PROXY: '1',

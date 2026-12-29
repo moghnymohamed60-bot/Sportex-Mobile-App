@@ -139,6 +139,7 @@ export class VisitorsService {
       type: 'VISITOR',
       title: 'New visitor request',
       body: `${member.fullName} invites ${input.name} for ${visitLabel(input.visitDate)}`,
+      deepLink: '/admin/visitors',
     });
     return this.get(actor, invite.id);
   }

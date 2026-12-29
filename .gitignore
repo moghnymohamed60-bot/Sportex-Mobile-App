@@ -8,3 +8,8 @@ coverage/
 # Expo
 .expo
 expo-env.d.ts
+
+# Next.js
+.next
+next-env.d.ts
+*.tsbuildinfo

@@ -84,6 +84,7 @@ it('refuses the development secret, plain HTTP and demo payments in production',
   expect(() => loadConfig(env)).not.toThrow();
   expect(() => loadConfig({ ...env, JWT_SECRET: `dev-only-${'x'.repeat(30)}` })).toThrow(/JWT/);
   expect(() => loadConfig({ ...env, APP_URL: 'http://app.test' })).toThrow(/APP_URL/);
+  expect(() => loadConfig({ ...env, CONSOLE_URL: 'http://console.test' })).toThrow(/CONSOLE_URL/);
   expect(() => loadConfig({ ...env, API_URL: 'http://api.test' })).toThrow(/API_URL/);
   expect(() => loadConfig({ ...env, PAYMENT_PROVIDER: 'mock' })).toThrow(/PAYMENT_PROVIDER/);
   expect(() => loadConfig({ ...env, PAYMOB_HMAC_SECRET: '' })).toThrow(/PAYMENT_PROVIDER/);

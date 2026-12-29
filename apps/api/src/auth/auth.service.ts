@@ -202,6 +202,7 @@ export class AuthService {
       fullName: user.member?.fullName ?? user.staff?.fullName ?? user.email,
       club: { id: user.club.id, name: user.club.name, timezone: user.club.timezone },
       memberType: user.member?.type ?? null,
+      staffNo: user.staff?.staffNo ?? null,
       teamName: team ? `${team.sport.name} ${shortTeamName(team.name)}` : null,
     };
   }
@@ -227,12 +228,14 @@ export class AuthService {
     await this.db.passwordReset.create({
       data: { userId: user.id, tokenHash: sha256(token), expiresAt: fromNow(RESET_TTL) },
     });
+    const inApp = user.role === 'MEMBER' || user.role === 'COACH';
+    const site = inApp ? this.config.APP_URL : this.config.CONSOLE_URL;
     await this.email.send({
       to: user.email,
       subject: 'Reset your Sportex password',
       text: [
         'We received a request to reset your Sportex password.',
-        `Open this link to choose a new one: ${this.config.APP_URL}/reset-password?token=${token}`,
+        `Open this link to choose a new one: ${site}/reset-password?token=${token}`,
         'The link works once and expires in 30 minutes. If you did not ask for this, ignore this email.',
       ].join('\n\n'),
     });

@@ -3,3 +3,4 @@
 **/.env
 .git
 apps/api/src/generated
+**/.next

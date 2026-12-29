@@ -1,0 +1,36 @@
+{
+  "name": "@sportex/console",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/cairo": "6.0.0",
+    "@fontsource-variable/space-grotesk": "6.0.1",
+    "@hookform/resolvers": "7.0.37",
+    "@sportex/shared": "workspace:*",
+    "@sportex/ui": "workspace:*",
+    "@tanstack/react-query": "5.109.0",
+    "i18next": "27.2.17",
+    "jsqr": "1.4.0",
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-hook-form": "7.94.0",
+    "react-i18next": "18.0.5",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
