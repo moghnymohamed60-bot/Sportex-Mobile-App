@@ -524,6 +524,7 @@ form.card {
   text-decoration: underline;
 }
 .button.icon-only {
+  flex: none;
   width: 44px;
   padding: 0;
 }

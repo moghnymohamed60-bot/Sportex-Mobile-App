@@ -12,6 +12,7 @@ import { timeText } from '../coach/text.js';
 import { ApiException } from '../common/api-exception.js';
 import { Clock } from '../common/clock.js';
 import { isoDay, MemberContext } from '../member/member-context.js';
+import { isTaken } from '../prisma/is-taken.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MedicalNotices } from './medical-notices.js';
 import { logRead, medicalDetails, planView, questionView, sentPlan } from './medical-views.js';
@@ -132,11 +133,15 @@ export class RecoveryService implements OnApplicationBootstrap, OnApplicationShu
     const { db, plan, me, now } = await this.plan(actor, planId);
     const once = { planId_userId: { planId, userId: actor.userId } };
     if (await db.recoveryAcknowledgement.findUnique({ where: once })) return;
-    await db.recoveryAcknowledgement.upsert({
-      where: once,
-      create: { clubId: actor.clubId, planId, userId: actor.userId, acknowledgedAt: now },
-      update: {},
-    });
+    try {
+      await db.recoveryAcknowledgement.create({
+        data: { clubId: actor.clubId, planId, userId: actor.userId, acknowledgedAt: now },
+      });
+    } catch (error) {
+      // Two taps at the same moment: the other one also tells the doctor.
+      if (isTaken(error)) return;
+      throw error;
+    }
     await db.auditLog.create({
       data: {
         clubId: actor.clubId,
@@ -169,10 +174,16 @@ export class RecoveryService implements OnApplicationBootstrap, OnApplicationShu
       });
     }
     const day = new Date(today);
-    await db.recoveryTaskLog.upsert({
-      where: { planId_day_taskIndex: { planId, day, taskIndex } },
-      create: { clubId: actor.clubId, planId, day, taskIndex, done },
-      update: { done },
+    const save = () =>
+      db.recoveryTaskLog.upsert({
+        where: { planId_day_taskIndex: { planId, day, taskIndex } },
+        create: { clubId: actor.clubId, planId, day, taskIndex, done },
+        update: { done },
+      });
+    await save().catch((error: unknown) => {
+      // Two taps at the same moment: the row exists by now, so this one updates it.
+      if (isTaken(error)) return save();
+      throw error;
     });
   }
 

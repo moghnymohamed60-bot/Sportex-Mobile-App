@@ -482,6 +482,25 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     },
   });
 
+  // Requests for today, so that the console and the gate have something to do.
+  await tx.visitorInvite.createMany({
+    data: (
+      [
+        ['Karim Sameh Fouad', '1995-02-03', '18:30'],
+        ['Nada Hesham', '1999-07-21', '19:05'],
+        ['Sherif Gamal', '1988-11-12', '20:40'],
+      ] as const
+    ).map(([visitorName, born, asked], index) => ({
+      clubId,
+      memberId: omar.id,
+      reference: `VIS-2612-000${index + 1}`,
+      visitorName,
+      visitorBirthDate: day(born),
+      visitDate: day('2026-12-05'),
+      createdAt: zonedToUtc('2026-12-04', asked),
+    })),
+  });
+
   // Medical. The coach screens keep Haya cleared, so the open case is Zeina's.
   const zeina = player('Zeina Mahmoud');
   const report = await tx.injuryReport.create({
