@@ -10,7 +10,10 @@
     "retry": "Try again",
     "loading": "Loading",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "viewAll": "View all",
+    "more": "Show more",
+    "and": "{{first}} and {{last}}"
   },
   "states": {
     "error": {
@@ -20,6 +23,11 @@
     "offline": {
       "title": "You're offline",
       "message": "Check your connection, then try again."
+    },
+    "stale": "We couldn’t refresh this page. You’re seeing saved information.",
+    "notFound": {
+      "title": "Not found",
+      "message": "This may have been removed."
     }
   },
   "tabs": {
@@ -51,7 +59,11 @@
   },
   "memberType": {
     "MAIN": "Main member",
-    "AFFILIATE": "Affiliate member"
+    "AFFILIATE": "Affiliate member",
+    "lower": {
+      "MAIN": "main member",
+      "AFFILIATE": "affiliate member"
+    }
   },
   "fields": {
     "email": "Email",
@@ -162,5 +174,368 @@
     "required": "Enter the 6 digits from the email.",
     "resend": "Send a new code",
     "resent": "We sent a new code."
+  },
+  "time": {
+    "now": "Just now",
+    "minutes": "{{count}} min ago",
+    "hours": "{{count}} h ago",
+    "yesterday": "Yesterday",
+    "days": "{{count}} days ago",
+    "today": "Today"
+  },
+  "ordinal": {
+    "one": "{{value}}st",
+    "two": "{{value}}nd",
+    "few": "{{value}}rd",
+    "other": "{{value}}th"
+  },
+  "relation": {
+    "FATHER": "Father",
+    "MOTHER": "Mother",
+    "SPOUSE": "Spouse",
+    "SON": "Son",
+    "DAUGHTER": "Daughter",
+    "BROTHER": "Brother",
+    "SISTER": "Sister"
+  },
+  "session": {
+    "COURT": "Court session",
+    "GYM": "Gym session",
+    "MATCH": "Match day",
+    "REST": "Rest day",
+    "versus": "vs {{opponent}}"
+  },
+  "venue": {
+    "HOME": "Home",
+    "AWAY": "Away"
+  },
+  "result": {
+    "won": "Won",
+    "lost": "Lost",
+    "drawn": "Drew",
+    "short": {
+      "won": "W",
+      "lost": "L",
+      "drawn": "D"
+    }
+  },
+  "home": {
+    "greeting": "Hi, {{name}}",
+    "memberId": "ID {{id}}",
+    "quick": {
+      "book": "Book a court",
+      "join": "Join a sport",
+      "visitor": "Visitor pass",
+      "membership": "Membership"
+    },
+    "story": "{{title}}. Story {{position}} of {{count}}",
+    "announcements": "Announcements",
+    "allNews": "View all announcements",
+    "readMore": "Read more",
+    "events": "Upcoming events",
+    "noTraining": "No training today",
+    "tomorrow": "Tomorrow: {{list}}",
+    "then": ", then ",
+    "next": {
+      "COURT": "court",
+      "GYM": "gym",
+      "MATCH": "match"
+    }
+  },
+  "news": {
+    "title": "Club news",
+    "one": "Club announcement",
+    "eyebrow": "Club news & announcements",
+    "author": "Club administration",
+    "back": "Back to club news",
+    "empty": "No announcements yet"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "{{count}} unread",
+    "openUnread": "Notifications, {{count}} unread",
+    "markAll": "Mark all read",
+    "new": "New",
+    "earlier": "Earlier",
+    "empty": "Nothing here yet",
+    "emptyText": "News about your training, bookings and membership will show up here."
+  },
+  "services": {
+    "title": "Services",
+    "subtitle": "Everything the club offers, in one place",
+    "book": {
+      "title": "Book a court",
+      "none": "No courts open for booking"
+    },
+    "trip": {
+      "title": "Book a trip",
+      "text_one": "{{count}} club trip in {{month}}",
+      "text_other": "{{count}} club trips in {{month}}"
+    },
+    "training": "Training",
+    "membership": "Membership and family",
+    "club": "Club",
+    "join": {
+      "title": "Join a sport",
+      "text": "Teams and academies for your age"
+    },
+    "schedule": {
+      "title": "My schedule",
+      "text": "This week’s court and gym sessions"
+    },
+    "dashboard": {
+      "title": "My dashboard",
+      "text": "Stats, sessions and match ratings"
+    },
+    "recovery": {
+      "title": "My recovery",
+      "text": "Your doctor’s plan and check-ups"
+    },
+    "renew": {
+      "title": "Renew membership",
+      "until": "Valid until {{date}}",
+      "none": "No active membership"
+    },
+    "family": {
+      "title": "Family membership",
+      "none": "Add your family members"
+    },
+    "visitor": {
+      "title": "Visitor pass",
+      "text": "Invite a guest with a QR pass"
+    },
+    "news": {
+      "title": "News and announcements",
+      "count_one": "{{count}} new story",
+      "count_other": "{{count}} new stories",
+      "none": "The latest from your club"
+    }
+  },
+  "schedule": {
+    "title": "My schedule",
+    "allDay": "All day",
+    "plan": "Session plan",
+    "after": "After",
+    "noGym": "No gym session today",
+    "nothing": "Nothing planned for this day",
+    "previous": "Previous day, {{day}}",
+    "next": "Next day, {{day}}",
+    "noTeam": "No team yet",
+    "noTeamText": "When you join a team, its sessions and matches show up here.",
+    "total": {
+      "COURT": "{{count}} court",
+      "GYM": "{{count}} gym",
+      "MATCH": "{{count}} match",
+      "REST": "{{count}} rest"
+    }
+  },
+  "dashboard": {
+    "title": "My dashboard",
+    "season": "Season {{season}}",
+    "none": "–",
+    "attendance": "Attendance",
+    "sessions": "Sessions this season",
+    "average": "Average match rating",
+    "change": "{{value}} pts",
+    "ratingVersus": "Rating vs {{month}}",
+    "since": "since {{month}} {{year}}",
+    "fullSchedule": "Full schedule",
+    "upNext": "Up next",
+    "seeWeek": "See week",
+    "nothingNext": "No sessions planned yet",
+    "ratings": "Rating per match",
+    "lastMatches": "Last {{count}} matches",
+    "skills": "Skills this month",
+    "versus": "vs {{month}}",
+    "feedback": "Coach feedback",
+    "coach": "Coach {{name}}",
+    "lastGames_one": "Last game",
+    "lastGames_other": "Last {{count}} games",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "assists_one": "{{count}} assist",
+    "assists_other": "{{count}} assists",
+    "perGame": "{{value}} per game",
+    "pts_one": "{{count}} pt",
+    "pts_other": "{{count}} pts",
+    "ast": "{{count}} ast",
+    "byMonth": "Attendance by month",
+    "attended": "{{attended}} of {{total}} sessions",
+    "noTeam": "No team yet",
+    "noTeamText": "When you play in a team, your attendance, ratings and results show up here."
+  },
+  "skills": {
+    "attacking": "Attacking",
+    "defending": "Defending",
+    "passing": "Passing",
+    "fitness": "Fitness",
+    "teamwork": "Teamwork"
+  },
+  "standings": {
+    "title": "Standings",
+    "of": "of {{count}} teams",
+    "playoffPlace": "Play-off place",
+    "relegationPlace": "Relegation place",
+    "wonLost": "Won–lost",
+    "wonDrawnLost": "Won–drawn–lost",
+    "points": "Points",
+    "difference": "Point diff",
+    "pts_one": "{{count}} pt",
+    "pts_other": "{{count}} pts",
+    "behind": "behind {{place}}",
+    "ahead": "ahead of {{place}}",
+    "lead": "{{team}} lead",
+    "row": "{{place}}, {{team}}, {{points}}",
+    "playoffs": "Play-offs {{range}}",
+    "relegation": "Relegation {{range}}",
+    "scored": "{{count}} points scored",
+    "conceded": "{{count}} conceded",
+    "next": "Next match",
+    "round": "Round {{round}}",
+    "ourTeam": "Our team",
+    "lastMeeting": "Last meeting",
+    "score": "{{outcome}} {{score}} {{venue}}",
+    "at": {
+      "HOME": "at home",
+      "AWAY": "away"
+    },
+    "stake": "{{team}} are {{place}} on {{points}}. A win lifts us to {{total}}",
+    "results": "Recent results",
+    "topScorer": "Top scorer: {{name}} {{points}}",
+    "scorers": "Top scorers",
+    "you": "{{name}} (you)",
+    "none": "No standings yet",
+    "noneText": "Your team’s league table shows up here once it plays in a league."
+  },
+  "profile": {
+    "dashboard": "Dashboard",
+    "recovery": "Recovery",
+    "payments": "Payments",
+    "born": "Born",
+    "card": "View membership card",
+    "family": "Family",
+    "manage": "Manage",
+    "manageFamily": "Manage family",
+    "noFamily": "No family members linked yet",
+    "account": "Account",
+    "settingsText": "Notifications, security and privacy",
+    "aboutText": "Sportex and your club"
+  },
+  "settings": {
+    "title": "Settings",
+    "training": "Training reminders",
+    "trainingText": "Before court and gym sessions",
+    "news": "Club news",
+    "newsText": "News and announcements",
+    "payments": "Payment alerts",
+    "paymentsText": "Receipts and renewal reminders",
+    "security": "Security",
+    "faceId": "Face ID login",
+    "faceIdText": "Unlock the app with Face ID or a fingerprint",
+    "faceIdNone": "Set up Face ID or a fingerprint on your phone first",
+    "twoStep": "Two-step verification",
+    "twoStepText": "Extra code when logging in",
+    "preferences": "Preferences",
+    "calendar": "Calendar sync",
+    "calendarText": "Add sessions to your calendar",
+    "calendarDenied": "Sportex can’t use your calendar. Allow it in your phone’s settings, then try again.",
+    "phoneOnly": "Available in the phone app",
+    "support": "Privacy and support",
+    "photoText": "Visible to club staff",
+    "version": "Sportex {{version}}  •  Made in Cairo"
+  },
+  "photo": {
+    "title": "Profile photo",
+    "text": "Club staff can see your photo. Use a JPG, PNG or WebP of up to 5 MB.",
+    "choose": "Choose a photo",
+    "change": "Choose another photo",
+    "remove": "Remove photo"
+  },
+  "changePassword": {
+    "title": "Change password",
+    "subtitle": "Update your login password",
+    "current": "Current password",
+    "done": "Your other devices have been logged out."
+  },
+  "lock": {
+    "title": "Sportex is locked",
+    "prompt": "Unlock Sportex",
+    "open": "Unlock",
+    "password": "Log in with your password"
+  },
+  "deleteAccount": {
+    "title": "Delete your account?",
+    "text": "You will be logged out now and your upcoming bookings will be cancelled. After 30 days we erase:\n•  Your personal details and photo\n•  Your links to family members\n•  Your notifications and coach comments\nThe club keeps payment records without your name. This can’t be undone.",
+    "password": "Enter your password to confirm",
+    "keep": "Keep my account",
+    "confirm": "Delete account"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "subtitle": "How Sportex handles your data",
+    "points": {
+      "collect": "We collect member details needed to manage membership, bookings and training",
+      "use": "Your data is used only to provide club services",
+      "access": "Access is limited to authorised club staff",
+      "rights": "You can ask to view, correct or delete your data",
+      "contact": "Contact club administration with any privacy question"
+    },
+    "question": "Questions about your data?",
+    "ask": "Contact the club administration"
+  },
+  "about": {
+    "title": "About us",
+    "text": "Sportex is built in Egypt for sports clubs and academies. Members follow their training, book courts, renew their membership, pay fees and keep up with club news, all from one place.",
+    "version": "Version",
+    "madeIn": "Made in",
+    "place": "Cairo, Egypt",
+    "for": "For",
+    "audience": "Clubs and academies",
+    "contact": "Contact"
+  },
+  "help": {
+    "title": "Help center",
+    "subtitle": "Common questions",
+    "password": {
+      "question": "How do I change my password?",
+      "answer": "Open Settings, then Change password. If you forgot it, log out and choose Forgot password on the login screen."
+    },
+    "details": {
+      "question": "My name or birth date is wrong. Who can fix it?",
+      "answer": "These come from the club’s records. Contact the club and ask them to correct them."
+    },
+    "schedule": {
+      "question": "Where do I see my training times?",
+      "answer": "Open Services, then My schedule. Tap a day to see the full plan for each session."
+    },
+    "calendar": {
+      "question": "Can I have my sessions in my phone calendar?",
+      "answer": "Yes. Turn on Calendar sync in Settings. It adds the next four weeks and updates each time you open the app."
+    },
+    "delete": {
+      "question": "How do I delete my account?",
+      "answer": "Open My profile, then Delete account at the bottom. Your personal details are erased after 30 days."
+    }
+  },
+  "contact": {
+    "title": "Contact the club",
+    "subtitle": "Message the administration",
+    "text": "The club administration can help with your membership, payments and personal details.",
+    "email": "Send an email",
+    "call": "Call the club",
+    "failed": "No app on this device can open that. Copy the details above instead.",
+    "none": "This club has not added contact details yet. Ask at the front desk."
+  },
+  "notReady": {
+    "title": "Not ready yet",
+    "message": "This part of the app is still being built.",
+    "book": "Book a court",
+    "register": "Join a sport",
+    "visitors": "Visitor pass",
+    "membership": "Membership",
+    "family": "Family membership",
+    "trips": "Club trips",
+    "recovery": "My recovery",
+    "payments": "Payments"
   }
 }

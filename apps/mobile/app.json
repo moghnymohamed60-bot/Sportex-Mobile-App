@@ -36,6 +36,27 @@
           "image": "./assets/splash-dot.png",
           "imageWidth": 102
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Sportex adds your training sessions and matches to your calendar.",
+          "remindersPermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Sportex uses the photo you choose as your profile photo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Sportex uses Face ID to unlock the app."
+        }
       ]
     ],
     "experiments": {

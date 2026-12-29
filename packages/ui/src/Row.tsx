@@ -1,44 +1,94 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { colors, fonts, touchTarget } from './tokens';
 
 export interface AvatarProps {
   initials: string;
-  size?: 40 | 56;
-  /** Lime ring used on the profile card. */
-  ring?: boolean;
+  size?: number;
+  /** `solid` is white on blue with a lime ring, for the member's own picture. */
+  tone?: 'tint' | 'solid' | 'blue' | 'white';
+  photoUrl?: string | null;
 }
 
-export function Avatar({ initials, size = 40, ring = false }: AvatarProps) {
+const avatarTones = {
+  tint: { bg: colors.tint, text: 'ink' },
+  solid: { bg: colors.blue, text: 'white' },
+  white: { bg: colors.white, text: 'ink' },
+  blue: { bg: colors.blue, text: 'white' },
+} as const;
+
+export function Avatar({ initials, size = 40, tone = 'tint', photoUrl }: AvatarProps) {
+  const [broken, setBroken] = useState<string>();
+  const ring = tone === 'solid' ? (size > 60 ? 3 : 2) : 0;
+  const inner = size - ring * 2;
+  const { bg, text } = avatarTones[tone];
   return (
     <View
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
       style={[
         styles.avatar,
-        { width: size, height: size, borderRadius: size / 2 },
-        ring && { borderWidth: 3, borderColor: colors.lime },
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
+        ring > 0 && { borderWidth: ring, borderColor: colors.lime },
       ]}
     >
-      <Text variant="chip" color="ink" style={{ fontSize: size === 40 ? 13 : 18 }}>
-        {initials}
-      </Text>
+      {photoUrl && broken !== photoUrl ? (
+        <Image
+          source={{ uri: photoUrl }}
+          onError={() => setBroken(photoUrl)}
+          style={{ width: inner, height: inner, borderRadius: inner / 2 }}
+        />
+      ) : (
+        <Text
+          variant="chip"
+          color={text}
+          style={{ fontSize: size > 60 ? 24 : size > 44 ? 15 : size > 36 ? 13 : 11 }}
+        >
+          {initials}
+        </Text>
+      )}
     </View>
   );
 }
 
-export function IconTile({ name }: { name: IconName }) {
+const tileTones = {
+  blue: { bg: colors.tint, icon: colors.ink },
+  lime: { bg: colors.limeTint, icon: colors.limeDark },
+  red: { bg: colors.redTint, icon: colors.red },
+  amber: { bg: colors.amberTint, icon: colors.amber },
+  green: { bg: colors.greenTint, icon: colors.green },
+  grey: { bg: colors.greyTint, icon: colors.navy },
+  /** On a blue or navy card. */
+  glass: { bg: 'rgba(255, 255, 255, 0.16)', icon: colors.white },
+} as const;
+export type Tone = keyof typeof tileTones;
+
+export interface IconTileProps {
+  name: IconName;
+  tone?: Tone;
+  size?: 40 | 64;
+}
+
+export function IconTile({ name, tone = 'blue', size = 40 }: IconTileProps) {
   return (
-    <View style={styles.tile}>
-      <Icon name={name} size={20} color={colors.ink} />
+    <View
+      style={[
+        styles.tile,
+        { width: size, height: size, backgroundColor: tileTones[tone].bg },
+        size === 64 && { borderRadius: 18 },
+      ]}
+    >
+      <Icon name={name} size={size === 64 ? 26 : 20} color={tileTones[tone].icon} />
     </View>
   );
 }
 
 export interface ListRowProps {
   title: string;
+  /** Red text for an action that removes something. */
+  danger?: boolean;
   subtitle?: string;
   leading?: ReactNode;
   /** Value at the end of the row, such as an attendance rate. */
@@ -52,6 +102,7 @@ export interface ListRowProps {
 
 export function ListRow({
   title,
+  danger = false,
   subtitle,
   leading,
   value,
@@ -64,7 +115,9 @@ export function ListRow({
     <>
       {leading}
       <View style={styles.fill}>
-        <Text variant="row">{title}</Text>
+        <Text variant="row" color={danger ? 'red' : 'navy'}>
+          {title}
+        </Text>
         {subtitle ? (
           <Text variant="caption" color="steel">
             {subtitle}
@@ -84,7 +137,7 @@ export function ListRow({
         </View>
       ) : null}
       {trailing}
-      {onPress ? <Icon name="chevron" /> : null}
+      {onPress && !danger ? <Icon name="chevron" /> : null}
     </>
   );
   const rowStyle = [styles.row, divider && styles.divider];
@@ -104,21 +157,18 @@ export function ListRow({
 }
 
 const styles = StyleSheet.create({
-  avatar: { backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' },
+  avatar: { alignItems: 'center', justifyContent: 'center' },
   tile: {
-    width: 40,
-    height: 40,
     borderRadius: 12,
-    backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
     minHeight: touchTarget,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   fill: { flex: 1 },

@@ -31,7 +31,7 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps) {
             key={item.key}
             accessibilityRole="tab"
             accessibilityLabel={item.label}
-            accessibilityState={{ selected: active }}
+            aria-selected={active}
             onPress={() => onSelect(item.key)}
             style={styles.tab}
           >

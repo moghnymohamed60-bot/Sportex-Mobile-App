@@ -4,7 +4,7 @@ export * from './Card';
 export * from './Chip';
 export * from './Field';
 export * from './Header';
-export { Icon, type IconName, type IconProps } from './Icon';
+export { Icon, VerifiedBadge, type IconName, type IconProps } from './Icon';
 export * from './Logo';
 export * from './Row';
 export * from './Sheet';

@@ -13,7 +13,8 @@ export function Toggle({ label, value, onChange, disabled = false }: ToggleProps
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value, disabled }}
+      aria-checked={value}
+      aria-disabled={disabled}
       disabled={disabled}
       onPress={() => onChange(!value)}
       style={[styles.track, value && styles.on, disabled && { opacity: 0.6 }]}

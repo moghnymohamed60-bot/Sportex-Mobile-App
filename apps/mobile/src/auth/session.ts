@@ -1,30 +1,43 @@
 import {
   ApiError,
   createApiClient,
+  type ChangePasswordInput,
   type LoginResponse,
   type SessionUser,
   type Tokens,
 } from '@sportex/shared';
 import { create } from 'zustand';
+import { biometrics } from '../lib/biometrics';
+import { devicePrefs } from '../lib/device-prefs';
+import { phoneCalendar } from '../lib/phone-calendar';
 import { queryClient } from '../lib/query-client';
 import { tokenStorage } from './token-storage';
 
 interface SessionState {
-  /** `offline` means that there is a saved login but it could not be checked. */
-  status: 'loading' | 'out' | 'in' | 'offline';
+  /**
+   * `offline` means that there is a saved login but it could not be checked.
+   * `locked` waits for Face ID or a fingerprint.
+   */
+  status: 'loading' | 'out' | 'in' | 'offline' | 'locked';
   user: SessionUser | null;
   restore: () => Promise<void>;
   signIn: (login: LoginResponse) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Opens the app after Face ID or a fingerprint. */
+  unlock: (prompt: string) => Promise<void>;
+  changePassword: (input: ChangePasswordInput) => Promise<void>;
 }
 
 let tokens: Tokens | null = null;
+let unlocked = false;
 
 async function setTokens(next: Tokens | null) {
   tokens = next;
   if (next) await tokenStorage.save(next);
   else {
     await tokenStorage.clear();
+    await phoneCalendar.remove();
+    await devicePrefs.clear();
     // The next person on this phone must not see cached data.
     queryClient.clear();
     useSession.setState({ status: 'out', user: null });
@@ -36,7 +49,7 @@ export const api = createApiClient({
   tokens: { get: () => tokens, set: setTokens },
 });
 
-export const useSession = create<SessionState>((set) => ({
+export const useSession = create<SessionState>((set, get) => ({
   status: 'loading',
   user: null,
 
@@ -44,6 +57,7 @@ export const useSession = create<SessionState>((set) => ({
     set({ status: 'loading' });
     tokens = await tokenStorage.load();
     if (!tokens) return set({ status: 'out' });
+    if (!unlocked && (await devicePrefs.load()).lock) return set({ status: 'locked' });
     try {
       set({ user: await api.auth.me(), status: 'in' });
     } catch (error) {
@@ -53,7 +67,18 @@ export const useSession = create<SessionState>((set) => ({
     }
   },
 
+  async unlock(prompt) {
+    if (!(await biometrics.confirm(prompt))) return;
+    unlocked = true;
+    await get().restore();
+  },
+
+  async changePassword(input) {
+    await setTokens(await api.auth.changePassword(input));
+  },
+
   async signIn({ user, ...next }) {
+    unlocked = true;
     await setTokens(next);
     set({ user, status: 'in' });
   },

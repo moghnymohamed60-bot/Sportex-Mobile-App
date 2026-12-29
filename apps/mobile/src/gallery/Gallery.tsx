@@ -131,7 +131,7 @@ function Profile() {
   return (
     <Card style={{ borderRadius: 20, padding: 18, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Avatar initials="AH" size={56} ring />
+        <Avatar initials="AH" size={56} tone="solid" />
         <View style={{ gap: 4 }}>
           <Text variant="row">Player #1</Text>
           <Badge label="Cleared to train" tone="success" />
